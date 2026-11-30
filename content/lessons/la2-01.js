@@ -96,6 +96,10 @@ export default {
         <ul><li>$\\det W = 0$ 이면 정보가 납작해져 사라집니다. 입력의 서로 다른 두 점이 같은 점으로 갑니다.</li>
         <li>층을 여러 개 쌓는 것은 행렬곱, 즉 변환의 <b>합성</b>입니다(다음 레슨). 비선형 $\\sigma$가 없다면 층을 아무리 쌓아도 행렬 하나와 같습니다.</li>
         <li>단어 임베딩에 행렬을 곱하는 것(attention의 $W_Q, W_K, W_V$)도 공간 전체를 다른 좌표로 옮기는 선형변환입니다.</li></ul>` },
+    { kind: 'rigor', title: '선형변환의 정의와 행렬 표현',
+      html: `<p>함수 $T: \\mathbb R^n \\to \\mathbb R^m$ 이 모든 $\\mathbf u, \\mathbf v$, $c$에 대해 $T(\\mathbf u + \\mathbf v) = T(\\mathbf u) + T(\\mathbf v)$, $T(c\\mathbf u) = cT(\\mathbf u)$ 를 만족하면 <b>선형변환</b>이라 한다.</p>
+        <p><b>정리.</b> 선형변환은 행렬 $A = [\\,T(\\mathbf e_1)\\ \\cdots\\ T(\\mathbf e_n)\\,]$ 에 대해 $T(\\mathbf x) = A\\mathbf x$ 이다.</p>
+        <p><b>증명.</b> $\\mathbf x = \\sum x_i\\mathbf e_i$ 이므로 선형성에 의해 $T(\\mathbf x) = \\sum x_iT(\\mathbf e_i) = A\\mathbf x$. ∎ 격자선이 평행·등간격을 유지하고 원점이 고정되는 것은 이 두 성질의 기하학적 모습입니다.</p>` },
   ],
   practice: { count: 6, generators },
 };

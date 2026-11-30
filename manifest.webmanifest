@@ -1,0 +1,10 @@
+{
+  "name": "math4ai: 시각화로 배우는 AI 수학",
+  "short_name": "math4ai",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#3d7bd9",
+  "lang": "ko",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -6,7 +6,15 @@ export const ORDER = ['la1', 'c1u1', 'c1u2', 'c1u3', 'c1u4', 'c1u5', 'c1u6', 'c1
 
 export const COURSES = [
   { id: 'la', title: '선형대수', units: [
-    { id: 'la1', title: '벡터와 공간', ai: 'star', verified: true, lessons: [] },
+    { id: 'la1', title: '벡터와 공간', ai: 'star', verified: true, lessons: [
+      { id: 'la1-01', title: '벡터는 화살표이자 숫자 목록', ready: true },
+      { id: 'la1-02', title: '선형결합과 생성(span)', ready: true },
+      { id: 'la1-03', title: '일차독립과 기저', ready: true },
+      { id: 'la1-04', title: '내적: 그림자와 유사도', ready: true },
+      { id: 'la1-05', title: '외적과 평면의 법선', ready: false },
+      { id: 'la1-06', title: '연립방정식과 가우스 소거', ready: false },
+      { id: 'la1-07', title: '영공간과 열공간', ready: false },
+    ] },
     { id: 'la2', title: '행렬 변환', ai: 'star', verified: true, lessons: [
       { id: 'la2-01', title: '선형변환은 격자를 변형한다', ready: true },
     ] },
