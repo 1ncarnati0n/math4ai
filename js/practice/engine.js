@@ -26,11 +26,19 @@ export const parseNums = s => String(s).replace(/[()[\]]/g, ' ').split(/[,\s]+/)
 /** 벡터(숫자 배열) 정답용 check 생성 */
 export const vecCheck = (target, tol = 1e-6) => s => { const v = parseNums(s); return v.length === target.length && v.every((x, i) => Math.abs(x - target[i]) <= tol); };
 
+/** "3", "-0.25", "-3/4", "1,5" 같은 입력을 숫자로. 해석할 수 없으면 NaN */
+export function parseNumber(input) {
+  const t = String(input).trim().replace(',', '.').replace(/\s+/g, '');
+  const m = t.match(/^([+-]?[\d.]+)\/([+-]?[\d.]+)$/);
+  if (m) return +m[1] / +m[2];
+  return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? +t : NaN;
+}
+
 /** 정답 판정 (DOM 없이 테스트 가능) */
 export function grade(problem, input) {
   if (problem.check) return problem.check(input);
   if (problem.kind === 'numeric') {
-    const v = parseFloat(String(input).replace(',', '.'));
+    const v = parseNumber(input);
     return Number.isFinite(v) && Math.abs(v - problem.answer) <= (problem.tol ?? 1e-6);
   }
   return String(input) === String(problem.answer);

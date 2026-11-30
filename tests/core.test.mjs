@@ -28,4 +28,12 @@ c = schedule(c, true, t0); assert.equal(c.step, 1);
 c = schedule(c, false, t0); assert.equal(c.step, 0);
 assert.deepEqual(dueSkills({ a: { due: 5 }, b: { due: 50 } }, 10), ['a']);
 
+// 숫자 입력 해석
+const { parseNumber, grade } = await import('../js/practice/engine.js');
+assert.equal(parseNumber('-3/4'), -0.75);
+assert.equal(parseNumber(' 1,5 '), 1.5);
+assert.equal(parseNumber('2'), 2);
+assert.ok(Number.isNaN(parseNumber('3abc')), '뒤에 글자가 붙은 입력은 거부');
+assert.ok(grade({ kind: 'numeric', answer: 0.25 }, '1/4'));
+
 console.log('core tests passed');

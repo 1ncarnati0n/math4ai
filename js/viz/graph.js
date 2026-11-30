@@ -107,7 +107,7 @@ export function createGraph(root, opts) {
     if (state.view) { X = state.view.x; Y = state.view.y; }
     ctx.clearRect(0, 0, cv.width, cv.height);
     grid();
-    for (const p of Object.values(pts)) if (p.on) p.y = p.on(p.x);
+    for (const p of Object.values(pts)) if (p.on) p.y = p.on(p.x, state); // on(x, state): 상태에 따라 바뀌는 곡선도 가능
     const html = opts.draw?.(g, state) ?? '';
     for (const p of Object.values(pts)) if (!p.hidden) {
       g.dot(p.x, p.y, p.color ?? COL.ink, p.draggable ? 7 : 5);
