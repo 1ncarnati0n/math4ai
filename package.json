@@ -1,6 +1,9 @@
 {
-  "name": "math-viz",
+  "name": "math4ai",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node tests/core.test.mjs && node tests/lessons.test.mjs", "serve": "python3 -m http.server 8000" }
+  "scripts": {
+    "dev": "bun serve.ts",
+    "test": "bun tests/core.test.mjs && bun tests/lessons.test.mjs"
+  }
 }

@@ -2,8 +2,8 @@
 
 개인 학습용 정적 사이트로, 빌드 도구가 없다. 전체 계획은 `~/.claude/plans/harmonic-percolating-music-*.md`에 있다.
 
-- 실행: `python3 -m http.server 8000` 후 http://localhost:8000 (오프라인 PWA는 localhost/https에서 동작)
-- 테스트: `node tests/core.test.mjs && node tests/lessons.test.mjs`
+- 실행: `bun dev` 후 http://localhost:8000 (포트 변경: `bun serve.ts 3000`. 오프라인 PWA는 localhost/https에서 동작)
+- 테스트: `bun run test`
 - 커리큘럼: `content/curriculum.js`. `verified:false`인 단원명은 칸아카데미 원문과 대조해야 한다.
 
 ## 레슨 추가 방법

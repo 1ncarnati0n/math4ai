@@ -1,7 +1,7 @@
 # math4ai
 
 칸아카데미 미적분·선형대수를 뼈대로 한 시각화 중심 AI 수학 학습 정적 사이트(개인 학습용).
-실행: `python3 -m http.server 8000` · 테스트: `node tests/core.test.mjs && node tests/lessons.test.mjs`
+실행: `bun dev` (http://localhost:8000) · 테스트: `bun run test`
 레슨 템플릿: `content/lessons/la2-01.js` · 커리큘럼: `content/curriculum.js`
 응답과 문서는 한국어로 쓴다.
 
