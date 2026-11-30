@@ -5,9 +5,11 @@ import { COURSES } from '../content/curriculum.js';
 import { grade, mulberry32 } from '../js/practice/engine.js';
 
 const dir = new URL('../content/lessons/', import.meta.url);
-const files = readdirSync(dir).filter(f => f.endsWith('.js'));
+// ONLY=c1u2,c1u3 처럼 접두어를 주면 해당 레슨 파일만 검사한다(병렬 작업용)
+const only = process.env.ONLY?.split(',').filter(Boolean);
+const files = readdirSync(dir).filter(f => f.endsWith('.js') && (!only || only.some(p => f.startsWith(p))));
 const ready = COURSES.flatMap(c => c.units.flatMap(u => u.lessons.filter(l => l.ready).map(l => l.id)));
-for (const id of ready) assert.ok(files.includes(`${id}.js`), `curriculum의 ready 레슨 ${id}.js 파일이 없음`);
+for (const id of ready) if (!only || only.some(p => id.startsWith(p))) assert.ok(files.includes(`${id}.js`), `curriculum의 ready 레슨 ${id}.js 파일이 없음`);
 
 let n = 0;
 for (const f of files) {

@@ -1,6 +1,8 @@
 // Plane2D: 드래그 가능한 벡터가 있는 좌표평면. 레슨마다 extras(draw) 콜백으로 덧그림을 추가한다.
 // createPlane(root, { range, size, vectors:[{id,x,y,color,label,draggable}], draw(g, state), controls, onChange })
 // g: 좌표계 단위의 그리기 헬퍼 (arrow, line, poly, dot, text, segment)
+import { renderMath } from '../core/katex-render.js';
+
 export const PALETTE = { u: '#2fb36b', v: '#e0464b', w: '#3d7bd9', sum: '#f08c1a', proj: '#9b59d0', fill: 'rgba(250,190,40,0.3)', grid: '#e3e7ef', axis: '#9aa3b2' };
 
 export function createPlane(root, opts) {
@@ -45,7 +47,9 @@ export function createPlane(root, opts) {
       g.arrow(0, 0, v.x, v.y, v.color, v.label);
       if (v.draggable) g.dot(v.x, v.y, v.color, 7);
     }
-    root.querySelector('.readout').innerHTML = readout;
+    const ro = root.querySelector('.readout');
+    ro.innerHTML = readout;
+    if (readout.includes('$')) renderMath(ro);
   }
 
   let drag = null;
