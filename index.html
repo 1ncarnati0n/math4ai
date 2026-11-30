@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>대시보드 · 수학 시각화</title>
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="top"><span class="logo">∑ 수학 시각화</span><span class="muted">칸아카데미 미적분·선형대수 + AI 트랙</span></header>
+  <main>
+    <div id="review"></div>
+    <div class="filters">
+      <label><input type="checkbox" id="aiOnly"> AI 관련 단원만</label>
+      <label><input type="checkbox" id="byOrder"> 권장 학습 순서로 보기</label>
+    </div>
+    <div id="courses"></div>
+  </main>
+  <script type="module">
+    import { COURSES, ORDER, findUnit } from './content/curriculum.js';
+    import { getState } from './js/core/store.js';
+    import { dueSkills } from './js/core/srs.js';
+
+    const st = getState();
+    const due = dueSkills(st.reviews);
+    document.querySelector('#review').innerHTML = due.length
+      ? `<div class="review-box">🔁 오늘 복습할 스킬 ${due.length}개: ${due.join(', ')}</div>` : '';
+
+    const badge = u => (u.ai === 'star' ? '<span class="badge ai-star">AI★</span>' : u.ai === 'link' ? '<span class="badge ai-link">AI</span>' : '')
+      + (u.verified ? '' : ' <span class="badge unverified" title="칸아카데미 원문과 대조 필요">단원명 확인 필요</span>');
+    const unitHtml = (u, prefix = '') => `<div class="unit"><b>${prefix}${u.title}</b> ${badge(u)}
+      <div class="lessons">${u.lessons.length ? u.lessons.map(l => {
+        return l.ready ? `<div><a href="lesson.html?id=${l.id}">${l.title}</a></div>` : `<div class="muted">${l.title} (준비 중)</div>`;
+      }).join('') : '<span class="muted">레슨 준비 중</span>'}</div></div>`;
+
+    function render() {
+      const aiOnly = document.querySelector('#aiOnly').checked;
+      const byOrder = document.querySelector('#byOrder').checked;
+      const keep = u => !aiOnly || u.ai;
+      const el = document.querySelector('#courses');
+      if (byOrder) {
+        el.innerHTML = `<div class="course"><h2>권장 학습 순서</h2>${ORDER.map(findUnit).filter(x => keep(x.unit))
+          .map((x, k) => unitHtml(x.unit, `${k + 1}. [${x.course.title}] `)).join('')}</div>`;
+      } else {
+        el.innerHTML = COURSES.map(c => `<div class="course"><h2>${c.title}</h2>${c.units.filter(keep).map(u => unitHtml(u)).join('')}</div>`).join('');
+      }
+    }
+    document.querySelectorAll('.filters input').forEach(i => i.onchange = render);
+    render();
+  </script>
+</body>
+</html>

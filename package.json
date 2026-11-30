@@ -1,0 +1,6 @@
+{
+  "name": "math-viz",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/core.test.mjs && node tests/lessons.test.mjs", "serve": "python3 -m http.server 8000" }
+}
