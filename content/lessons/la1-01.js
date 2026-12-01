@@ -9,6 +9,7 @@ import { terms } from '../../js/core/term.js';
 const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const U = sym(C.u, 'u'), V = sym(C.v, 'v'), W = sym(C.w, 'w');
+const par = x => (x < 0 ? `(${x})` : x); // "2 + (-3)"처럼 음수는 괄호로
 
 // u, v, (u+v) 를 꼬리-머리 방식과 평행사변형으로 그린다
 function sumDraw(g, s) {
@@ -87,8 +88,8 @@ const generators = [
     return {
       kind: 'numeric', prompt: `$\\mathbf u = ${vec(...u)},\\ \\mathbf v = ${vec(...v)}$ 일 때 $\\mathbf u + \\mathbf v$ 는? <span class="muted">(예: <code>3, -1</code>)</span>`,
       check: vecCheck(s), expected: s.join(', '),
-      hints: ['같은 자리의 성분끼리 더합니다.', `$(${u[0]} + ${v[0]},\\ ${u[1]} + ${v[1]})$`],
-      solution: `$${vec(u[0] + ' + ' + v[0], u[1] + ' + ' + v[1])} = ${vec(...s)}$. 그림으로는 $\\mathbf u$의 머리에 $\\mathbf v$의 꼬리를 붙인 끝점입니다.`,
+      hints: ['같은 자리의 성분끼리 더합니다.', `$(${u[0]} + ${par(v[0])},\\ ${u[1]} + ${par(v[1])})$`],
+      solution: `$${vec(u[0] + ' + ' + par(v[0]), u[1] + ' + ' + par(v[1]))} = ${vec(...s)}$. 그림으로는 $\\mathbf u$의 머리에 $\\mathbf v$의 꼬리를 붙인 끝점입니다.`,
     };
   },
   rng => { // 스칼라배와 뺄셈
@@ -111,10 +112,13 @@ const generators = [
       solution: `$\\sqrt{${a * a} + ${b * b}} = ${Math.hypot(a, b)}$`,
     };
   },
-  rng => { // 그림 조작: w = a u + b v 로 끌기
-    const u = [randInt(rng, 1, 2), randInt(rng, -1, 1)], v = [randInt(rng, -1, 1), randInt(rng, 1, 2)];
-    const a = pick(rng, [1, 2, -1]), b = pick(rng, [1, -1, 2]);
-    const t = [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+  rng => { // 그림 조작: w = a u + b v 로 끌기 (목표점이 끌 수 있는 범위 ±5 안에 들도록 다시 뽑는다)
+    let u, v, a, b, t;
+    do {
+      u = [randInt(rng, 1, 2), randInt(rng, -1, 1)]; v = [randInt(rng, -1, 1), randInt(rng, 1, 2)];
+      a = pick(rng, [1, 2, -1]); b = pick(rng, [1, -1, 2]);
+      t = [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+    } while (Math.abs(t[0]) > 5 || Math.abs(t[1]) > 5);
     const lbl = `${a === 1 ? '' : a === -1 ? '-' : a}\\mathbf u ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}\\mathbf v`;
     return {
       kind: 'manipulate',

@@ -47,7 +47,7 @@ function pairDraw(g, s) {
   g.line(x, P.y, m, COL.tan, 2);
   g.segment(x, P.y, x, m, COL.axis, 1.5, [3, 3]);
   g.dot(x, m, COL.df, 7);
-  const mood = Math.abs(m) < 0.05 ? '평평함: $f\'(x) = 0$' : m > 0 ? '올라가는 중: $f\'(x) > 0$' : '내려가는 중: $f\'(x) \\lt 0$';
+  const mood = Math.abs(m) < 0.05 ? '거의 평평함: $f\'(x) \\approx 0$' : m > 0 ? '올라가는 중: $f\'(x) > 0$' : '내려가는 중: $f\'(x) \\lt 0$';
   return `${c(COL.f, `$f(${fmt(x, 2)}) = ${fmt(P.y, 2)}$`)}<br>
     ${c(COL.df, `$f'(${fmt(x, 2)}) = ${fmt(m, 2)}$`)}<br>${mood}`;
 }
@@ -152,7 +152,7 @@ const generators = [
         draw: (g, s) => { g.fn(f, COL.f, 2.5); const a = s.points.P.x; g.line(a, f(a), (3 * a * a - 3 * p * p) / p ** 3, COL.tan, 2); return `${c(COL.tan, '접선 기울기')} = <b>${fmt((3 * a * a - 3 * p * p) / p ** 3, 2)}</b>`; } }),
       check: api => Math.abs(api.get().P - target) < 0.13,
       expected: { get: () => ({ P: target }) },
-      hints: [`${c(COL.tan, '접선')}이 수평이 되는 곳을 찾으세요.`, `이 곡선에는 수평 접선이 $x = \\pm${p}$ 두 곳에 있습니다. ${wantMax ? '언덕 꼭대기' : '골짜기 바닥'}는 어느 쪽인가요?`],
+      hints: [`${c(COL.tan, '접선')}이 수평이 되는 곳을 찾으세요.`, `이 곡선에는 수평 접선이 $x = \\pm${p}$ 두 곳에 있습니다. ${wantMax ? '언덕 꼭대기는' : '골짜기 바닥은'} 어느 쪽인가요?`],
       solution: `$x = ${target}$: 기울기가 ${wantMax ? '양수 → 0 → 음수' : '음수 → 0 → 양수'}로 바뀌므로 ${wantMax ? '극대' : '극소'}입니다.`,
     };
   },
@@ -259,7 +259,7 @@ export default {
 
     { tag: '일반화', title: '꼭대기와 바닥에서 일어나는 일',
       html: `<p>언덕 꼭대기에서는 무슨 일이 일어날까요? 꼭대기 직전까지는 오르막($f' > 0$), 직후부터는 내리막($f' \\lt 0$)입니다. 그래서 $f'$ 은 양수에서 음수로 <b>가로축을 뚫고 내려갑니다</b>. 이런 점을 ${term('극대', 'local maximum')}라고 합니다.</p>
-        <p>골짜기 바닥은 반대입니다. $f'$ 이 음수에서 양수로 가로축을 뚫고 올라가고, 이런 점을 ${term('극소', 'local minimum')}라고 합니다. 아래 그림에서 $x = -1$ 은 극대, $x = 1$ 은 극소입니다. ("극"은 그 근처에서만 가장 높거나 낮다는 뜻입니다. 오른쪽 끝으로 가면 $f$ 는 극대보다 더 높아집니다.)</p>`,
+        <p>골짜기 바닥은 반대입니다. $f'$ 이 음수에서 양수로 가로축을 뚫고 올라가고, 이런 점을 ${term('극소', 'local minimum')}라고 합니다. 위 그림에서 $x = -1$ 은 극대, $x = 1$ 은 극소입니다. ("극"은 그 근처에서만 가장 높거나 낮다는 뜻입니다. 오른쪽 끝으로 가면 $f$ 는 극대보다 더 높아집니다.)</p>`,
       mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-1.6, 3], height: 280, draw: peakDraw }),
       check: { kind: 'choice', answer: 0, expected: '0',
         choices: ['극대', '극소', '극대도 극소도 아니다', '알 수 없다'],

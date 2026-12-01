@@ -105,8 +105,8 @@ const generators = [
     return {
       kind: 'numeric', answer: I, expected: fracStr(N, 6), check: near(I),
       prompt: `$\\displaystyle\\int_{${a}}^{${b}} \\left(${poly}\\right)dx$ 는? <span class="muted">(분수 가능, 예: <code>7/3</code>)</span>`,
-      hints: [`역도함수 $F(x) = ${Ftex}$ 를 찾으세요.`, `$F(${b}) - F(${P(a)})$ 를 계산합니다.`],
-      solution: `$F(x) = ${Ftex}$ 이므로 $F(${b}) - F(${P(a)}) = ${fracTex(N, 6)}$`,
+      hints: [`역도함수 $F(x) = ${Ftex}$ 를 찾으세요.`, `$F(${b}) - F(${a})$ 를 계산합니다.`],
+      solution: `$F(x) = ${Ftex}$ 이므로 $F(${b}) - F(${a}) = ${fracTex(N, 6)}$`,
     };
   },
   rng => { // FTC 1부: d/dx ∫_c^x g(t) dt = g(x)
@@ -125,7 +125,7 @@ const generators = [
     return {
       kind: 'numeric', answer: ans, expected: String(ans),
       prompt: `$H(x) = \\displaystyle\\int_{0}^{x^2} (t ${sgnTerm(k, '')})\\,dt$ 일 때 $H'(${x0})$ 는?`,
-      hints: ['위끝이 $x$ 가 아니라 $u = x^2$ 입니다. $H(x) = A(u)$, $A(u) = \\int_0^u (t + \\cdots)dt$ 로 보고 연쇄법칙을 쓰세요.', '$H\'(x) = (u + k)\\cdot \\frac{du}{dx} = (x^2 + k)\\cdot 2x$'],
+      hints: ['위끝이 $x$ 가 아니라 $u = x^2$ 입니다. $H(x) = A(u)$, $A(u) = \\int_0^u (t + \\cdots)dt$ 로 보고 연쇄법칙을 쓰세요.', `$H'(x) = (u ${sgnTerm(k, '')})\\cdot \\frac{du}{dx} = (x^2 ${sgnTerm(k, '')})\\cdot 2x$`],
       solution: `$H'(x) = (x^2 ${sgnTerm(k, '')})\\cdot 2x$ 이므로 $H'(${x0}) = (${x0 * x0 + k})\\cdot ${P(2 * x0)} = ${ans}$`,
     };
   },
@@ -153,7 +153,7 @@ const generators = [
         `2단계: 역도함수 $R(t) = ${p === 1 ? '' : p}t^2${q ? ` + ${q}t` : ''}$ (미분해서 확인해 보세요).`,
         `3단계: $R(${T}) - R(0) = ${gain}$ 을 처음 양 ${V0} L에 더하세요.`,
       ],
-      solution: `$\\int_0^{${T}} r\\,dt = ${p === 1 ? '' : p}\\cdot${T}^2${q ? ` + ${q}\\cdot${T}` : ''} = ${gain}$ L가 들어왔으므로 $${V0} + ${gain} = ${ans}$ L.`,
+      solution: `$\\int_0^{${T}} r\\,dt = ${p === 1 ? '' : `${p}\\cdot`}${T}^2${q ? ` + ${q}\\cdot${T}` : ''} = ${gain}$ L가 들어왔으므로 $${V0} + ${gain} = ${ans}$ L.`,
     };
   },
   rng => { // "왜?" 개념 문제

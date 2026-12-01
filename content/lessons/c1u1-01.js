@@ -9,6 +9,8 @@ const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const num = x => String(+x.toFixed(6)); // 부동소수점 꼬리 제거
 const pm = b => (b < 0 ? `- ${-b}` : `+ ${b}`); // "x + 3", "x - 2"
+const xp = b => (b ? `x ${pm(b)}` : 'x'); // "x + 3", "x - 2", 상수가 0이면 "x"
+const cf = m => (m === 1 ? '' : m === -1 ? '-' : m); // 계수 1, −1은 숫자를 생략
 
 // ---------- 숫자로 먼저: f(x) = (x² − 1)/(x − 1), x → 1 ----------
 const hole = x => (x * x - 1) / (x - 1);
@@ -19,11 +21,11 @@ const holeTable = `<table class="numtab">
   <tr><th>$x$ (오른쪽에서)</th>${XR.map(x => `<td>${x}</td>`).join('')}<td>→ 1</td></tr>
   <tr><th>$f(x)$</th>${XR.map(x => `<td>${num(hole(x))}</td>`).join('')}<td>→ ?</td></tr></table>`;
 
-// 오해 카드: sin(π/x)를 x = 0.1, 0.01, 0.001에서만 보면 모두 0처럼 보인다
+// 오해 카드: sin(π/x)를 x = 0.1, 0.01, 0.001에서만 보면 모두 0처럼 보인다. 그 사이(0.01과 0.1 사이)의 2/23, 2/21에서는 −1, 1
 const trap = x => Math.sin(Math.PI / x);
 const TX = [0.1, 0.01, 0.001];
-const trapTable = `<table class="numtab"><tr><th>$x$</th>${TX.map(x => `<td>${x}</td>`).join('')}<td>${num(2 / 3)}…</td><td>0.4</td></tr>
-  <tr><th>$\\sin(\\pi/x)$</th>${TX.map(x => `<td>${fmt(trap(x), 6)}</td>`).join('')}<td>${fmt(trap(2 / 3), 6)}</td><td>${fmt(trap(0.4), 6)}</td></tr></table>`;
+const trapTable = `<table class="numtab"><tr><th>$x$</th>${TX.map(x => `<td>${x}</td>`).join('')}<td>$2/23$</td><td>$2/21$</td></tr>
+  <tr><th>$\\sin(\\pi/x)$</th>${TX.map(x => `<td>${fmt(trap(x), 6)}</td>`).join('')}<td>${fmt(trap(2 / 23), 6)}</td><td>${fmt(trap(2 / 21), 6)}</td></tr></table>`;
 
 // 풀이 예제 2: sin x / x
 const sinc = x => Math.sin(x) / x;
@@ -111,7 +113,7 @@ const WHY = [ // "왜?"를 묻는 개념 문제: [질문, 정답, 오답들, 해
   ['$x = 0.1, 0.01, 0.001$ 에서 $f(x)$ 가 모두 0이었다. 그래도 $\\displaystyle\\lim_{x\\to0} f(x) = 0$ 이라고 단정할 수 없는 이유는?',
     '표는 몇 개의 점만 보여 줄 뿐이고, 그 사이의 값들이 전혀 다를 수 있기 때문',
     ['0.001보다 작은 수는 없기 때문', '음수 쪽은 항상 다른 값이기 때문', '표의 값은 반올림되어 늘 틀리기 때문'],
-    '예를 들어 $\\sin(\\pi/x)$ 는 표의 세 점에서 모두 0이지만, $x = 2/3$ 에서 $-1$, $x = 0.4$ 에서 $1$ 처럼 0 근처에서도 계속 −1과 1 사이를 오갑니다. 표는 추측의 출발점이지 증거가 아닙니다.'],
+    '예를 들어 $\\sin(\\pi/x)$ 는 표의 세 점에서 모두 0이지만, 그 사이의 $x = 2/23$ 에서 $-1$, $x = 2/21$ 에서 $1$ 처럼 0 근처에서도 계속 −1과 1 사이를 오갑니다. 표는 추측의 출발점이지 증거가 아닙니다.'],
   ['$\\dfrac{x^2 - 1}{x - 1}$ 과 $x + 1$ 은 다른 함수인데도 $x \\to 1$ 에서의 극한이 같다. 왜일까?',
     '두 함수는 $x = 1$ 을 뺀 모든 곳에서 값이 같고, 극한은 $x = 1$ 을 보지 않기 때문',
     ['두 함수는 사실 완전히 같은 함수이기 때문', '분모가 0이면 무시해도 되기 때문', '극한은 항상 직선의 값을 따르기 때문'],
@@ -124,9 +126,9 @@ const generators = [
     const L = a + b; // (x-a)(x+b)/(x-a) → x + b, x→a 이면 a + b
     return {
       kind: 'numeric', answer: L, expected: String(L),
-      prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\frac{(x ${pm(-a)})(x ${pm(b)})}{x ${pm(-a)}}$ 는?`,
-      hints: [`$x \\ne ${a}$ 이면 분자와 분모의 $(x ${pm(-a)})$ 를 약분할 수 있습니다.`, `약분하면 $x ${pm(b)}$ 이고, $x$가 ${a}에 다가가면?`],
-      solution: `약분하면 $x ${pm(b)}$. $x \\to ${a}$ 이면 $${a} ${pm(b)} = ${L}$. $x = ${a}$에서는 정의되지 않지만 극한은 존재합니다.`,
+      prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\frac{(x ${pm(-a)})(${xp(b)})}{x ${pm(-a)}}$ 는?`,
+      hints: [`$x \\ne ${a}$ 이면 분자와 분모의 $(x ${pm(-a)})$ 를 약분할 수 있습니다.`, `약분하면 $${xp(b)}$ 이고, $x$가 ${a}에 다가가면?`],
+      solution: `약분하면 $${xp(b)}$. $x \\to ${a}$ 이면 $${b ? `${a} ${pm(b)} = ` : ''}${L}$. $x = ${a}$에서는 정의되지 않지만 극한은 존재합니다.`,
     };
   },
   rng => { // 한쪽 극한과 극한의 존재 (그래프 제시)
@@ -163,10 +165,10 @@ const generators = [
     const R = m * a + r;
     return {
       kind: 'numeric', answer: k, expected: String(k),
-      prompt: `$f(x) = \\begin{cases} x^2 + k & x \\lt ${a} \\\\ ${v} & x = ${a} \\\\ ${m}x ${pm(r)} & x \\gt ${a} \\end{cases}$ 에서 $\\displaystyle\\lim_{x\\to ${a}} f(x)$ 가 존재하도록 하는 상수 $k$ 는?`,
+      prompt: `$f(x) = \\begin{cases} x^2 + k & x \\lt ${a} \\\\ ${v} & x = ${a} \\\\ ${cf(m)}x${r ? ` ${pm(r)}` : ''} & x \\gt ${a} \\end{cases}$ 에서 $\\displaystyle\\lim_{x\\to ${a}} f(x)$ 가 존재하도록 하는 상수 $k$ 는?`,
       hints: [
         `1단계: 좌극한. $x \\to ${a}^-$ 에서는 위 조각 $x^2 + k$ 를 씁니다: $${a * a} + k$.`,
-        `2단계: 우극한. $x \\to ${a}^+$ 에서는 아래 조각을 씁니다: $${m}\\cdot(${a}) ${pm(r)} = ${R}$.`,
+        `2단계: 우극한. $x \\to ${a}^+$ 에서는 아래 조각을 씁니다: $${m}\\cdot(${a})${r ? ` ${pm(r)}` : ''} = ${R}$.`,
         `3단계: 극한이 존재하려면 둘이 같아야 합니다: $${a * a} + k = ${R}$. $f(${a}) = ${v}$ 은 상관없습니다.`,
       ],
       solution: `좌극한 $${a * a} + k$, 우극한 $${R}$. 같아야 하므로 $k = ${k}$. 이때 극한은 ${R}이고, 함숫값 $f(${a}) = ${v}$ 는 극한과 무관합니다.`,
@@ -240,7 +242,7 @@ export default {
     { tag: '일반화', title: '왼쪽과 오른쪽을 따로 보기',
       html: `<p>다가가는 방향을 한쪽으로 제한할 수도 있습니다. $x$ 가 $a$ 보다 작은 쪽에서만 다가갈 때 모이는 값을 ${term('좌극한', 'left-hand limit')}, 큰 쪽에서만 다가갈 때를 ${term('우극한', 'right-hand limit')}이라 하고 이렇게 씁니다.</p>
         <p>$$\\lim_{x\\to a^-} f(x) \\quad (\\text{왼쪽에서}), \\qquad \\lim_{x\\to a^+} f(x) \\quad (\\text{오른쪽에서})$$</p>
-        <p>아래 그래프에서 ${c(COL.sec, '왼쪽 조각')}의 좌극한은 1, ${c(COL.tan, '오른쪽 조각')}의 우극한은 2.5입니다. 양쪽이 서로 다른 곳을 향하므로 "어디로 가는가"에 하나의 답을 줄 수 없습니다. 그래서 극한은 <b>좌극한과 우극한이 같을 때만</b> 존재하고, 그때의 공통값이 극한입니다.</p>`,
+        <p>위 그래프에서 ${c(COL.sec, '왼쪽 조각')}의 좌극한은 1, ${c(COL.tan, '오른쪽 조각')}의 우극한은 2.5입니다. 양쪽이 서로 다른 곳을 향하므로 "어디로 가는가"에 하나의 답을 줄 수 없습니다. 그래서 극한은 <b>좌극한과 우극한이 같을 때만</b> 존재하고, 그때의 공통값이 극한입니다.</p>`,
       mount: el => createGraph(el, { x: [-1, 3], y: [-1, 4.5], width: 460, height: 300, draw: jumpDraw }),
       check: { kind: 'numeric', answer: 2.5, tol: 1e-9, expected: '2.5',
         prompt: '그래프의 함수 $f(x) = \\begin{cases} x & x \\lt 1 \\\\ x + 1.5 & x \\ge 1 \\end{cases}$ 에서 우극한 $\\displaystyle\\lim_{x\\to1^+} f(x)$ 는?',
@@ -276,7 +278,7 @@ export default {
       html: `<div class="note warn"><b>오해 3. "표의 몇 개 값이 같으면 그게 극한이다"</b>
           $\\sin(\\pi/x)$ 를 0에 가까운 몇 점에서 계산해 보면 이렇습니다.
           ${trapTable}
-          표의 세 점에서는 모두 0이라 극한이 0처럼 보이지만, 그 사이의 $x = 2/3$ 과 $x = 0.4$ 에서는 −1과 1입니다. 실제로 이 함수는 0 근처에서 계속 진동하므로 극한이 없습니다. 표는 추측을 돕는 도구일 뿐입니다.</div>
+          표의 세 점에서는 모두 0이라 극한이 0처럼 보이지만, 그 사이의 $x = 2/23 \\approx 0.087$ 과 $x = 2/21 \\approx 0.095$ 에서는 −1과 1입니다. 실제로 이 함수는 0 근처에서 계속 진동하므로 극한이 없습니다. 표는 추측을 돕는 도구일 뿐입니다.</div>
         <div class="note warn"><b>오해 4. "$f(x)$ 는 극한값 $L$ 에 영원히 도달하지 못한다"</b>
           극한은 도달 여부와 상관이 없습니다. 상수함수 $f(x) = 5$ 는 모든 점에서 이미 5이고, $\\lim_{x\\to a} 5 = 5$ 입니다. 극한이 말하는 것은 "충분히 가까이 가면 $L$ 에 원하는 만큼 가깝다"는 것뿐입니다.</div>` },
 

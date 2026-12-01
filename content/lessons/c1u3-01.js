@@ -10,6 +10,8 @@ const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const poly = ts => ts.filter(([k]) => k).map(([k, v], i) => (k < 0 ? (i ? ' - ' : '-') : i ? ' + ' : '') + (Math.abs(k) === 1 && v ? '' : Math.abs(k)) + v).join('') || '0';
 const num = x => String(+x.toFixed(6)); // 부동소수점 꼬리 제거
+const sci = (x, d = 2) => { const [m, e] = x.toExponential(d).split('e'); return `${m} \\times 10^{${+e}}`; }; // 수식 안에서 "e-6"의 e가 자연상수로 읽히지 않게
+const big = x => (x >= 1e-3 && x < 1e3 ? String(+x.toPrecision(4)) : sci(x));
 const paren = k => (k < 0 ? `(${k})` : String(k));
 
 // ---------- 세 개의 수직선: x → u = g(x) → y = f(u) ----------
@@ -102,7 +104,7 @@ function depthDraw(g, s) {
   g.hline(0, COL.gray, 1.5, [5, 4]);
   for (let n = 1; n <= 30; n++) { const v = Math.log10(k ** n); if (v > g.Y[0] && v < g.Y[1]) g.dot(n, v, COL.tan, 4); }
   return `층마다 배율 $k = ${fmt(k, 2)}$<br>
-    ${c(COL.tan, `10층: $k^{10} = ${fmt(k ** 10, 6)}$, &nbsp;30층: $k^{30} = ${(k ** 30).toExponential(2)}$`)}<br>
+    ${c(COL.tan, `10층: $k^{10} = ${big(k ** 10)}$, &nbsp;30층: $k^{30} = ${big(k ** 30)}$`)}<br>
     <span class="muted">세로축은 $\\log_{10}(k^n)$ 입니다. $-6$ 이면 백만분의 1이라는 뜻입니다.</span>`;
 }
 
@@ -183,14 +185,15 @@ const generators = [
   rng => { // 여러 단계: 세 겹 합성 ((ax + b)² + k)^n
     const a = pick(rng, [1, 2, -1]), b = randInt(rng, -2, 2), k = randInt(rng, -2, 2), n = pick(rng, [2, 3]), x0 = randInt(rng, -1, 1);
     const v = a * x0 + b, u = v * v + k, ans = n * u ** (n - 1) * 2 * v * a;
-    const inner = poly([[a, 'x'], [b, '']]);
+    const inner = poly([[a, 'x'], [b, '']]), sq = inner === 'x' ? 'x^2' : `(${inner})^2`;
+    const kt = k ? ` ${k < 0 ? '-' : '+'} ${Math.abs(k)}` : ''; // k = 0 이면 "+ 0" 을 쓰지 않는다
     return {
       kind: 'numeric', answer: ans, expected: String(ans),
-      prompt: `$h(x) = \\big((${inner})^2 ${k < 0 ? '-' : '+'} ${Math.abs(k)}\\big)^{${n}}$ 일 때 $h'(${x0})$ 를 구하세요.`,
+      prompt: `$h(x) = \\big(${sq}${kt}\\big)^{${n}}$ 일 때 $h'(${x0})$ 를 구하세요.`,
       hints: [
-        `1단계(분해): $v = ${inner}$, $u = v^2 ${k < 0 ? '-' : '+'} ${Math.abs(k)}$, $y = u^{${n}}$. 고리가 세 개입니다.`,
+        `1단계(분해): $v = ${inner}$, $u = v^2${kt}$, $y = u^{${n}}$. 고리가 세 개입니다.`,
         `2단계(순서대로 값 계산): $x = ${x0}$ 이면 $v = ${v}$, $u = ${u}$.`,
-        `3단계(고리마다 배율): $\\frac{dv}{dx} = ${a}$, $\\frac{du}{dv} = 2v = ${2 * v}$, $\\frac{dy}{du} = ${n}u^{${n - 1}} = ${n * u ** (n - 1)}$.`,
+        `3단계(고리마다 배율): $\\frac{dv}{dx} = ${a}$, $\\frac{du}{dv} = 2v = ${2 * v}$, $\\frac{dy}{du} = ${n === 2 ? '2u' : `${n}u^{${n - 1}}`} = ${n * u ** (n - 1)}$.`,
         '4단계: 세 배율을 모두 곱합니다.',
       ],
       solution: `$h'(${x0}) = \\frac{dy}{du}\\cdot\\frac{du}{dv}\\cdot\\frac{dv}{dx} = ${n * u ** (n - 1)}\\cdot ${paren(2 * v)}\\cdot ${paren(a)} = ${ans}$`,
@@ -216,7 +219,7 @@ export default {
 
     { tag: '왜 필요한가', title: '규칙표에 없는 함수',
       html: `<p>지금까지 거듭제곱, 곱과 몫, 삼각·지수·로그 함수의 도함수를 배웠습니다. 그런데 $\\sin(x^2)$, $e^{-x^2/2}$, $(x^3 + 1)^5$ 같은 함수는 어느 규칙에도 바로 들어맞지 않습니다.</p>
-        <p>$(x^3 + 1)^5$ 는 전개하면 되지만 항이 여섯 개나 생기고, $\\sin(x^2)$ 는 전개할 방법이 마땅치 않습니다. 아래 그림에서 ${c(COL.sec, '$x^2$')} 과 ${c(COL.f, '$\\sin(x^2)$')} 를 비교해 보세요. 사인 곡선이 $x$ 가 커질수록 점점 빨리 출렁이는데, 안쪽의 $x^2$ 이 점점 빨리 커지기 때문입니다.</p>
+        <p>$(x^3 + 1)^5$ 는 전개하면 되지만 항이 여섯 개나 생기고, $\\sin(x^2)$ 는 전개할 방법이 마땅치 않습니다. 위 그림에서 ${c(COL.sec, '$x^2$')} 과 ${c(COL.f, '$\\sin(x^2)$')} 를 비교해 보세요. 사인 곡선이 $x$ 가 커질수록 점점 빨리 출렁이는데, 안쪽의 $x^2$ 이 점점 빨리 커지기 때문입니다.</p>
         <p>"안쪽이 빨리 변하면 전체도 빨리 변한다"는 이 관찰을 정확한 식으로 만드는 것이 이번 레슨의 목표입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.2, 3.6], y: [-1.5, 4], width: 480, height: 280,
         draw: g => { g.fn(x => x * x, COL.sec, 2, [5, 4]); g.fn(x => Math.sin(x * x), COL.f, 2.5);
@@ -234,7 +237,7 @@ export default {
     { tag: '숫자로 먼저', title: '조금 움직이면 몇 배가 될까',
       html: `<p>가장 단순한 예로 시작합니다. 안쪽 $u = x^2$, 바깥 $y = u^3$ 이고, 합치면 $y = (x^2)^3 = x^6$ 입니다. 전개한 결과를 이미 알기 때문에 나중에 답을 확인할 수 있습니다.</p>
         <p>$x = 1$ 에서 ${c(COL.tan, '$x$ 를 $\\Delta x = 0.1$ 만큼')} 움직여 봅시다. 그러면 ${c(COL.sec, `$u$ 는 $1$ 에서 $1.21$ 로, 즉 $\\Delta u = ${num(s01.du)}$ 만큼`)} 변하고, ${c(COL.df, `$y$ 는 $1$ 에서 $1.21^3$ 으로, 즉 $\\Delta y = ${num(s01.dy)}$ 만큼`)} 변합니다.</p>
-        <p>아래 그림은 이 과정을 수직선 세 개로 보여 줍니다. 위 수직선의 작은 구간이 가운데로, 다시 아래로 옮겨지며 폭이 늘어납니다. 각 단계에서 폭이 <b>몇 배</b>가 되는지가 그 단계의 변화율입니다.</p>`,
+        <p>위 그림은 이 과정을 수직선 세 개로 보여 줍니다. 위 수직선의 작은 구간이 가운데로, 다시 아래로 옮겨지며 폭이 늘어납니다. 각 단계에서 폭이 <b>몇 배</b>가 되는지가 그 단계의 변화율입니다.</p>`,
       mount: el => createGraph(el, { width: 520, height: 320, x: [-4.3, 5.3], y: [-3.6, 3.6], state: { x: 1, dx: 0.1 },
         controls: '<label class="row">Δx <input type="range" min="0.01" max="0.3" step="0.01" data-s="dx"><b data-out="dx"></b></label>',
         draw: chainDrawFor(SQ, CUBE) }) },
@@ -310,8 +313,9 @@ export default {
       steps: [
         '<b>실수 지수의 거듭제곱 법칙.</b> $x > 0$ 이면 $x^r = e^{r\\ln x}$ 로 쓸 수 있습니다. 안쪽 $u = r\\ln x$, 바깥 $e^u$ 입니다.',
         '연쇄법칙: $\\dfrac{d}{dx}e^{r\\ln x} = e^{r\\ln x}\\cdot\\dfrac{r}{x} = x^r\\cdot\\dfrac{r}{x} = r x^{r-1}$. 정수가 아닌 지수, 예를 들어 $\\sqrt{x} = x^{1/2}$ 에도 거듭제곱 법칙이 통한다는 뜻입니다.',
-        '<b>몫의 법칙.</b> 먼저 역수 $\\dfrac{1}{g(x)} = \\big(g(x)\\big)^{-1}$ 를 미분합니다. 바깥 $u^{-1}$, 안쪽 $g$ 이므로 $$\\Big(\\frac{1}{g}\\Big)\' = -\\frac{1}{g^2}\\cdot g\'.$$',
-        '이제 $\\dfrac{f}{g} = f\\cdot\\dfrac1g$ 에 곱의 법칙을 쓰면 $$\\Big(\\frac fg\\Big)\' = \\frac{f\'}{g} - \\frac{f\\,g\'}{g^2} = \\frac{f\'g - fg\'}{g^2}.$$ 외웠던 몫의 법칙이 곱의 법칙과 연쇄법칙에서 저절로 나옵니다.',
+        '<b>지수함수 $b^x$ 의 도함수.</b> $b \\gt 0$ 이면 $b^x = e^{x\\ln b}$ 로 쓸 수 있습니다. 안쪽 $u = x\\ln b$ 의 배율은 상수 $\\ln b$, 바깥은 $e^u$ 입니다.',
+        '연쇄법칙: $$\\frac{d}{dx}b^x = e^{x\\ln b}\\cdot\\ln b = b^x\\ln b.$$ 앞 단원의 표에서 $k_2 \\approx 0.693$, $k_3 \\approx 1.099$ 로 재 두었던 비례상수 $k_b$ 가 정말 $\\ln b$ 라는 증명입니다.',
+        '<b>덤.</b> 몫의 법칙도 연쇄법칙으로 다시 얻을 수 있습니다. $\\dfrac1g = g^{-1}$ 을 미분하면 $-\\dfrac{g\'}{g^2}$ 이고, $\\dfrac fg = f\\cdot\\dfrac1g$ 에 곱의 법칙을 쓰면 $\\dfrac{f\'g - fg\'}{g^2}$ 이 나옵니다.',
       ] },
 
     { tag: '흔한 오해', title: '틀린 공식을 그래프로 보면',
@@ -361,7 +365,7 @@ export default {
 
     { tag: 'AI 연결', title: '곱이 길어지면 생기는 일',
       html: `<p>배율을 수십 번 곱하면 결과가 극단으로 갑니다. 슬라이더로 층마다의 배율 $k$ 를 바꿔 보세요. ${c(COL.tan, '점')}은 $n$ 층을 지난 뒤의 전체 배율 $k^n$ 입니다(세로축은 로그 눈금).</p>
-        <p>$k$ 가 1보다 조금만 작아도 30층 뒤에는 기울기가 거의 0이 되어 앞쪽 층이 배우지 못합니다. 이것이 ${term('기울기 소실', 'vanishing gradient')}입니다. 반대로 $k$ 가 1보다 조금만 커도 곱이 폭발합니다(${term('기울기 폭발', 'exploding gradient')}). 깊은 신경망 설계의 많은 부분이 이 배율을 1 근처로 유지하려는 노력입니다. 활성함수가 배율에 어떤 영향을 주는지는 이 단원의 마지막 레슨에서 다룹니다.</p>`,
+        <p>$k$ 가 1보다 작으면 곱이 지수적으로 줄어, $k = 0.8$ 만 되어도 30층 뒤에는 약 $0.001$ 만 남아 앞쪽 층이 거의 배우지 못합니다. 이것이 ${term('기울기 소실', 'vanishing gradient')}입니다. 반대로 $k$ 가 1보다 크면 곱이 지수적으로 커집니다(${term('기울기 폭발', 'exploding gradient')}). 깊은 신경망 설계의 많은 부분이 이 배율을 1 근처로 유지하려는 노력입니다. 활성함수가 배율에 어떤 영향을 주는지는 이 단원의 마지막 레슨에서 다룹니다.</p>`,
       mount: el => createGraph(el, { x: [0, 31], y: [-12, 4], width: 480, height: 280, state: { k: 0.5 },
         controls: '<label class="row">배율 k <input type="range" min="0.2" max="1.4" step="0.05" data-s="k"><b data-out="k"></b></label>',
         draw: depthDraw }),

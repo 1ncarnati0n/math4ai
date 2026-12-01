@@ -114,7 +114,7 @@ const IMPL = [
 const WHY = [ // [질문, 정답, 오답들, 해설]
   ['$x^2 + y^2 = 25$ 를 $x$ 로 미분할 때 $y^2$ 의 미분이 $2y$ 가 아니라 $2y\\,y\'$ 인 이유는?',
     '$y$ 는 $x$ 에 따라 변하는 값($y = y(x)$)이므로, 연쇄법칙에 따라 안쪽 $y$ 의 변화율 $y\'$ 을 곱해야 하기 때문',
-    ['$y\'$ 을 붙이면 나중에 계산이 편해지기 때문', '$y^2$ 은 $x$ 와 상관없는 상수이기 때문', '$y$ 로 미분한 다음 $x$ 로 한 번 더 미분하기 때문'],
+    ['$y\'$ 을 붙이면 나중에 계산이 편해지기 때문', '$y^2$ 은 $x$ 와 상관없는 상수이기 때문', '$y\'$ 은 $y^2$ 을 $y$ 로 미분한 결과이기 때문'],
     '$y^2$ 은 바깥 $u^2$, 안쪽 $u = y(x)$ 인 합성함수입니다. 바깥 배율 $2y$ 에 안쪽 배율 $\\frac{dy}{dx}$ 를 곱해 $2y\\,y\'$ 이 됩니다.'],
   ['곡선의 등식 양변을 $x$ 로 미분해도 되는 이유는?',
     '곡선 위에서 등식이 $x$ 의 구간 전체에서 항상 성립하므로, 같은 함수인 양변은 도함수도 같기 때문',
@@ -136,7 +136,7 @@ const generators = [
     const x = sx * a, y = sy * b;
     return {
       kind: 'numeric', answer: -x / y, check: near(-x / y), expected: frac(-x, y),
-      prompt: `원 $x^2 + y^2 = ${r * r}$ 위의 점 $(${x}, ${y})$ 에서 접선의 기울기 $\\dfrac{dy}{dx}$ 는? <span class="muted">(분수 가능, 예: <code>-3/4</code>)</span>`,
+      prompt: `원 $x^2 + y^2 = ${r * r}$ 위의 점 $(${x}, ${y})$ 에서 접선의 기울기 $\\dfrac{dy}{dx}$ 는? <span class="muted">(분수 가능, 예: <code>-2/3</code>)</span>`,
       hints: ['양변을 $x$로 미분합니다. $y$는 $x$의 함수이므로 $y^2$ 의 미분은 연쇄법칙으로 $2y\\,y\'$.', '$2x + 2y\\,y\' = 0 \\Rightarrow y\' = -\\dfrac{x}{y}$'],
       solution: `$y' = -\\dfrac{x}{y} = -\\dfrac{${x}}{${y}} = ${fracTex(-x, y)}$. (반지름 기울기 $\\frac{y}{x}$ 와 곱하면 $-1$: 접선은 반지름에 수직)`,
     };
@@ -166,6 +166,7 @@ const generators = [
   rng => { // 조작: 원 위에서 기울기가 k인 점 (위쪽 반원)
     const k = pick(rng, [1, -1, 0, 0.75, -0.75, 2, -2]);
     const R = 3, yT = R / Math.sqrt(1 + k * k), xT = -k * yT;
+    const xs = k === 0 ? '0' : k === 1 ? '-y' : k === -1 ? 'y' : `${-k}y`; // x = -k·y
     return {
       kind: 'manipulate',
       prompt: `원 $x^2 + y^2 = 9$ 위의 점 P를 끌어서 <b>위쪽 반원($y > 0$)</b>에서 접선 기울기가 $${k}$ 가 되게 하세요.`,
@@ -181,8 +182,8 @@ const generators = [
       // 기울기 대신 접선 각도로 비교(약 ±3°): k가 커도 허용 폭이 일정하다
       check: api => { const P = api.state.points.P; return P.y > 0 && Math.abs(Math.atan(-P.x / P.y) - Math.atan(k)) < 0.05; },
       expected: { get: () => ({ P: xT }), state: { points: { P: { x: xT, y: yT } } } },
-      hints: ['$y\' = -\\dfrac{x}{y}$ 입니다. 기울기가 양수이려면 $x$와 $y$의 부호가 달라야 합니다.', `$x = ${-k}\\,y$ 인 점을 찾으세요.`],
-      solution: `$-\\dfrac{x}{y} = ${k}$ 이므로 $x = ${-k}y$. 원에 대입하면 $y = \\dfrac{3}{\\sqrt{1 + ${k * k}}} \\approx ${fmt(yT, 2)}$, $x \\approx ${fmt(xT, 2)}$`,
+      hints: ['$y\' = -\\dfrac{x}{y}$ 입니다. 기울기가 양수이려면 $x$와 $y$의 부호가 달라야 합니다.', `$x = ${xs}$ 인 점을 찾으세요.`],
+      solution: `$-\\dfrac{x}{y} = ${k}$ 이므로 $x = ${xs}$. ${k ? `원에 대입하면 $y = \\dfrac{3}{\\sqrt{1 + ${k * k}}} \\approx ${fmt(yT, 2)}$, $x \\approx ${fmt(xT, 2)}$` : '원 위에서 $x = 0$, $y \\gt 0$ 인 점은 꼭대기 $(0, 3)$ 입니다.'}`,
     };
   },
   rng => { // 여러 단계: 원의 접선이 y축과 만나는 점
@@ -349,7 +350,7 @@ export default {
 
     { tag: 'AI 연결', title: '학습 결과를 하이퍼파라미터로 미분하기',
       html: `<p>학습률이나 정규화 강도 같은 ${term('하이퍼파라미터', 'hyperparameter')}를 자동으로 고르려면 "정규화 강도 $\\lambda$ 를 조금 바꾸면 학습이 끝난 가중치 $w^*$ 가 어떻게 변하나"를 알아야 합니다. $w^*$ 는 최적화의 결과라서 식으로 쓰기 어렵지만, 최솟값에서는 기울기가 0이라는 등식을 만족합니다.</p>
-        <p>작은 예로 손실 $(w - a)^2 + \\lambda w^2$ 을 최소로 하는 $w^*$ 를 봅시다. 최솟값 조건은 $w$ 로 미분한 값이 0인 것, 즉 $$2(w^* - a) + 2\\lambda w^* = 0$$ 입니다. 이 등식을 $\\lambda$ 로 음함수 미분하면(이번에는 $w^*$ 가 $\\lambda$ 의 함수) $2\\frac{dw^*}{d\\lambda} + 2w^* + 2\\lambda\\frac{dw^*}{d\\lambda} = 0$, 정리하면 $$\\frac{dw^*}{d\\lambda} = -\\frac{w^*}{1 + \\lambda}.$$ 실제 대규모 모델에서도 최적 조건 "기울기 = 0"을 음함수 미분하는 것이 표준 방법입니다.</p>`,
+        <p>작은 예로 손실 $(w - a)^2 + \\lambda w^2$ 을 최소로 하는 $w^*$ 를 봅시다. 최솟값 조건은 $w$ 로 미분한 값이 0인 것, 즉 $$2(w^* - a) + 2\\lambda w^* = 0$$ 입니다. 이 등식을 $\\lambda$ 로 음함수 미분하면(이번에는 $w^*$ 가 $\\lambda$ 의 함수) $2\\frac{dw^*}{d\\lambda} + 2w^* + 2\\lambda\\frac{dw^*}{d\\lambda} = 0$, 정리하면 $$\\frac{dw^*}{d\\lambda} = -\\frac{w^*}{1 + \\lambda}.$$ 실제 대규모 모델에서도 최적 조건 "기울기 = 0"을 음함수 미분하는 것이 대표적인 방법 중 하나입니다.</p>`,
       check: { kind: 'numeric', answer: -1, expected: '-1',
         prompt: '$a = 4$, $\\lambda = 1$ 이면 최적 조건에서 $w^* = 2$ 입니다. 이때 $\\dfrac{dw^*}{d\\lambda}$ 는?',
         hint: '$-\\dfrac{w^*}{1 + \\lambda}$ 에 $w^* = 2$, $\\lambda = 1$ 을 넣으세요.',
@@ -358,7 +359,7 @@ export default {
   extras: [
     { kind: 'rigor', title: '음함수 정리',
       html: `<p><b>정리 (2변수).</b> $F(x, y)$ 가 연속적으로 미분가능하고, $F(a, b) = 0$, $\\dfrac{\\partial F}{\\partial y}(a, b) \\ne 0$ 이면, $a$ 근처에서 $F(x, g(x)) = 0$, $g(a) = b$ 를 만족하는 미분가능한 함수 $g$가 유일하게 존재하고 $$g'(x) = -\\frac{\\partial F/\\partial x}{\\partial F/\\partial y}.$$</p>
-        <p>도함수 공식은 $F(x, g(x)) = 0$ 을 다변수 연쇄법칙으로 미분한 $F_x + F_y\\,g' = 0$ 에서 나옵니다. 원 $F = x^2 + y^2 - 25$ 이면 $-\\frac{2x}{2y}$. 조건 $F_y \\ne 0$ 이 깨지는 곳 ($y = 0$, 원의 양 끝)에서는 접선이 수직이고, 그 근처에서 원은 $y = g(x)$ 꼴의 그래프가 아닙니다. 탐험에서 본 그대로입니다.</p>` },
+        <p>도함수 공식은 $F(x, g(x)) = 0$ 을 다변수 연쇄법칙으로 미분한 $F_x + F_y\\,g' = 0$ 에서 나옵니다. 원 $F = x^2 + y^2 - 25$ 이면 $-\\frac{2x}{2y}$. 조건 $F_y \\ne 0$ 이 깨지는 곳 ($y = 0$, 원의 양 끝)에서는 접선이 수직이고, 그 근처에서 원은 $y = g(x)$ 꼴의 그래프가 아닙니다. 본문의 그림에서 본 그대로입니다.</p>` },
   ],
   practice: { count: 7, generators },
 };

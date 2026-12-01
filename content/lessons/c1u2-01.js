@@ -42,6 +42,7 @@ const trip = t => 160 * (t / 2) ** 2 * (3 - t) ; // 0~2시간, 0~160km로 가는
 function avgDraw(g, s) {
   const A = s.points.A, B = s.points.B;
   g.fn(trip, COL.f, 2.5, null, 0, 2);
+  if (Math.abs(B.x - A.x) <= 1e-6) return `두 점이 겹쳤습니다. 이동 거리 0 km ÷ 걸린 시간 0 h 는 $\\frac{0}{0}$ 이라 평균 속도를 정할 수 없습니다.<br><span class="muted">두 점을 끌어 구간을 바꿔 보세요.</span>`;
   const m = (B.y - A.y) / (B.x - A.x || 1e-9);
   if (Math.abs(B.x - A.x) > 1e-6) g.line(A.x, A.y, m, COL.sec, 2);
   g.segment(A.x, A.y, B.x, A.y, COL.gray, 2, [3, 3]);
@@ -62,6 +63,7 @@ function secDraw(g, s) {
   const m = (fb - fa) / h;
   g.fn(F.f, COL.f, 2.5);
   if (s.showTan) g.line(a, fa, F.df(a), COL.tan, 2, [6, 4]);
+  if (Math.abs(s.h) < 1e-9) return `$h = 0$ 이면 Q가 P와 겹쳐 할선이 정해지지 않습니다($\\frac{0}{0}$).<br><span class="muted">$h$ 를 0이 아닌 아주 작은 값으로 두고 보세요.</span>`;
   g.line(a, fa, m, COL.sec, 2.5);
   g.segment(a, fa, a + h, fa, COL.gray, 2, [3, 3]);   // 가로 변화 h
   g.segment(a + h, fa, a + h, fb, COL.df, 2.5);       // 세로 변화 f(a+h) − f(a)
@@ -122,12 +124,12 @@ const generators = [
       kind: 'numeric', answer: A, expected: String(A),
       prompt: `정의 $\\displaystyle\\lim_{h\\to0}\\frac{f(a+h) - f(a)}{h}$ 를 써서 $f(x) = ${poly([[p, 'x^2'], [qq, 'x'], [r, '']])}$ 의 $x = ${a}$ 에서의 순간변화율을 구하세요.`,
       hints: [
-        `1단계: $f(${a} + h)$ 를 전개하세요. $(${a} + h)^2 = ${a * a} + ${2 * a}h + h^2$`,
-        `2단계: $f(${a} + h) - f(${a})$ 를 정리하면 상수항이 모두 사라지고 $h$ 가 들어간 항만 남습니다: $${A}h + ${p}h^2$`,
+        `1단계: $f(${a} + h)$ 를 전개하세요. $(${a} + h)^2 = ${poly([[a * a, ''], [2 * a, 'h'], [1, 'h^2']])}$`,
+        `2단계: $f(${a} + h) - f(${a})$ 를 정리하면 상수항이 모두 사라지고 $h$ 가 들어간 항만 남습니다: $${poly([[A, 'h'], [p, 'h^2']])}$`,
         '3단계: $h$ 로 나눈 뒤 $h \\to 0$.',
       ],
-      solution: `$f(${a} + h) - f(${a}) = ${p}\\big((${a}+h)^2 - ${a * a}\\big) + ${qq}h = ${2 * p * a}h + ${p}h^2 + ${qq}h$<br>
-        $h$ 로 나누면 $${A} + ${p}h$, $h \\to 0$ 이면 <b>${A}</b>.`,
+      solution: `$f(${a} + h) - f(${a}) = ${poly([[p, `\\big((${a}+h)^2 - ${a * a}\\big)`], [qq, 'h']])} = ${poly([[2 * p * a, 'h'], [p, 'h^2'], [qq, 'h']])}$<br>
+        $h$ 로 나누면 $${poly([[A, ''], [p, 'h']])}$, $h \\to 0$ 이면 <b>${A}</b>.`,
     };
   },
   rng => { // 조작: 접선 기울기가 k인 점 찾기
@@ -274,7 +276,7 @@ export default {
 
     { tag: '흔한 오해', title: '접선과 평균에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "접선은 곡선과 한 점에서만 만나는 직선이다"</b>
-          원에서만 맞습니다. $y = x^3$ 의 $x = 1$ 에서의 접선 $y = 3x - 2$ 는 $x = -2$ 에서 곡선과 또 만납니다. 반대로 포물선 위의 점을 지나는 수직선은 한 점에서만 만나지만 접선이 아닙니다. 접선은 "만나는 점의 개수"가 아니라 "할선들의 극한"으로 정의됩니다.</div>
+          원에서는 맞지만 일반적으로는 틀립니다. $y = x^3$ 의 $x = 1$ 에서의 접선 $y = 3x - 2$ 는 $x = -2$ 에서 곡선과 또 만납니다. 반대로 포물선 위의 점을 지나는 수직선은 한 점에서만 만나지만 접선이 아닙니다. 접선은 "만나는 점의 개수"가 아니라 "할선들의 극한"으로 정의됩니다.</div>
         <div class="note warn"><b>오해 2. "평균변화율이 0이면 그동안 변하지 않았다"</b>
           왕복 여행의 평균 속도는 0이지만 차는 계속 움직였습니다. 평균변화율은 양 끝만 보므로 사이에서 오르내린 것은 모두 상쇄됩니다.</div>` },
 
@@ -333,7 +335,7 @@ for k in range(1, 16, 2):
     { kind: 'rigor', title: '정의와 오차의 크기',
       html: `<p>$f$ 가 $a$ 를 포함하는 열린 구간에서 정의되어 있을 때, 극한 $$f'(a) = \\lim_{h\\to 0}\\frac{f(a+h) - f(a)}{h}$$ 이 (유한한 값으로) 존재하면 $f$ 는 $a$ 에서 <b>미분가능</b>하다고 하고, 이 값을 $a$ 에서의 미분계수라고 합니다. 점 $(a, f(a))$ 를 지나고 기울기가 $f'(a)$ 인 직선을 접선이라고 정의합니다.</p>
         <p>ε-δ 로 쓰면: 모든 $\\varepsilon > 0$ 에 대해 어떤 $\\delta > 0$ 이 있어서, $0 < |h| < \\delta$ 이면 $\\left|\\frac{f(a+h) - f(a)}{h} - f'(a)\\right| < \\varepsilon$. $f(x) = x^2$ 이면 이 차이가 정확히 $|h|$ 이므로 $\\delta = \\varepsilon$ 으로 잡으면 됩니다.</p>
-        <p>오차의 크기: $f$ 가 두 번 미분가능하면 테일러 정리로 $\\frac{f(a+h) - f(a)}{h} = f'(a) + \\frac{f''(\\xi)}{2}h$ 이므로 전방 차분 오차는 $O(h)$, 중앙 차분은 1차 오차가 상쇄되어 $O(h^2)$ 입니다.</p>` },
+        <p>오차의 크기: $f$ 가 두 번 미분가능하면 테일러 정리로 $\\frac{f(a+h) - f(a)}{h} = f'(a) + \\frac{f''(\\xi)}{2}h$ 이므로 전방 차분 오차는 $O(h)$, 중앙 차분은 1차 오차가 상쇄되어 $O(h^2)$ 입니다($f$ 가 세 번 미분가능할 때).</p>` },
   ],
   practice: { count: 7, generators },
 };

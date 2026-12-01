@@ -60,7 +60,7 @@ const expTable = `<table class="numtab">
   <tr><th>$\\dfrac{x^2}{e^x}$</th>${XB.map(x => `<td>${(x * x / Math.exp(x)).toExponential(3)}</td>`).join('')}</tr></table>`;
 
 const WHY = [ // "왜?"를 묻는 개념 문제: [질문, 정답, 오답들, 해설]
-  ['$f(a) = g(a) = 0$ 일 때 $\\dfrac{f(x)}{g(x)}$ 가 $x \\to a$ 에서 $\\dfrac{f\'(a)}{g\'(a)}$ 에 가까워지는 이유는?',
+  ['$f(a) = g(a) = 0$ 이고 $g\'(a) \\ne 0$ 일 때 $\\dfrac{f(x)}{g(x)}$ 가 $x \\to a$ 에서 $\\dfrac{f\'(a)}{g\'(a)}$ 에 가까워지는 이유는?',
     '$a$ 근처에서 $f(x) \\approx f\'(a)(x - a)$, $g(x) \\approx g\'(a)(x - a)$ 이고, 공통인 $(x - a)$ 가 약분되기 때문',
     ['$f$ 와 $g$ 를 몫의 미분법으로 미분한 결과이기 때문', '$f(a)$ 와 $g(a)$ 가 0이라 서로 약분되기 때문', '$\\frac00 = 1$ 이기 때문'],
     '선형 근사에서 $f(a) = 0$ 이므로 $f(x) \\approx f\'(a)(x - a)$ 만 남습니다. $g$ 도 같으므로 비는 $\\frac{f\'(a)(x - a)}{g\'(a)(x - a)} = \\frac{f\'(a)}{g\'(a)}$. 두 함수가 0에서 출발하는 "빠르기"의 비가 극한입니다.'],
@@ -90,7 +90,7 @@ const generators = [
       kind: 'numeric', answer: L, tol: 1e-3, expected: String(L), check: s => Math.abs(num(s) - L) < 1e-3,
       prompt: `$\\displaystyle\\lim_{x\\to0} ${T.tex}$ 는? <span class="muted">(분수 가능, 예: <code>3/2</code>)</span>`,
       hints: ['대입하면 $\\frac00$ 꼴이므로 분자와 분모를 <b>각각</b> 미분합니다.', `분자의 도함수 $${T.fp}$, 분모의 도함수 $${T.gp}$`],
-      solution: `$\\displaystyle\\lim_{x\\to0}\\frac{${T.fp}}{${T.gp}} = \\frac{${k}}{${m}}${Number.isInteger(L) ? ` = ${L}` : ''}$`,
+      solution: `$\\displaystyle\\lim_{x\\to0}\\frac{${T.fp}}{${T.gp}} = \\frac{${k}}{${m}}${frac(k, m) === `\\frac{${k}}{${m}}` ? '' : ` = ${frac(k, m)}`}$`,
     };
   },
   rng => { // 두 번 적용: (1 - cos kx)/x^2
@@ -99,7 +99,7 @@ const generators = [
       kind: 'numeric', answer: L, tol: 1e-3, expected: String(L), check: s => Math.abs(num(s) - L) < 1e-3,
       prompt: `$\\displaystyle\\lim_{x\\to0} \\frac{1 - \\cos ${co(k)}x}{x^2}$ 는? <span class="muted">(분수 가능)</span>`,
       hints: [`한 번 미분해도 $\\frac{${co(k)}\\sin ${co(k)}x}{2x}$ 로 여전히 $\\frac00$ 입니다.`, '한 번 더 미분하세요.'],
-      solution: `$\\displaystyle\\lim\\frac{${co(k)}\\sin ${co(k)}x}{2x} = \\lim\\frac{${k * k}\\cos ${co(k)}x}{2} = ${frac(k * k, 2)}$`,
+      solution: `$\\displaystyle\\lim\\frac{${co(k)}\\sin ${co(k)}x}{2x} = \\lim\\frac{${co(k * k)}\\cos ${co(k)}x}{2} = ${frac(k * k, 2)}$`,
     };
   },
   rng => { // (e^{ax} - 1 - ax)/x^2
@@ -136,7 +136,7 @@ const generators = [
         `2단계: 한 번 더: $\\dfrac{${-(k * k) === -1 ? '-' : -(k * k)}\\sin ${co(k)}x}{6x}$. 여전히 $\\frac00$ 입니다.`,
         `3단계: 한 번 더: $\\dfrac{${-(k ** 3) === -1 ? '-' : -(k ** 3)}\\cos ${co(k)}x}{6}$. 이제 대입할 수 있습니다.`,
       ],
-      solution: `로피탈 정리를 세 번 적용하면 $\\dfrac{${-(k ** 3)}\\cos 0}{6} = ${frac(-(k ** 3), 6)}$. 음수인 이유: $\\sin ${co(k)}x$ 는 $x > 0$ 에서 접선 $${co(k)}x$ 보다 조금 아래에 있습니다.`,
+      solution: `로피탈 정리를 세 번 적용하면 $\\dfrac{${co(-(k ** 3))}\\cos 0}{6} = ${frac(-(k ** 3), 6)}$. 음수인 이유: $\\sin ${co(k)}x$ 는 $x > 0$ 에서 접선 $${co(k)}x$ 보다 조금 아래에 있습니다.`,
     };
   },
   rng => { // "왜?" 개념 문제

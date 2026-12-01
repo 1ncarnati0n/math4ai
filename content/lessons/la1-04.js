@@ -124,7 +124,7 @@ const generators = [
       check: api => { const v = api.get().v; return norm(v) > 0 && Math.abs(dot(u, v)) < 1e-9; },
       expected: { get: () => ({ v: [-u[1], u[0]] }) },
       hints: ['아래에 표시되는 내적 값이 0이 되는 곳을 찾으세요.', `$(a, b)$ 에 직교하는 벡터의 예: $(-b, a)$`],
-      solution: `예: $\\mathbf v = ${vec(-u[1], u[0])}$ → $${u[0]}\\cdot(${-u[1]}) + ${u[1]}\\cdot ${u[0]} = 0$`,
+      solution: `예: $\\mathbf v = ${vec(-u[1], u[0])}$ → $${u[0]}\\cdot(${-u[1]}) + (${u[1]})\\cdot ${u[0]} = 0$`,
     };
   },
   rng => { // 여러 단계: 코사인 유사도 (길이 5인 정수 벡터끼리라 계산이 깔끔하다)
@@ -230,7 +230,7 @@ export default {
       html: `<p>그림자의 길이뿐 아니라 그림자 화살표 자체가 필요할 때가 있습니다. ${V}를 ${U} 방향 성분만 남기고 잘라 낸 벡터를 ${term('정사영', 'projection')}이라고 합니다.</p>
         <p>만드는 법은 "부호 있는 그림자 길이 × ${U} 방향 단위벡터"입니다. 그림자 길이는 $\\frac{\\mathbf u\\cdot\\mathbf v}{\\lVert\\mathbf u\\rVert}$, 단위벡터는 $\\frac{\\mathbf u}{\\lVert\\mathbf u\\rVert}$ 이므로 둘을 곱하면 분모에 $\\lVert\\mathbf u\\rVert^2 = \\mathbf u\\cdot\\mathbf u$ 가 생깁니다.</p>
         <p>$$\\operatorname{proj}_{\\mathbf u}\\mathbf v = \\frac{\\mathbf u\\cdot\\mathbf v}{\\mathbf u\\cdot\\mathbf u}\\,\\mathbf u$$</p>
-        <p>아래 그림은 $\\mathbf u = (1, 2)$, $\\mathbf v = (4, 3)$ 입니다. ${c(C.proj, '그림자 화살표')}의 끝이 어디인지 보고 질문에 답해 보세요.</p>`,
+        <p>위 그림은 $\\mathbf u = (1, 2)$, $\\mathbf v = (4, 3)$ 입니다. ${c(C.proj, '그림자 화살표')}의 끝이 어디인지 보고 질문에 답해 보세요.</p>`,
       mount: still([1, 2], [4, 3]),
       check: { kind: 'numeric', answer: '2, 4', expected: '2, 4', check: vecCheck([2, 4]),
         prompt: '$\\mathbf u = (1, 2)$, $\\mathbf v = (4, 3)$ 일 때 $\\operatorname{proj}_{\\mathbf u}\\mathbf v$ 는? <span class="muted">(예: <code>3, -1</code>)</span>',
@@ -239,7 +239,7 @@ export default {
 
     { tag: '일반화', title: '직교하는 벡터 만들기',
       html: `<p>2차원에서 $(a, b)$ 에 직교하는 벡터는 손쉽게 만들 수 있습니다. 성분 순서를 바꾸고 한쪽 부호를 뒤집은 $(-b, a)$ 입니다. 내적이 $a(-b) + b \\cdot a = 0$ 이기 때문입니다. 그림으로는 $90^\\circ$ 회전입니다.</p>
-        <p>아래 그림의 ${U} $= (3, 1)$ 과 ${V} $= (-1, 3)$ 이 그 예입니다. ${V}의 그림자 길이가 0이라 ${c(C.proj, '그림자')}가 보이지 않습니다. 직교한다는 것은 "서로의 방향으로 조금도 기여하지 않는다"는 뜻이고, 그래서 직교하는 방향들은 서로 간섭 없이 독립적으로 정보를 담습니다.</p>`,
+        <p>위 그림의 ${U} $= (3, 1)$ 과 ${V} $= (-1, 3)$ 이 그 예입니다. ${V}의 그림자 길이가 0이라 ${c(C.proj, '그림자')}가 보이지 않습니다. 직교한다는 것은 "서로의 방향으로 조금도 기여하지 않는다"는 뜻이고, 그래서 직교하는 방향들은 서로 간섭 없이 독립적으로 정보를 담습니다.</p>`,
       mount: still([3, 1], [-1, 3]) },
 
     { tag: '흔한 오해', title: '내적의 결과에 대한 오해',
@@ -302,7 +302,7 @@ scores = K @ q / np.sqrt(len(q))
 weights = np.exp(scores) / np.exp(scores).sum()
 print("어텐션 가중치:", dict(zip(emb, weights.round(3))))` },
     { kind: 'rigor', title: '코시-슈바르츠 부등식',
-      html: `<p><b>코시-슈바르츠.</b> $|\\mathbf u\\cdot\\mathbf v| \\le \\lVert\\mathbf u\\rVert\\lVert\\mathbf v\\rVert$. 증명: 모든 $t$에 대해 $0 \\le \\lVert\\mathbf u - t\\mathbf v\\rVert^2 = \\lVert\\mathbf u\\rVert^2 - 2t\\,\\mathbf u\\cdot\\mathbf v + t^2\\lVert\\mathbf v\\rVert^2$. 이 $t$에 대한 이차식이 음이 아니므로 판별식 $\\le 0$, 즉 $(\\mathbf u\\cdot\\mathbf v)^2 \\le \\lVert\\mathbf u\\rVert^2\\lVert\\mathbf v\\rVert^2$. ∎</p>
+      html: `<p><b>코시-슈바르츠.</b> $|\\mathbf u\\cdot\\mathbf v| \\le \\lVert\\mathbf u\\rVert\\lVert\\mathbf v\\rVert$. 증명: $\\mathbf v = \\mathbf 0$ 이면 양변이 0이므로 $\\mathbf v \\ne \\mathbf 0$ 이라 하자. 모든 $t$에 대해 $0 \\le \\lVert\\mathbf u - t\\mathbf v\\rVert^2 = \\lVert\\mathbf u\\rVert^2 - 2t\\,\\mathbf u\\cdot\\mathbf v + t^2\\lVert\\mathbf v\\rVert^2$. 이 $t$에 대한 이차식이 음이 아니므로 판별식 $\\le 0$, 즉 $(\\mathbf u\\cdot\\mathbf v)^2 \\le \\lVert\\mathbf u\\rVert^2\\lVert\\mathbf v\\rVert^2$. ∎</p>
         <p>그래서 $n$차원에서도 $\\cos\\theta = \\frac{\\mathbf u\\cdot\\mathbf v}{\\lVert\\mathbf u\\rVert\\lVert\\mathbf v\\rVert}$ 가 항상 $[-1, 1]$ 안에 있어, 이 식으로 "각도"를 정의할 수 있습니다. 등호는 한 벡터가 다른 벡터의 배수일 때만 성립합니다.</p>
         <p><b>내적의 성질.</b> $\\mathbf u\\cdot\\mathbf v = \\mathbf v\\cdot\\mathbf u$, $\\mathbf u\\cdot(\\mathbf v + \\mathbf w) = \\mathbf u\\cdot\\mathbf v + \\mathbf u\\cdot\\mathbf w$, $(c\\mathbf u)\\cdot\\mathbf v = c(\\mathbf u\\cdot\\mathbf v)$, $\\mathbf u\\cdot\\mathbf u = \\lVert\\mathbf u\\rVert^2 \\ge 0$. 성분 정의에서 바로 확인됩니다.</p>` },
   ],

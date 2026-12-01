@@ -77,7 +77,7 @@ function logDraw(g, s) {
   if (s.log) {
     g.fn(t => Math.log(y(t)), COL.tan, 2.5);
     for (let t = 0; t <= 6; t++) g.dot(t, Math.log(y(t)), COL.tan, 4);
-    return `${c(COL.tan, `$\\ln y = \\ln ${y0} + ${fmt(k, 2)}\\,t$`)}: 기울기 $k = ${fmt(k, 2)}$, 절편 $\\ln ${y0} \\approx ${fmt(Math.log(y0), 3)}$ 인 <b>직선</b><br>
+    return `${c(COL.tan, `$\\ln y = \\ln ${y0} ${k < 0 ? '-' : '+'} ${fmt(Math.abs(k), 2)}\\,t$`)}: 기울기 $k = ${fmt(k, 2)}$, 절편 $\\ln ${y0} \\approx ${fmt(Math.log(y0), 3)}$ 인 <b>직선</b><br>
       <span class="muted">눈금 1칸 오를 때마다 원래 양은 $e \\approx 2.718$ 배</span>`;
   }
   g.fn(y, COL.f, 2.5);
@@ -195,7 +195,7 @@ export default {
 
     { tag: '왜 필요한가', title: '많을수록 빨리 는다',
       html: `<p>세균은 각자 분열합니다. 그래서 세균이 많을수록 한 시간 동안 새로 생기는 세균도 많습니다. 100마리면 100마리가 늘고, 800마리면 800마리가 늡니다. <b>늘어나는 빠르기가 지금 양에 비례</b>하는 셈입니다.</p>
-        <p>이 관계를 미분방정식으로 쓰면 아주 짧습니다. 지금 양을 $y$, 그 빠르기를 $y'$ 라 하면 $y' = ky$ 입니다. $k$ 는 비례 상수입니다. 아래 그래프는 $y' = 0.5y$ 를 따르는 곡선입니다. 점을 끌어 보면 ${c(COL.df, '높이')}가 클수록 ${c(COL.tan, '접선')}이 가팔라지고, 기울기 ÷ 높이는 늘 0.5입니다.</p>`,
+        <p>이 관계를 미분방정식으로 쓰면 아주 짧습니다. 지금 양을 $y$, 그 빠르기를 $y'$ 라 하면 $y' = ky$ 입니다. $k$ 는 비례 상수입니다. 위 그래프는 $y' = 0.5y$ 를 따르는 곡선입니다. 점을 끌어 보면 ${c(COL.df, '높이')}가 클수록 ${c(COL.tan, '접선')}이 가팔라지고, 기울기 ÷ 높이는 늘 0.5입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 5], y: [-0.5, 10], width: 480, height: 320,
         points: [{ id: 'P', x: 2, on: t => Math.exp(0.5 * t), color: COL.tan, draggable: true, min: 0, max: 4.5 }],
         draw: propDraw }) },
@@ -334,7 +334,7 @@ export default {
     { tag: 'AI 연결', title: '학습 속 지수 감쇠',
       html: `<p>딥러닝에는 "같은 걸음마다 같은 비율로 줄어드는" 양이 여러 곳에 있습니다.</p>
         <p><b>학습률 스케줄.</b> 학습률을 $\\eta_t = \\eta_0e^{-\\lambda t}$ 처럼 지수적으로 줄이거나, 에폭마다 $\\gamma$ 배씩 곱합니다. 이것은 $\\eta' = -\\lambda\\eta$ 의 해이고, "몇 에폭마다 절반"이라는 반감기로 설정을 생각하면 직관적입니다.</p>
-        <p><b>지수 이동 평균.</b> Adam의 모멘텀이나 가중치 EMA는 새 값과 과거 평균을 $\\beta$ 대 $1 - \\beta$ 로 섞습니다. 그래서 $t$ 걸음 전 기울기의 영향은 $\\beta^t$ 로 지수 감쇠합니다. $\\beta = 0.9$ 이면 영향이 절반이 되는 데 $\\frac{\\ln 2}{\\ln(1/0.9)} \\approx ${num(Math.log(2) / Math.log(1 / 0.9), 2)}$ 걸음이 걸립니다.</p>
+        <p><b>지수 이동 평균.</b> Adam의 모멘텀이나 가중치 EMA는 과거 평균과 새 값을 $\\beta$ 대 $1 - \\beta$ 로 섞습니다. 그래서 $t$ 걸음 전 기울기의 영향은 $\\beta^t$ 로 지수 감쇠합니다. $\\beta = 0.9$ 이면 영향이 절반이 되는 데 $\\frac{\\ln 2}{\\ln(1/0.9)} \\approx ${num(Math.log(2) / Math.log(1 / 0.9), 2)}$ 걸음이 걸립니다.</p>
         <p><b>가중치 감쇠.</b> 손실이 $\\frac\\lambda2\\|\\theta\\|^2$ 뿐이라면 기울기 흐름은 $\\theta' = -\\lambda\\theta$, 이번 레슨의 식입니다. 가중치는 $\\theta_0e^{-\\lambda t}$ 로 0을 향해 줄어듭니다. 실제 학습은 이것을 한 걸음씩 근사하는데, 그 방법이 다음 레슨의 오일러 방법입니다.</p>` },
   ],
   extras: [

@@ -8,6 +8,10 @@ import { terms } from '../../js/core/term.js';
 const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const sgn = (b) => (b < 0 ? `- ${-b}` : `+ ${b}`);
+const xs = b => (b ? `x ${sgn(b)}` : 'x'); // "x + 3", "x - 2", 상수가 0이면 "x"
+const gcd = (p, q) => (q ? gcd(q, p % q) : Math.abs(p));
+// p/q 를 기약분수로(분모는 양수). 정수면 정수로
+const frac = (p, q) => { const g = gcd(p, q) * Math.sign(q), n = p / g, d = q / g; return d === 1 ? `${n}` : `\\dfrac{${n}}{${d}}`; };
 
 // ---------- 숫자로 먼저: (√(x+4) − 2)/x, x → 0 ----------
 const rt = x => (Math.sqrt(x + 4) - 2) / x;
@@ -84,7 +88,7 @@ const generators = [
     const L = p * a * a + q * a + r;
     return {
       kind: 'numeric', answer: L, expected: String(L),
-      prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\left(${p}x^2 ${sgn(q)}x ${sgn(r)}\\right)$ 는?`,
+      prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\left(${p === 1 ? '' : p === -1 ? '-' : p}x^2${q ? ` ${q < 0 ? '-' : '+'} ${Math.abs(q) === 1 ? '' : Math.abs(q)}x` : ''}${r ? ` ${sgn(r)}` : ''}\\right)$ 는?`,
       hints: ['다항식은 어디서나 연속이므로 그냥 대입하면 됩니다.', `$${p}(${a})^2 + (${q})(${a}) + (${r})$`],
       solution: `대입하면 $${L}$`,
     };
@@ -95,8 +99,8 @@ const generators = [
     return {
       kind: 'numeric', answer: L, expected: String(L),
       prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\frac{x^2 ${B ? (Math.abs(B) === 1 ? (B < 0 ? '- ' : '+ ') : sgn(B)) + 'x' : ''} ${C ? sgn(C) : ''}}{x ${sgn(-a)}}$ 는?`,
-      hints: ['대입하면 $\\frac00$ 꼴입니다. 분자를 인수분해하세요.', `분자 $= (x ${sgn(-a)})(x ${sgn(-b)})$`],
-      solution: `$\\dfrac{(x ${sgn(-a)})(x ${sgn(-b)})}{x ${sgn(-a)}} = x ${sgn(-b)} \\to ${a} ${sgn(-b)} = ${L}$`,
+      hints: ['대입하면 $\\frac00$ 꼴입니다. 분자를 인수분해하세요.', `분자 $= (x ${sgn(-a)})(${xs(-b)})$`],
+      solution: `$\\dfrac{(x ${sgn(-a)})(${xs(-b)})}{x ${sgn(-a)}} = ${xs(-b)} \\to ${b ? `${a} ${sgn(-b)} = ` : ''}${L}$`,
     };
   },
   rng => { // 유리화: (sqrt(x + k^2) - k)/x → 1/(2k)
@@ -137,10 +141,10 @@ const generators = [
       prompt: `$\\displaystyle\\lim_{x\\to ${a}} \\frac{${numTex}}{x^2 - ${a * a}}$ 는? <span class="muted">(분수 가능, 예: <code>-3/4</code>)</span>`,
       hints: [
         `1단계: 대입하면 분자 $= 0$, 분모 $= 0$ 이므로 둘 다 $(x ${sgn(-a)})$ 를 인수로 가집니다.`,
-        `2단계: 분자 $= (x ${sgn(-a)})(x ${sgn(-b)})$, 분모 $= (x ${sgn(-a)})(x ${sgn(a)})$`,
-        `3단계: 약분하면 $\\dfrac{x ${sgn(-b)}}{x ${sgn(a)}}$, 이제 $x = ${a}$ 를 대입하세요.`,
+        `2단계: 분자 $= (x ${sgn(-a)})(${xs(-b)})$, 분모 $= (x ${sgn(-a)})(x ${sgn(a)})$`,
+        `3단계: 약분하면 $\\dfrac{${xs(-b)}}{x ${sgn(a)}}$, 이제 $x = ${a}$ 를 대입하세요.`,
       ],
-      solution: `$\\dfrac{(x ${sgn(-a)})(x ${sgn(-b)})}{(x ${sgn(-a)})(x ${sgn(a)})} = \\dfrac{x ${sgn(-b)}}{x ${sgn(a)}} \\to \\dfrac{${num}}{${den}}${Number.isInteger(L) ? ` = ${L}` : ''}$`,
+      solution: `$\\dfrac{(x ${sgn(-a)})(${xs(-b)})}{(x ${sgn(-a)})(x ${sgn(a)})} = \\dfrac{${xs(-b)}}{x ${sgn(a)}} \\to \\dfrac{${num}}{${den}}${frac(num, den) === `\\dfrac{${num}}{${den}}` ? '' : ` = ${frac(num, den)}`}$`,
     };
   },
   rng => { // "왜?" 개념 문제
@@ -193,7 +197,7 @@ export default {
       html: `<p>분수 꼴의 극한에 일단 대입해 보면 결과는 세 가지 중 하나입니다.</p>
         <p><b>① 보통의 수.</b> 분모가 0이 아니면 몫의 법칙으로 그 값이 곧 극한입니다. 다항식, 분모가 0이 아닌 유리식, 근호·삼각·지수 함수처럼 끊김 없는 ${term('연속함수', 'continuous function')}는 대입이 통합니다(연속의 정확한 뜻은 다음 레슨).</p>
         <p><b>② $\\frac00$.</b> 분자와 분모가 동시에 0으로 갑니다. 둘의 <b>비율</b>은 어떤 값으로든 갈 수 있어 이것만으로는 알 수 없습니다. 그래서 ${term('부정형', 'indeterminate form')}이라고 부르고, 식을 변형해야 합니다.</p>
-        <p><b>③ $\\frac{c}{0}$ ($c \\ne 0$).</b> 분자는 0이 아닌 값에 머무는데 분모만 0으로 줄어드니 몫이 한없이 커집니다. 극한은 유한한 값으로 존재하지 않습니다. 아래 그래프가 $\\dfrac{1}{(x-1)^2}$ 의 예입니다.</p>`,
+        <p><b>③ $\\frac{c}{0}$ ($c \\ne 0$).</b> 분자는 0이 아닌 값에 머무는데 분모만 0으로 줄어드니 몫이 한없이 커집니다. 극한은 유한한 값으로 존재하지 않습니다. 위 그래프가 $\\dfrac{1}{(x-1)^2}$ 의 예입니다.</p>`,
       mount: el => createGraph(el, { x: [-1, 3], y: [-1, 20], width: 460, height: 280, draw: blowDraw }) },
 
     { tag: '유도', title: '0/0의 정체: 숨은 공통 인수',
@@ -233,7 +237,7 @@ export default {
         <p><b>2. $\\frac00$ 이면 공통 인수를 찾는다.</b> 다항식이면 인수분해, 근호가 있으면 켤레식을 곱해 $(x - a)$ 를 꺼낸 뒤 약분하고, 1로 돌아가 다시 대입합니다.</p>
         <p><b>3. $\\frac{c}{0}$ ($c \\ne 0$)이면 발산을 의심한다.</b> 값이 $\\pm\\infty$ 로 가거나, 양쪽 부호가 달라 극한이 없습니다.</p>`,
       check: { kind: 'choice', answer: 2, expected: '2',
-        choices: ['바로 대입하면 된다', '인수분해 후 약분한다', '켤레식을 곱해 유리화한다', '$\\frac{c}{0}$ 꼴이라 극한이 존재하지 않는다'],
+        choices: ['바로 대입하면 된다', '분자와 분모를 $x$ 로 나눈다', '켤레식을 곱해 유리화한다', '$\\frac{c}{0}$ 꼴이라 극한이 존재하지 않는다'],
         prompt: '$\\displaystyle\\lim_{x\\to4}\\frac{x - 4}{\\sqrt{x} - 2}$ 를 구하는 데 가장 먼저 시도할 방법은?',
         hint: '대입하면 어떤 꼴이 나오나요? 근호는 어디에 있나요?',
         why: '대입하면 $\\frac00$ 이고 분모에 근호가 있으니 켤레식 $\\sqrt x + 2$ 를 위아래에 곱합니다. 분모가 $x - 4$ 가 되어 분자와 약분되고, $\\sqrt x + 2 \\to 4$ 가 극한입니다. (사실 $x - 4 = (\\sqrt x - 2)(\\sqrt x + 2)$ 로 보면 인수분해로도 같은 결과가 나옵니다.)' } },
@@ -242,7 +246,7 @@ export default {
       html: `<div class="note warn"><b>오해 1. "$\\frac00 = 1$ 이다" 또는 "$\\frac00 = 0$ 이다"</b>
           $\\frac00$ 은 정해진 값이 없습니다. 이번 레슨에서만 해도 $\\frac00$ 꼴의 극한이 $\\frac14$, $-1$, $\\frac16$ 으로 모두 달랐습니다. 그래서 "부정형"이라고 부릅니다.</div>
         <div class="note warn"><b>오해 2. "$\\frac{3}{0}$ 꼴이면 극한은 0이다"</b>
-          분모가 0으로 줄면 몫은 오히려 한없이 커집니다. $\\frac{3}{0.001} = 3000$ 입니다. 0이 되는 것은 분자가 0으로 갈 때입니다.</div>` },
+          분모가 0으로 줄면 몫은 오히려 한없이 커집니다. $\\frac{3}{0.001} = 3000$ 입니다. 몫이 0으로 가는 것은 분모가 0이 아닌 값에 머물고 분자가 0으로 갈 때입니다.</div>` },
 
     { tag: '흔한 오해', title: '약분에 대한 오해',
       html: `<div class="note warn"><b>오해 3. "약분하면 두 함수는 완전히 같은 함수다"</b>

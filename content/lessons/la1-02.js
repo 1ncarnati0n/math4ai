@@ -4,13 +4,15 @@
 import { createPlane, PALETTE as C, fmt } from '../../js/viz/plane2d.js';
 import { createSpace } from '../../js/viz/space3d.js';
 import { randInt, nonzero, pick, shuffle, vecCheck } from '../../js/practice/engine.js';
-import { vec, sym } from '../../js/core/tex.js';
+import { vec, sym, coef } from '../../js/core/tex.js';
 import { terms } from '../../js/core/term.js';
 
 const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const U = sym(C.u, 'u'), V = sym(C.v, 'v');
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+// p·x + q·y = r 을 "2a - b = 5", "3b = 6" 처럼 (계수 0은 빼고, 1은 숫자 생략)
+const eq2 = (p, q, r, x, y) => `${p ? `${coef(p)}${x}` : ''}${q ? `${p ? (q < 0 ? ' - ' : ' + ') : q < 0 ? '-' : ''}${Math.abs(q) === 1 ? '' : Math.abs(q)}${y}` : ''} = ${r}`;
 
 // a·u 를 그리고 그 끝에서 b·v 를 이어 붙여 결과점을 찍는다. 흔적(trail)과 span 영역 표시
 function comboDraw(g, s) {
@@ -108,8 +110,8 @@ const generators = [
       kind: 'numeric',
       prompt: `$a${vec(...u)} + b${vec(...v)} = ${vec(...w)}$ 를 만족하는 $a, b$ 는? <span class="muted">(<code>a, b</code> 순서로)</span>`,
       check: vecCheck([a, b]), expected: `${a}, ${b}`,
-      hints: ['성분별로 방정식 두 개를 세우세요.', `$${u[0]}a + ${v[0]}b = ${w[0]}$, $${u[1]}a + ${v[1]}b = ${w[1]}$`],
-      solution: `$a = ${a},\\ b = ${b}$: $${a}${vec(...u)} + ${b}${vec(...v)} = ${vec(...w)}$`,
+      hints: ['성분별로 방정식 두 개를 세우세요.', `$${eq2(u[0], v[0], w[0], 'a', 'b')}$, $${eq2(u[1], v[1], w[1], 'a', 'b')}$`],
+      solution: `$a = ${a},\\ b = ${b}$: $${coef(a)}${vec(...u)} ${b < 0 ? '-' : '+'} ${coef(Math.abs(b))}${vec(...v)} = ${vec(...w)}$`,
     };
   },
   rng => { // span 모양 판별
@@ -152,7 +154,7 @@ const generators = [
         `2단계: 첫 성분에서 $t$ 를 구합니다: $${m} = t \\cdot ${u1}$ 이므로 $t = ${t}$.`,
         `3단계: 둘째 성분에 같은 $t$ 를 씁니다: $k = ${t} \\cdot (${u2})$.`,
       ],
-      solution: `$\\mathbf v = ${t}\\mathbf u$ 이어야 하므로 $k = ${t} \\cdot (${u2}) = ${k}$. 확인: $u_1v_2 - u_2v_1 = ${u1}\\cdot(${k}) - (${u2})(${m}) = 0$.`,
+      solution: `$\\mathbf v = ${coef(t)}\\mathbf u$ 이어야 하므로 $k = ${t} \\cdot (${u2}) = ${k}$. 확인: $u_1v_2 - u_2v_1 = ${u1}\\cdot(${k}) - (${u2})(${m}) = 0$.`,
     };
   },
   rng => { // "왜?" 개념 문제
@@ -214,7 +216,7 @@ export default {
       html: `<p>계수를 <b>모든 실수</b>로 바꿔 가며 만들 수 있는 선형결합을 전부 모은 집합을 ${term('생성', 'span')}이라 하고 이렇게 씁니다.</p>
         <p>$$\\operatorname{span}\\{\\mathbf u, \\mathbf v\\} = \\{\\, a\\mathbf u + b\\mathbf v \\mid a, b \\in \\mathbb R \\,\\}$$</p>
         <p>읽는 법: "$a, b$ 가 실수 전체를 돌아다닐 때 $a\\mathbf u + b\\mathbf v$ 가 만드는 모든 벡터의 모임". 흔적 칠하기를 끝없이 계속했을 때 칠해지는 영역이 span입니다. 평면에서 두 벡터의 span은 세 모양 중 하나입니다.</p>
-        <p><b>평면 전체</b>: 두 벡터의 방향이 다를 때. <b>원점을 지나는 직선</b>: 한쪽이 다른 쪽의 배수일 때(영벡터가 아닌 것이 하나 이상). <b>원점 한 점</b>: 둘 다 영벡터일 때.</p>` },
+        <p><b>평면 전체</b>: 두 벡터가 같은 직선 위에 있지 않을 때(방향이 정반대인 것도 같은 직선입니다). <b>원점을 지나는 직선</b>: 한쪽이 다른 쪽의 배수일 때(영벡터가 아닌 것이 하나 이상). <b>원점 한 점</b>: 둘 다 영벡터일 때.</p>` },
 
     { tag: '숫자로 먼저', title: '같은 직선 위의 두 벡터',
       html: `<p>${c(C.u, '$\\mathbf u = (1, 2)$')}, ${c(C.v, '$\\mathbf v = (2, 4)$')} 를 섞어 봅시다. $\\mathbf v = 2\\mathbf u$ 이므로</p>
@@ -248,7 +250,7 @@ export default {
 
     { tag: '흔한 오해', title: 'span의 모양에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "벡터가 두 개면 span은 항상 평면이다"</b>
-          두 벡터가 같은 직선 위에 있으면 span은 직선입니다. 개수가 아니라 <b>서로 다른 방향의 수</b>가 span의 크기를 정합니다. 벡터를 열 개 모아도 모두 한 직선 위에 있으면 span은 직선입니다.</div>
+          두 벡터가 같은 직선 위에 있으면 span은 직선입니다. 개수가 아니라 <b>앞의 벡터들로 만들 수 없는 새 방향을 몇 개나 보태는지</b>가 span의 크기를 정합니다. 벡터를 열 개 모아도 모두 한 직선 위에 있으면 span은 직선입니다.</div>
         <div class="note warn"><b>오해 2. "span은 두 화살표 사이의 평행사변형이다"</b>
           계수 $a, b$ 를 0과 1 사이로만 잡으면 평행사변형이 되지만, span은 <b>모든 실수</b> 계수를 허용합니다. 음수와 큰 수를 넣으면 평행사변형을 사방으로 끝없이 이어 붙인 것, 즉 평면 전체가 됩니다.</div>` },
 

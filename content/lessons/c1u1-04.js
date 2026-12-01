@@ -9,6 +9,8 @@ const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const pm = b => (b < 0 ? `- ${-b}` : `+ ${b}`);
 const lin = r => (r === 0 ? 'x' : `x ${pm(-r)}`); // (x − r) 을 "x - 3", "x + 2", "x" 로
+const cf = m => (m === 1 ? '' : m === -1 ? '-' : m); // 계수 1, −1은 숫자를 생략
+const gcd = (p, q) => (q ? gcd(q, p % q) : Math.abs(p));
 const sci = x => { const e = Math.floor(Math.log10(x)); return e < 6 ? fmt(x, 1) : `${(x / 10 ** e).toFixed(2)} \\times 10^{${e}}`; };
 
 // ---------- 숫자로 먼저 ----------
@@ -106,15 +108,15 @@ const generators = [
     return {
       kind: 'numeric', answer: L, tol: 1e-3, expected: String(L),
       check: s => { const t = String(s).trim(); const v = t.includes('/') ? t.split('/').reduce((x, y) => +x / +y) : parseFloat(t); return Math.abs(v - L) < 1e-3; },
-      prompt: `$\\displaystyle\\lim_{x\\to\\infty} \\frac{${a}x^2 ${pm(p)}x}{${b}x^2 ${pm(q)}}$ 는? <span class="muted">(분수 가능, 예: <code>3/2</code>)</span>`,
+      prompt: `$\\displaystyle\\lim_{x\\to\\infty} \\frac{${cf(a)}x^2 ${p < 0 ? '-' : '+'} ${Math.abs(p) === 1 ? '' : Math.abs(p)}x}{${cf(b)}x^2 ${pm(q)}}$ 는? <span class="muted">(분수 가능, 예: <code>3/2</code>)</span>`,
       hints: ['분자와 분모를 $x^2$ 으로 나누세요.', '$\\frac{1}{x}, \\frac{1}{x^2} \\to 0$ 이므로 최고차항만 남습니다.'],
-      solution: `$\\dfrac{${a} ${pm(p)}/x}{${b} ${pm(q)}/x^2} \\to \\dfrac{${a}}{${b}}${Number.isInteger(L) ? ` = ${L}` : ''}$`,
+      solution: `$\\dfrac{${a} ${pm(p)}/x}{${b} ${pm(q)}/x^2} \\to \\dfrac{${a}}{${b}}${Number.isInteger(L) ? ` = ${L}` : gcd(a, b) > 1 ? ` = \\dfrac{${a / gcd(a, b)}}{${b / gcd(a, b)}}` : ''}$`,
     };
   },
   rng => { // 차수 비교 판별
     const cases = [
       { tex: '\\frac{4x^3 - 1}{2x^3 + x}', ans: 0 }, { tex: '\\frac{x + 7}{x^2 - 3}', ans: 1 }, { tex: '\\frac{x^3}{5x^2 + 1}', ans: 2 },
-      { tex: '\\frac{e^{-x}}{1}', ans: 1 }, { tex: '\\frac{6x^2}{3x^2 - x}', ans: 0 }, { tex: '\\frac{\\sqrt{x}}{x}', ans: 1 },
+      { tex: '\\frac{1}{e^{x}}', ans: 1 }, { tex: '\\frac{6x^2}{3x^2 - x}', ans: 0 }, { tex: '\\frac{\\sqrt{x}}{x}', ans: 1 },
     ];
     const cs = pick(rng, cases);
     const choices = ['0이 아닌 유한한 값', '0', '무한대로 발산'];
@@ -140,10 +142,10 @@ const generators = [
     const L = -a;
     return {
       kind: 'numeric', answer: L, expected: String(L),
-      prompt: `$\\displaystyle\\lim_{x\\to-\\infty} \\frac{${a}x ${pm(b)}}{\\sqrt{x^2 + ${k}}}$ 는?`,
+      prompt: `$\\displaystyle\\lim_{x\\to-\\infty} \\frac{${cf(a)}x ${pm(b)}}{\\sqrt{x^2 + ${k}}}$ 는?`,
       hints: [
         '1단계: 분모의 최고차 부분은 $\\sqrt{x^2} = |x|$ 입니다. $x \\lt 0$ 이면 $|x| = -x$.',
-        `2단계: 분자·분모를 $|x| = -x$ 로 나누면 분자는 $\\dfrac{${a}x ${pm(b)}}{-x} = ${-a} ${pm(-b)}\\cdot\\dfrac{1}{x}$, 분모는 $\\sqrt{1 + ${k}/x^2}$.`,
+        `2단계: 분자·분모를 $|x| = -x$ 로 나누면 분자는 $\\dfrac{${cf(a)}x ${pm(b)}}{-x} = ${-a} ${pm(-b)}\\cdot\\dfrac{1}{x}$, 분모는 $\\sqrt{1 + ${k}/x^2}$.`,
         '3단계: $x \\to -\\infty$ 이면 $\\frac1x \\to 0$, $\\frac{1}{x^2} \\to 0$.',
       ],
       solution: `$|x| = -x$ 로 나누면 $\\dfrac{${-a} ${pm(-b)}/x}{\\sqrt{1 + ${k}/x^2}} \\to \\dfrac{${-a}}{1} = ${L}$. $x \\to +\\infty$ 였다면 $${a}$ 였을 것입니다.`,
@@ -236,7 +238,7 @@ export default {
 
     { tag: '흔한 오해', title: '점근선에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "그래프는 점근선을 절대 가로지르지 않는다"</b>
-          수평 점근선은 "끝에서 다가가는 선"일 뿐, 중간에서는 얼마든지 만날 수 있습니다. 아래 그래프 $\\frac{5x + 2}{x^2 + 1}$ 은 점근선 $y = 0$ 을 $x = -0.4$ 에서 가로지릅니다. (수직 점근선은 함숫값이 정의되지 않는 곳이라 가로지르지 않습니다.)</div>
+          수평 점근선은 "끝에서 다가가는 선"일 뿐, 중간에서는 얼마든지 만날 수 있습니다. 위 그래프 $\\frac{5x + 2}{x^2 + 1}$ 은 점근선 $y = 0$ 을 $x = -0.4$ 에서 가로지릅니다. (수직 점근선은 함숫값이 정의되지 않는 곳이라 가로지르지 않습니다.)</div>
         <div class="note warn"><b>오해 2. "분모가 0이 되는 곳은 모두 수직 점근선이다"</b>
           약분되는 인수가 만든 0은 구멍입니다. 먼저 약분한 뒤에도 분모가 0이 되는 곳만 점근선입니다.</div>`,
       mount: el => createGraph(el, { x: [-8, 8], y: [-3, 3], width: 460, height: 260, draw: crossDraw }) },

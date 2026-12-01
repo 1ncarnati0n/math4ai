@@ -129,7 +129,7 @@ const generators = [
     const b = a ** 3 + p * a + q, D = 3 * a * a + p;
     return {
       kind: 'numeric', answer: 1 / D, check: near(1 / D, 1e-4), expected: `1/${D}`,
-      prompt: `$f(x) = x^3 + ${p === 1 ? '' : p}x${q ? ` ${q < 0 ? '-' : '+'} ${Math.abs(q)}` : ''}$ 는 증가함수라 역함수가 있다. $(f^{-1})'(${b})$ 는? <span class="muted">(분수 가능, 예: <code>1/7</code>)</span>`,
+      prompt: `$f(x) = x^3 + ${p === 1 ? '' : p}x${q ? ` ${q < 0 ? '-' : '+'} ${Math.abs(q)}` : ''}$ 는 증가함수라 역함수가 있다. $(f^{-1})'(${b})$ 는? <span class="muted">(분수 가능, 예: <code>1/8</code>)</span>`,
       hints: [`먼저 $f(a) = ${b}$ 인 $a$를 찾으세요(작은 정수를 대입해 보세요).`, `$(f^{-1})'(b) = \\dfrac{1}{f'(a)}$, $f'(x) = 3x^2 + ${p}$`],
       solution: `$f(${a}) = ${b}$ 이므로 $f^{-1}(${b}) = ${a}$. $f'(${a}) = ${D}$ 이므로 $(f^{-1})'(${b}) = \\dfrac{1}{${D}}$`,
     };
@@ -139,10 +139,10 @@ const generators = [
     if (which === 0) {
       const x0 = pick(rng, [0, 1, -1, 2, 3, -2]), ans = 1 / (1 + x0 * x0);
       return {
-        kind: 'numeric', answer: ans, check: near(ans, 1e-4), expected: `1/${1 + x0 * x0}`,
+        kind: 'numeric', answer: ans, check: near(ans, 1e-4), expected: x0 ? `1/${1 + x0 * x0}` : '1',
         prompt: `$\\dfrac{d}{dx}\\arctan x$ 를 $x = ${x0}$ 에서 구하세요. <span class="muted">(분수 가능)</span>`,
         hints: ['$y = \\arctan x \\iff \\tan y = x$. 양변을 미분하면 $\\sec^2 y \\cdot y\' = 1$.', '$\\sec^2 y = 1 + \\tan^2 y = 1 + x^2$ 이므로 $y\' = \\dfrac{1}{1 + x^2}$'],
-        solution: `$\\dfrac{1}{1 + (${x0})^2} = \\dfrac{1}{${1 + x0 * x0}}$`,
+        solution: `$\\dfrac{1}{1 + (${x0})^2} = ${x0 ? `\\dfrac{1}{${1 + x0 * x0}}` : '1'}$`,
       };
     }
     const [x0, ansTex, ans] = pick(rng, [['0', '1', 1], ['0.6', '\\frac{5}{4}', 1.25], ['0.8', '\\frac{5}{3}', 5 / 3], ['-0.6', '\\frac{5}{4}', 1.25]]);
@@ -168,7 +168,7 @@ const generators = [
     const f = x => Math.log(x);
     return {
       kind: 'manipulate',
-      prompt: `$y = \\ln x$ 는 $e^x$ 의 역함수입니다. 점 P를 끌어서 $\\ln x$ 의 접선 기울기가 $${k}$ 인 곳에 놓으세요. (점선 곡선 $e^x$ 위의 대응점에서 기울기는 $\\frac{1}{${k}}$ 입니다.)`,
+      prompt: `$y = \\ln x$ 는 $e^x$ 의 역함수입니다. 점 P를 끌어서 $\\ln x$ 의 접선 기울기가 $${k}$ 인 곳에 놓으세요. (점선 곡선 $e^x$ 위의 대응점에서 기울기는 그 역수 $${a}$ 입니다.)`,
       mount: el => createGraph(el, { width: 360, height: 300, x: [-1.5, 4.5], y: [-2, 3.5],
         points: [{ id: 'P', x: 4, on: f, color: COL.df, label: 'P', draggable: true, snap: 0.5, min: 0.5, max: 4 }],
         draw: (g, s) => {
@@ -285,7 +285,7 @@ export default {
         draw: flatDraw }) },
 
     { tag: '유도', title: '(ln x)′ = 1/x 다시 보기',
-      html: '<p>앞 단원에서 $(\\ln x)\' = \\frac1x$ 를 결과만 받아들였습니다. 이제 $e^x$ 의 도함수만으로 유도할 수 있습니다.</p>',
+      html: '<p>앞 단원에서는 $(\\ln x)\' = \\frac1x$ 를 로그 법칙과 극한으로 유도했습니다. 이번에는 $e^x$ 의 도함수만으로 다시 유도해 봅니다.</p>',
       steps: [
         '$y = \\ln x$ 는 $e^y = x$ 와 같은 말입니다($x \\gt 0$).',
         '양변을 $x$ 로 미분합니다. 좌변은 연쇄법칙으로 $e^y\\cdot y\'$, 우변은 1: $$e^y\\,y\' = 1.$$',
@@ -326,7 +326,7 @@ export default {
 
     { tag: '흔한 오해', title: '역함수의 존재에 대한 오해',
       html: `<div class="note warn"><b>오해 3. "역함수의 도함수는 도함수의 역함수다"</b>
-          $(f^{-1})'$ 과 $(f')^{-1}$ 은 전혀 다릅니다. $f(x) = x^3$ 이면 $(f^{-1})'(x) = \\frac{1}{3}x^{-2/3}$ 인데, $f'(x) = 3x^2$ 의 역함수는 $\\sqrt{x/3}$ 입니다. 공식은 "역수"이지 "역함수"가 아닙니다.</div>
+          $(f^{-1})'$ 과 $(f')^{-1}$ 은 전혀 다릅니다. $f(x) = x^3$ 이면 $(f^{-1})'(x) = \\frac{1}{3}x^{-2/3}$ 인데, $f'(x) = 3x^2$ 의 역함수($x \\ge 0$ 으로 제한했을 때)는 $\\sqrt{x/3}$ 입니다. 공식은 "역수"이지 "역함수"가 아닙니다.</div>
         <div class="note warn"><b>오해 4. "어떤 함수든 역함수가 있다"</b>
           $x^2$ 은 2와 $-2$ 를 모두 4로 보내므로 4를 어디로 되돌릴지 정할 수 없습니다. 역함수가 있으려면 한 구간에서 계속 증가하거나 계속 감소해야 하고, 그래서 $\\sqrt{x}$ 를 만들 때 $x \\ge 0$ 으로 제한합니다. $\\arcsin$, $\\arctan$ 의 정의역 제한도 같은 이유입니다.</div>` },
 
@@ -341,7 +341,7 @@ export default {
 
     { tag: 'AI 연결', title: '시그모이드와 로짓',
       html: `<p>이진 분류기는 마지막에 점수 $z$ 를 ${c(COL.f, '시그모이드')} $p = \\sigma(z) = \\frac{1}{1 + e^{-z}}$ 로 확률로 바꿉니다. 거꾸로 확률을 점수로 되돌리는 역함수가 ${c(COL.df, term('로짓', 'logit'))} $z = \\ln\\frac{p}{1 - p}$ 입니다.</p>
-        <p>시그모이드의 도함수는 $\\sigma'(z) = p(1 - p)$ 로 알려져 있습니다(이 단원의 마지막 레슨에서 유도합니다). 그러면 역함수 공식으로 계산 없이 $\\frac{dz}{dp} = \\frac{1}{p(1 - p)}$ 를 얻습니다. 아래 표와 그림처럼 확률이 1에 가까워질수록 로짓이 급격히 민감해집니다. 확률 0.99와 0.999는 겨우 0.009 차이지만 로짓으로는 2 이상 차이 납니다. 모델이 "거의 확실하다"는 예측을 더 확실하게 만들려면 점수를 아주 크게 바꿔야 한다는 뜻입니다.</p>
+        <p>시그모이드의 도함수는 $\\sigma'(z) = p(1 - p)$ 로 알려져 있습니다(이 단원의 마지막 레슨에서 유도합니다). 그러면 역함수 공식으로 계산 없이 $\\frac{dz}{dp} = \\frac{1}{p(1 - p)}$ 를 얻습니다. 아래 표와 위 그림처럼 확률이 1에 가까워질수록 로짓이 급격히 민감해집니다. 확률 0.99와 0.999는 겨우 0.009 차이지만 로짓으로는 2 이상 차이 납니다. 모델이 "거의 확실하다"는 예측을 더 확실하게 만들려면 점수를 아주 크게 바꿔야 한다는 뜻입니다.</p>
         ${logitTable}`,
       mount: el => createGraph(el, { x: [-4, 4], y: [-4, 4], width: 360, height: 360, state: { p: 0.8 },
         controls: '<label class="row">p <input type="range" min="0.05" max="0.95" step="0.01" data-s="p"><b data-out="p"></b></label>',

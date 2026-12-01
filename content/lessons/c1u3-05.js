@@ -1,7 +1,7 @@
 // C1-U3 도함수: 연쇄법칙과 심화 · 레슨 5: 활성함수의 도함수
 // 카드형(2026-12-01): 왜 필요한가(비선형성, 역전파의 통행료) → 숫자로 먼저(시그모이드 표) → 유도(σ′ = σ(1 − σ)) → tanh·ReLU·부드러운 변형 → 기울기 소실을 식과 숫자로 → 오해 → 예제 → AI 연결(활성함수 선택, 출력층의 교차 엔트로피).
 // 범위: 1변수 활성함수의 도함수와 그 곱. 행렬 가중치가 있는 층의 역전파는 선형대수·다변수 단원에서 다룬다.
-import { createGraph, COL, fmt, dfdx } from '../../js/viz/graph.js';
+import { createGraph, COL, fmt } from '../../js/viz/graph.js';
 import { P as PAL } from '../../js/viz/palette.js';
 import { createComputeGraph } from '../../js/viz/compute-graph.js';
 import { randInt, nonzero, pick, shuffle } from '../../js/practice/engine.js';
@@ -12,7 +12,11 @@ const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 �
 const paren = k => (k < 0 ? `(${k})` : String(k));
 const sig = x => 1 / (1 + Math.exp(-x));
 const dsig = x => sig(x) * (1 - sig(x));
-const gelu = x => 0.5 * x * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x ** 3)));
+// GELU(x) = x·Φ(x). Φ는 erf 근사(Abramowitz–Stegun 7.1.26, 오차 1.5e-7 이하)로 계산해 표의 공식 Φ + xφ 와 맞춘다
+const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x < 0 ? -y : y; };
+const Phi = x => 0.5 * (1 + erf(x / Math.SQRT2)), phi = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+const gelu = x => x * Phi(x), dgelu = x => Phi(x) + x * phi(x);
+const sci = (x, d = 2) => { const [m, e] = x.toExponential(d).split('e'); return `${m} \\times 10^{${+e}}`; }; // 수식 안에서 "e-6"의 e가 자연상수로 읽히지 않게
 
 const ACT = {
   sigmoid: { label: 'sigmoid σ', f: sig, df: dsig, tex: "\\sigma' = \\sigma(1 - \\sigma)" },
@@ -20,7 +24,7 @@ const ACT = {
   relu: { label: 'ReLU', f: x => Math.max(0, x), df: x => (x > 0 ? 1 : 0), kink: true, tex: "\\mathrm{ReLU}' = \\begin{cases} 1 & x > 0 \\\\ 0 & x < 0 \\end{cases}" },
   leaky: { label: 'Leaky ReLU (0.1)', f: x => (x > 0 ? x : 0.1 * x), df: x => (x > 0 ? 1 : 0.1), kink: true, tex: "f' = 1\\ (x > 0),\\ 0.1\\ (x < 0)" },
   softplus: { label: 'softplus', f: x => Math.log1p(Math.exp(x)), df: sig, tex: "\\big(\\ln(1 + e^x)\\big)' = \\sigma(x)" },
-  gelu: { label: 'GELU', f: gelu, df: x => dfdx(gelu, x), tex: "\\mathrm{GELU}(x) = x\\,\\Phi(x)" },
+  gelu: { label: 'GELU', f: gelu, df: dgelu, tex: "\\mathrm{GELU}(x) = x\\,\\Phi(x)" },
 };
 
 function actDraw(g, s) {
@@ -135,7 +139,7 @@ const generators = [
   },
   rng => { // 성질 → 활성함수
     const k = randInt(rng, 0, 3);
-    const props = ['$x \\lt 0$ 에서 도함수가 정확히 0이고, $x \\gt 0$ 에서 1이다.', '도함수의 최댓값이 $0.25$ ($x = 0$ 에서)이다.', '도함수의 최댓값이 $1$ ($x = 0$ 에서)이고 출력이 $(-1, 1)$ 사이다.', '$x \\lt 0$ 에서도 도함수가 작은 양수(예: 0.01)라 뉴런이 죽지 않는다.'];
+    const props = ['$x \\lt 0$ 에서 도함수가 정확히 0이고, $x \\gt 0$ 에서 1이다.', '도함수의 최댓값이 $0.25$ ($x = 0$ 에서)이다.', '도함수의 최댓값이 $1$ ($x = 0$ 에서)이고 출력이 $(-1, 1)$ 사이다.', '$x \\lt 0$ 에서도 도함수가 0이 아닌 작은 상수(예: 0.01)라 뉴런이 죽지 않는다.'];
     const choices = ['ReLU', 'sigmoid', 'tanh', 'Leaky ReLU'];
     return {
       kind: 'choice', choices, answer: String(k), expected: String(k),
@@ -194,7 +198,7 @@ export default {
     { tag: '생각해 보기', title: '평평한 곳에 갇힌 뉴런',
       html: `<p>시그모이드 $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$ 는 0과 1 사이를 잇는 S자 곡선입니다. 입력이 아주 크거나(예: 10) 아주 작으면 곡선이 거의 평평합니다.</p>
         <p>그런 뉴런에 역전파 기울기가 흘러 들어가면 어떻게 될까요? 평평하다는 것은 기울기가 0에 가깝다는 뜻이고, 연쇄법칙은 그 기울기를 <b>곱합니다</b>. 그런 층을 10개 지나면요?</p>
-        <p>이번 레슨에서는 신경망에서 쓰는 활성함수들의 도함수를 구하고, 그 도함수가 학습 신호를 어떻게 키우거나 꺼뜨리는지 봅니다. 이 단원에서 배운 연쇄법칙, 역전파, 역함수가 모두 모입니다.</p>` },
+        <p>이번 레슨에서는 신경망에서 쓰는 활성함수들의 도함수를 구하고, 그 도함수가 학습 신호를 어떻게 키우거나 꺼뜨리는지 봅니다. 이 단원에서 배운 연쇄법칙과 역전파가 모두 모입니다.</p>` },
 
     { tag: '왜 필요한가', title: '활성함수가 하는 일',
       html: `<p>신경망의 층은 입력에 가중치를 곱하고 더하는 선형 계산입니다. 그런데 선형 함수를 아무리 합성해도 선형 함수입니다. $w_2(w_1 x) = (w_2 w_1)x$ 이므로 층을 백 개 쌓아도 직선 하나와 같습니다.</p>
@@ -202,7 +206,7 @@ export default {
         <p>활성함수는 순전파에서 모양을 만들고, 역전파에서는 자기 도함수만큼 기울기를 키우거나 줄입니다. 두 번째 역할이 이번 레슨의 주제입니다.</p>` },
 
     { tag: '왜 필요한가', title: '역전파의 통행료',
-      html: `<p>두 레슨 전의 계산 그래프에 시그모이드 노드 σ 를 넣었습니다. 역전파 때 이 노드는 위에서 받은 기울기에 자기 국소 미분 $\\sigma'(z)$ 를 곱해 아래로 보냅니다. $$\\frac{\\partial L}{\\partial z} = \\frac{\\partial L}{\\partial a}\\cdot\\sigma'(z)$$</p>
+      html: `<p>역전파 레슨의 계산 그래프에 시그모이드 노드 σ 를 넣었습니다. 역전파 때 이 노드는 위에서 받은 기울기에 자기 국소 미분 $\\sigma'(z)$ 를 곱해 아래로 보냅니다. $$\\frac{\\partial L}{\\partial z} = \\frac{\\partial L}{\\partial a}\\cdot\\sigma'(z)$$</p>
         <p>즉 활성함수의 도함수는 기울기가 그 층을 지날 때 내는 "통행료"입니다. 통행료가 0에 가까우면 기울기가 거의 다 사라집니다. $w$ 를 4, $x$ 를 3으로 해 $z$ 를 크게 만든 뒤 역전파를 끝까지 진행해, σ 노드의 ${c(COL.tan, '간선 위 숫자')}(국소 미분)와 $w$ 의 ${c(COL.df, '기울기')}가 얼마나 작아지는지 보세요.</p>`,
       mount: el => createComputeGraph(el, { nodes: neuron(), height: 280 }) },
 
@@ -286,13 +290,13 @@ export default {
         why: '$0.25^5 = 0.0009765625 \\approx 0.001$. 다섯 층만 지나도 천분의 1 이하로 줄어듭니다.' } },
 
     { tag: '직접 해 보기', title: '시그모이드 네 겹의 역전파',
-      html: `<p>시그모이드를 네 번 연달아 씌운 사슬입니다. 역전파를 끝까지 진행하면서 ${c(COL.df, '기울기')}가 입력 쪽으로 갈수록 어떻게 줄어드는지 보세요. $x = 0$ 이면 첫 층은 가장 좋은 위치(배율 0.25)인데도 $\\frac{\\partial a_4}{\\partial x}$ 는 약 0.003입니다.</p>
-        <p>슬라이더로 $x$ 를 4나 $-4$ 로 바꿔 첫 층을 포화시키면 기울기가 더 작아집니다. 뒤쪽 층들은 입력이 0.5~0.65 근처라 배율이 0.23 정도로 거의 최대인데도, 네 개를 곱하는 것만으로 이렇게 됩니다.</p>`,
+      html: `<p>시그모이드를 네 번 연달아 씌운 사슬입니다. 역전파를 끝까지 진행하면서 ${c(COL.df, '기울기')}가 입력 쪽으로 갈수록 어떻게 줄어드는지 보세요.</p>
+        <p>$x = 0$ 이면 첫 층은 가장 좋은 위치(배율 0.25)이고, 뒤쪽 층들도 입력이 0.5~0.65 근처라 배율이 0.23 정도로 거의 최대입니다. 그런데도 네 개를 곱하는 것만으로 $\\frac{\\partial a_4}{\\partial x}$ 는 약 0.003이 됩니다. 슬라이더로 $x$ 를 4나 $-4$ 로 바꿔 첫 층을 포화시키면 기울기가 더 작아집니다.</p>`,
       mount: el => createComputeGraph(el, { nodes: sigChain(), height: 220 }) },
 
     { tag: '흔한 오해', title: '미분가능성과 원인에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "ReLU는 0에서 미분할 수 없으니 경사하강법에 쓸 수 없다"</b>
-          미분할 수 없는 점은 $x = 0$ 한 점뿐이고, 실수 입력이 정확히 그 점에 떨어지는 일은 드뭅니다. 프레임워크는 관례값(보통 0)을 쓰고, 이론적으로도 볼록함수의 부분미분으로 정당화됩니다(완료 화면의 "더 엄밀하게").</div>
+          미분할 수 없는 점은 $x = 0$ 한 점뿐이고, 실수 입력이 정확히 그 점에 떨어지는 일은 드뭅니다. 프레임워크는 관례값(보통 0)을 씁니다. 이 값은 볼록함수인 ReLU의 부분미분 $[0, 1]$ 에서 하나를 고른 것이고, 신경망 전체에 대한 이론적 근거도 있습니다(완료 화면의 "더 엄밀하게").</div>
         <div class="note warn"><b>오해 2. "기울기 소실은 활성함수만의 문제다"</b>
           층마다의 배율은 $w_k\\,\\phi'(z_k)$ 로, 가중치도 함께 곱해집니다. ReLU를 써도 가중치가 너무 작으면 기울기가 사라지고, 너무 크면 폭발합니다. 그래서 가중치 초기화 방법(예: He 초기화)이 활성함수와 짝을 이룹니다.</div>` },
 
@@ -310,7 +314,7 @@ export default {
         `제곱·뺄셈 노드: $\\dfrac{\\partial L}{\\partial a} = 2(a - t) \\approx ${fmt(EX.gA, 4)}$.`,
         `σ 노드: 국소 미분 $a(1 - a) \\approx ${fmt(EX.sp, 4)}$. 곱하면 $\\dfrac{\\partial L}{\\partial z} \\approx ${fmt(EX.gZ, 4)}$. 시그모이드를 지나며 기울기가 약 10분의 1로 줄었습니다.`,
         `덧셈 노드는 통과, 곱셈 노드에서 $x = 1$ 을 곱해 $\\dfrac{\\partial L}{\\partial w} \\approx ${fmt(EX.gW, 4)}$.`,
-        `비교: $x = 3$, $w = 4$ 이면 $z = 12$, $a \\approx ${fmt(SAT.a, 6)}$ 로 거의 1이고 손실은 오히려 더 큽니다. 그런데 국소 미분은 $a(1 - a) \\approx ${SAT.sp.toExponential(2)}$ 이라 $\\dfrac{\\partial L}{\\partial w} = 2a\\cdot a(1 - a)\\cdot 3 \\approx ${SAT.gW.toExponential(2)}$. <b>가장 크게 틀린 뉴런이 가장 적게 배우는</b> 상황이 포화의 문제입니다.`,
+        `비교: $x = 3$, $w = 4$ 이면 $z = 12$, $a \\approx ${fmt(SAT.a, 6)}$ 로 거의 1이고 손실은 오히려 더 큽니다. 그런데 국소 미분은 $a(1 - a) \\approx ${sci(SAT.sp)}$ 이라 $\\dfrac{\\partial L}{\\partial w} = 2a\\cdot a(1 - a)\\cdot 3 \\approx ${sci(SAT.gW)}$. <b>가장 크게 틀린 뉴런이 가장 적게 배우는</b> 상황이 포화의 문제입니다.`,
       ] },
 
     { tag: '풀이 예제', title: '두 층짜리 ReLU 네트워크',
@@ -325,7 +329,7 @@ export default {
 
     { tag: 'AI 연결', title: '어떤 활성함수를 왜 쓰는가',
       html: `<p>2010년대 초까지 신경망은 주로 시그모이드와 tanh를 썼고, 층을 깊게 쌓으면 입력 쪽 층이 학습되지 않는 문제에 부딪혔습니다. 이번 레슨에서 본 0.25의 거듭제곱이 그 원인 중 하나입니다. ReLU는 켜진 뉴런의 배율이 정확히 1이라 이 문제를 크게 줄였고, 계산도 단순해 깊은 신경망의 기본값이 되었습니다.</p>
-        <p>대신 ReLU에는 ${term('죽은 ReLU', 'dying ReLU')} 문제가 있습니다. 학습 중에 어떤 뉴런의 입력이 모든 데이터에서 음수가 되면 기울기가 늘 0이라 가중치가 다시는 바뀌지 않습니다. Leaky ReLU, GELU, SiLU($x\\,\\sigma(x)$) 같은 변형은 음수 쪽에도 작은 기울기를 남겨 이를 완화하고, 매끄러워서 최적화도 부드럽습니다. 현재 Transformer 계열 모델은 대부분 GELU나 SiLU 계열을 씁니다.</p>
+        <p>대신 ReLU에는 ${term('죽은 ReLU', 'dying ReLU')} 문제가 있습니다. 학습 중에 어떤 뉴런의 입력이 모든 데이터에서 음수가 되면 기울기가 늘 0이라 가중치가 다시는 바뀌지 않습니다. Leaky ReLU, GELU, SiLU($x\\,\\sigma(x)$) 같은 변형은 음수 쪽에도 작은 기울기를 남겨 이를 완화하고, 그중 GELU와 SiLU는 매끄러워서 최적화도 부드럽습니다. 현재 Transformer 계열 모델은 대부분 GELU나 SiLU 계열을 씁니다.</p>
         <p>활성함수만으로 모든 것이 해결되지는 않습니다. ResNet의 ${term('잔차 연결', 'residual connection')} $a_{k} = a_{k-1} + F(a_{k-1})$ 은 층의 배율을 $1 + F'$ 으로 만들어, $F'$ 이 작아도 곱이 0으로 무너지지 않게 합니다. 정규화 층과 가중치 초기화도 층마다의 배율을 1 근처로 유지하려는 장치입니다.</p>` },
 
     { tag: 'AI 연결', title: '출력층: 시그모이드와 교차 엔트로피',
@@ -334,7 +338,7 @@ export default {
         '<b>1단계.</b> 손실을 $a$ 로 미분합니다($(\\ln a)\' = \\frac1a$, $(\\ln(1 - a))\' = -\\frac{1}{1 - a}$): $$\\frac{\\partial L}{\\partial a} = -\\frac{t}{a} + \\frac{1 - t}{1 - a} = \\frac{a - t}{a(1 - a)}.$$',
         '<b>2단계.</b> 시그모이드 노드를 지나며 국소 미분 $\\sigma\'(z) = a(1 - a)$ 를 곱합니다: $$\\frac{\\partial L}{\\partial z} = \\frac{a - t}{a(1 - a)}\\cdot a(1 - a) = a - t.$$',
         '<b>3단계.</b> 분모의 $a(1 - a)$ 와 통행료 $a(1 - a)$ 가 정확히 상쇄되었습니다. 기울기는 그냥 "예측 − 정답"입니다.',
-        `<b>의미.</b> 앞 예제처럼 $t = 0$ 인데 $a \\approx 1$ 로 크게 틀린 경우, 제곱 오차에서는 $\\frac{\\partial L}{\\partial z} = 2a\\cdot a(1 - a) \\approx ${SAT.gZ.toExponential(1)}$ 로 사라졌지만 교차 엔트로피에서는 $a - t \\approx 1$ 로 크게 남습니다. 크게 틀릴수록 크게 고칩니다. 출력층에서 시그모이드와 교차 엔트로피를 항상 짝지어 쓰는 이유이고, 프레임워크가 둘을 합친 함수(예: <code>BCEWithLogitsLoss</code>)를 따로 제공하는 이유입니다.`,
+        `<b>의미.</b> 앞 예제처럼 $t = 0$ 인데 $a \\approx 1$ 로 크게 틀린 경우, 제곱 오차에서는 $\\frac{\\partial L}{\\partial z} = 2a\\cdot a(1 - a) \\approx ${sci(SAT.gZ, 1)}$ 로 사라졌지만 교차 엔트로피에서는 $a - t \\approx 1$ 로 크게 남습니다. 크게 틀릴수록 크게 고칩니다. 출력층에서 시그모이드와 교차 엔트로피를 항상 짝지어 쓰는 이유이고, 프레임워크가 둘을 합친 함수(예: <code>BCEWithLogitsLoss</code>)를 따로 제공하는 이유입니다.`,
       ] },
   ],
   extras: [
@@ -355,11 +359,12 @@ for name, (f, df) in acts.items():
     print(f"{name:8s}", np.round(df(xs), 4), " 수치 오차 최대", f"{np.abs(num - df(xs)).max():.1e}")
 
 # 깊은 네트워크에서 입력 쪽으로 갈수록 기울기 크기
+# (ReLU는 절반의 뉴런이 꺼지므로 가중치를 √2배 키우는 He 초기화를 써야 공정한 비교가 된다)
 rng = np.random.default_rng(0)
 for name, (f, df) in acts.items():
     h, Ws, zs = rng.normal(size=64), [], []
     for _ in range(20):                                   # 순전파 20층
-        W = rng.normal(size=(64, 64)) / np.sqrt(64)
+        W = rng.normal(size=(64, 64)) * np.sqrt((2 if name == 'relu' else 1) / 64)  # ReLU는 He 초기화, 나머지는 1/√n
         z = W @ h; Ws.append(W); zs.append(z); h = f(z)
     g = np.ones(64)                                       # 역전파
     norms = []
@@ -368,7 +373,8 @@ for name, (f, df) in acts.items():
     print(f"{name:8s} 기울기 크기: 1층 뒤 {norms[0]:.2e} → 20층 뒤 {norms[-1]:.2e}")` },
     { kind: 'rigor', title: 'tanh와 시그모이드의 관계, ReLU의 부분미분',
       html: `<p><b>tanh.</b> $\\tanh x = \\dfrac{e^x - e^{-x}}{e^x + e^{-x}}$ 에 몫의 법칙: $\\tanh' = \\dfrac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{(e^x + e^{-x})^2} = 1 - \\tanh^2 x$. 또 $\\tanh x = 2\\sigma(2x) - 1$ 이므로 tanh는 시그모이드를 늘리고 옮긴 것이고, 연쇄법칙으로 $\\tanh'(0) = 2\\cdot 2\\cdot\\sigma'(0) = 1$.</p>
-        <p><b>ReLU의 부분미분.</b> 볼록함수 $f$의 $x$에서의 ${term('부분미분', 'subdifferential')} $\\partial f(x) = \\{g : f(y) \\ge f(x) + g(y - x)\\ \\forall y\\}$ 는 그 점에서 그래프 아래에 있는 모든 직선 기울기의 집합입니다. ReLU는 $\\partial f(0) = [0, 1]$, 미분가능한 점에서는 $\\{f'(x)\\}$. 프레임워크가 $\\mathrm{ReLU}'(0) = 0$ 을 쓰는 것은 이 집합에서 하나를 고른 것이고, 부분기울기 방법의 수렴 이론이 이를 정당화합니다.</p>` },
+        <p><b>ReLU의 부분미분.</b> 볼록함수 $f$의 $x$에서의 ${term('부분미분', 'subdifferential')} $\\partial f(x) = \\{g : f(y) \\ge f(x) + g(y - x)\\ \\forall y\\}$ 는 그 점을 지나면서 그래프 아래에 놓이는 모든 직선의 기울기 집합입니다. ReLU는 $\\partial f(0) = [0, 1]$, 미분가능한 점에서는 $\\{f'(x)\\}$. 프레임워크가 $\\mathrm{ReLU}'(0) = 0$ 을 쓰는 것은 이 집합에서 하나를 고른 것입니다.</p>
+        <p><b>신경망 전체에서는.</b> 손실이 볼록함수라면 부분기울기 방법의 수렴 이론이 이 선택을 정당화합니다. 하지만 ReLU 신경망의 손실은 볼록이 아니고, 합성을 거치면 이 규칙으로 계산한 값이 부분미분에 들지 않을 수도 있습니다. 예를 들어 $\\mathrm{ReLU}(x) - \\mathrm{ReLU}(-x) = x$ 를 이 규칙대로 미분하면 $x = 0$ 에서 1이 아니라 0이 나옵니다. 그래도 그런 점들은 측도(길이·넓이)가 0인 집합이라 거의 모든 점에서 진짜 기울기와 같고, 볼록이 아닌 비평활 함수를 다루는 이론(클라크 부분미분, 보존적 기울기)이 적절한 조건에서 확률적 경사하강법이 (일반화된) 임계점으로 수렴함을 보장합니다.</p>` },
   ],
   practice: { count: 7, generators },
 };

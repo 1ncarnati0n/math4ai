@@ -34,7 +34,7 @@ function riemannDraw(g, s) {
   const F = FUNCS[s.which], n = Math.round(s.n), t = SAMPLE[s.rule], dx = 4 / n;
   for (let i = 0; i < n; i++) {
     const xs = (i + t) * dx, h = F.f(xs);
-    const over = (F.f(i * dx) + F.f((i + 1) * dx)) / 2 < h; // 대략 넘치는지 표시
+    const over = h * dx > riemann(F.f, i * dx, (i + 1) * dx, 64, 0.5); // 칸의 실제 넓이(잘게 나눈 중점 합)보다 크면 넘치는 칸
     g.rect(i * dx, 0, dx, h, over ? PAL.violetSoft : COL.area, COL.gray);
     if (n <= 24) g.dot(xs, h, COL.sec, 3.5);
   }
@@ -228,7 +228,7 @@ export default {
   cards: [
     { tag: '생각해 보기', title: '곡선 아래의 넓이',
       html: `<p>직사각형의 넓이는 가로 × 세로, 삼각형은 밑변 × 높이 ÷ 2입니다. 우리가 아는 넓이 공식은 모두 <b>곧은 변</b>으로 둘러싸인 도형을 위한 것입니다.</p>
-        <p>그렇다면 아래 그림처럼 한쪽 변이 휘어진 영역, 곡선 $y = \\tfrac14x^2 + \\tfrac12$ 아래에서 $x = 0$ 부터 $4$ 까지의 넓이는 어떻게 구할까요? 공식이 없는 도형을 공식이 있는 도형으로 바꿔 생각하는 방법이 이번 레슨의 주제입니다.</p>`,
+        <p>그렇다면 위 그림처럼 한쪽 변이 휘어진 영역, 곡선 $y = \\tfrac14x^2 + \\tfrac12$ 아래에서 $x = 0$ 부터 $4$ 까지의 넓이는 어떻게 구할까요? 공식이 없는 도형을 공식이 있는 도형으로 바꿔 생각하는 방법이 이번 레슨의 주제입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.6], y: [-0.5, 5], width: 460, height: 300,
         draw: g => { const f = FUNCS.quad.f; g.fillUnder(f, 0, 4); g.fn(f, COL.f, 2.5); return `${c(COL.f, '곡선')} 아래 ${c(COL.tan, '색칠한 영역')}의 넓이는?`; } }) },
 
@@ -257,7 +257,7 @@ export default {
       html: `<p>계산하기 쉬운 예로 시작합니다. $f(x) = x^2$ 아래, $x = 0$ 부터 $2$ 까지의 넓이입니다. 구간 길이 2를 4칸으로 나누면 칸마다 폭이 $2 \\div 4 = 0.5$ 입니다.</p>
         <p>각 칸의 높이로 <b>왼쪽 끝</b>의 함숫값을 쓰기로 합시다. 아래 표는 칸마다 높이와 직사각형 넓이를 계산한 것입니다.</p>
         ${leftTable}
-        <p>네 직사각형 넓이의 합은 ${dec(L4)}입니다. 아래 그림에서 규칙을 "오른쪽 끝점"으로 바꿔 보면, 같은 칸인데 높이가 달라집니다.</p>`,
+        <p>네 직사각형 넓이의 합은 ${dec(L4)}입니다. 위 그림에서 규칙을 "오른쪽 끝점"으로 바꿔 보면, 같은 칸인데 높이가 달라집니다.</p>`,
       mount: el => createGraph(el, { x: [-0.2, 2.3], y: [-0.3, 4.4], width: 420, height: 300, state: { rule: 'left' },
         controls: `<label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>`,
         draw: smallDraw }),

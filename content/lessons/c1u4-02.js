@@ -91,7 +91,7 @@ const generators = [
       check: s => Math.abs(num(s) - ans) < 0.01,
       prompt: `길이 ${L} m 사다리의 발이 벽에서 ${r} m/s 로 멀어지고 있습니다. 발이 벽에서 ${x} m 떨어진 순간, 꼭대기 높이의 변화율 $\\frac{dy}{dt}$ 는? <span class="muted">(m/s, 내려가면 음수, 분수 가능)</span>`,
       hints: [`$x^2 + y^2 = ${L * L}$ 을 $t$ 로 미분하면 $2x\\frac{dx}{dt} + 2y\\frac{dy}{dt} = 0$`, `그 순간 $y = \\sqrt{${L * L} - ${x * x}} = ${y}$`],
-      solution: `$\\dfrac{dy}{dt} = -\\dfrac{x}{y}\\dfrac{dx}{dt} = -\\dfrac{${x}}{${y}}\\cdot ${r} = ${fmt(ans, 4)}$ m/s`,
+      solution: `$\\dfrac{dy}{dt} = -\\dfrac{x}{y}\\dfrac{dx}{dt} = -\\dfrac{${x}}{${y}}\\cdot ${r} ${Math.abs(ans - +fmt(ans, 4)) < 1e-12 ? '=' : '\\approx'} ${fmt(ans, 4)}$ m/s`,
     };
   },
   rng => { // 원형 물결
@@ -118,7 +118,7 @@ const generators = [
       { q: '사다리 발이 <b>일정한 속력</b>으로 벽에서 멀어질 때, 꼭대기가 내려오는 속력은?', choices: ['점점 빨라진다', '점점 느려진다', '일정하다'], ans: 0, why: '$|\\frac{dy}{dt}| = \\frac{x}{y}\\frac{dx}{dt}$ 에서 $x$ 는 커지고 $y$ 는 작아지므로 점점 빨라집니다.' },
       { q: '사다리 꼭대기가 내려오는 속력이 발의 속력과 같아지는 순간은?', choices: ['$x = y$ (45° 기울기)', '$x = 2y$', '$y = 2x$'], ans: 0, why: '$\\frac{x}{y} = 1$, 즉 $x = y$ 일 때입니다.' },
       { q: '원의 넓이가 <b>일정한 비율</b> $\\frac{dA}{dt} = c$ 로 늘 때, 반지름이 커지는 속력은?', choices: ['점점 빨라진다', '점점 느려진다', '일정하다'], ans: 1, why: '$\\frac{dr}{dt} = \\frac{c}{2\\pi r}$ 이므로 $r$ 이 커질수록 느려집니다.' },
-      { q: '관련 변화율 문제에서 가장 먼저 할 일은?', choices: ['변수 사이의 관계식(방정식)을 세운다', '주어진 순간의 숫자를 먼저 대입한다', '답의 부호부터 정한다'], ans: 0, why: '숫자를 먼저 넣으면 변하는 양이 상수가 되어 미분하면 0이 됩니다. 관계식 → $t$ 로 미분 → 대입 순서입니다.' },
+      { q: '관련 변화율 문제에서 $t$ 로 미분하기 <b>전에</b> 해야 할 일은?', choices: ['변수 사이의 관계식(방정식)을 세운다', '주어진 순간의 숫자를 먼저 대입한다', '답의 부호부터 정한다'], ans: 0, why: '숫자를 먼저 넣으면 변하는 양이 상수가 되어 미분하면 0이 됩니다. 관계식 → $t$ 로 미분 → 대입 순서입니다.' },
     ];
     const cs = pick(rng, cases);
     return {
@@ -153,7 +153,7 @@ const generators = [
         '2단계: $t$ 로 미분하고 2로 나눕니다: $x\\frac{dx}{dt} + y\\frac{dy}{dt} = z\\frac{dz}{dt}$.',
         `3단계: 그 순간 $z = \\sqrt{${x * x} + ${y * y}} = ${z}$. 값을 대입해 $\\frac{dz}{dt}$ 를 구합니다.`,
       ],
-      solution: `$${x}\\cdot${vx} + ${y}\\cdot${vy} = ${z}\\,\\frac{dz}{dt}$ 이므로 $\\frac{dz}{dt} = \\dfrac{${x * vx + y * vy}}{${z}} = ${fmt(ans, 4)}$ km/h.`,
+      solution: `$${x}\\cdot${vx} + ${y}\\cdot${vy} = ${z}\\,\\frac{dz}{dt}$ 이므로 $\\frac{dz}{dt} = \\dfrac{${x * vx + y * vy}}{${z}} ${Math.abs(ans - +fmt(ans, 4)) < 1e-12 ? '=' : '\\approx'} ${fmt(ans, 4)}$ km/h.`,
     };
   },
   rng => { // "왜?" 개념 문제
@@ -200,7 +200,7 @@ export default {
     { tag: '숫자로 먼저', title: '아주 짧은 시간만 지켜보기',
       html: `<p>표의 $x = 3$ 칸(속도 $-0.75$)이 맞는지 직접 확인해 봅시다. 발이 $x = 3$ 에 있을 때 꼭대기는 $y = 4$ 에 있습니다. 그로부터 $\\Delta t$ 초 뒤 발은 $3 + \\Delta t$ 에 있으므로, 꼭대기 높이를 다시 계산하면 그동안의 평균속도를 얻습니다.</p>
         ${fdTable}
-        <p>시간 간격을 줄일수록 평균속도가 $-0.75$ 로 모입니다. 지난 단원부터 해 온 "평균 → 순간"과 똑같은 일입니다. 다만 이번에는 $y$ 를 직접 $t$ 의 식으로 쓰지 않고도 그 순간의 변화율을 구하는 방법을 찾을 것입니다.</p>` },
+        <p>시간 간격을 줄일수록 평균속도가 $-0.75$ 로 모입니다. 도함수를 처음 배울 때부터 해 온 "평균 → 순간"과 똑같은 일입니다. 다만 이번에는 $y$ 를 직접 $t$ 의 식으로 쓰지 않고도 그 순간의 변화율을 구하는 방법을 찾을 것입니다.</p>` },
 
     { tag: '왜 필요한가', title: '둘 다 시간의 함수다',
       html: `<p>이 문제의 핵심은 $x$ 와 $y$ 가 <b>둘 다</b> 시간에 따라 변하는 양, 곧 $x(t)$, $y(t)$ 라는 것입니다. 그런데 우리는 $x(t)$ 나 $y(t)$ 의 공식을 모릅니다. 아는 것은 두 가지뿐입니다.</p>
@@ -234,7 +234,7 @@ export default {
       mount: el => createGraph(el, { x: [-0.2, 5.2], y: [-0.5, 6], width: 460, height: 280,
         draw: g => { g.fn(ratio, COL.df, 2.5, null, 0, 4.995); g.hline(1, COL.gray, 1.5); g.dot(5 / Math.SQRT2, 1, COL.f, 5); g.text(5 / Math.SQRT2, 1, 'x = y', COL.f);
           return `${c(COL.df, '$\\frac{x}{y}$')}: 꼭대기가 발보다 몇 배 빠른가`; } }),
-      check: { kind: 'numeric', answer: -1.3333, tol: 0.001, expected: '-4/3',
+      check: { kind: 'numeric', answer: -1.3333, tol: 0.01, expected: '-4/3',
         prompt: '발이 1 m/s 로 멀어지고 발이 벽에서 $x = 4$ m 일 때, 꼭대기의 속도 $\\frac{dy}{dt}$ (m/s)는? (분수로 써도 됩니다)',
         hint: '그 순간 $y = \\sqrt{25 - 16}$ 입니다. $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$ 에 넣으세요.',
         why: '$y = 3$ 이므로 $\\frac{dy}{dt} = -\\frac43 \\cdot 1 \\approx -1.333$ m/s. 발보다 빠르게 내려옵니다. $x = 4 > 3.54$ 라서 비율이 1보다 큰 쪽입니다.' } },
@@ -276,7 +276,7 @@ export default {
       html: `<div class="note warn"><b>오해 1. "주어진 숫자를 먼저 넣고 미분해도 된다"</b>
           $x^2 + y^2 = 25$ 에 $x = 3$ 을 먼저 넣으면 $9 + y^2 = 25$, $y = 4$ 라는 <b>상수</b>만 남습니다. 이걸 미분하면 $\\frac{dy}{dt} = 0$, 꼭대기가 멈춰 있다는 틀린 결론이 나옵니다. $x = 3$ 은 한 순간에만 맞는 사실이고, 미분은 "모든 순간에 맞는 식"에만 할 수 있습니다.</div>
         <div class="note warn"><b>오해 2. "변화율은 모두 양수로 넣으면 된다"</b>
-          줄어드는 양의 변화율은 음수입니다. 꼭대기 높이가 줄면 $\\frac{dy}{dt} \\lt 0$, 물이 빠지면 $\\frac{dV}{dt} \\lt 0$ 입니다. 문제에서 "초속 2 m 로 내려온다"는 $\\frac{dy}{dt} = -2$ 입니다. 부호를 잘못 넣으면 답의 크기까지 틀어집니다.</div>` },
+          줄어드는 양의 변화율은 음수입니다. 꼭대기 높이가 줄면 $\\frac{dy}{dt} \\lt 0$, 물이 빠지면 $\\frac{dV}{dt} \\lt 0$ 입니다. 문제에서 "초속 2 m 로 내려온다"는 $\\frac{dy}{dt} = -2$ 입니다. 부호를 잘못 넣으면 답의 부호뿐 아니라 크기까지 틀어질 수 있습니다.</div>` },
 
     { tag: '흔한 오해', title: '비율과 단위에 대한 오해',
       html: `<div class="note warn"><b>오해 3. "한 양이 일정하게 변하면 연결된 양도 일정하게 변한다"</b>

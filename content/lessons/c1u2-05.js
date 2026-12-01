@@ -9,7 +9,7 @@ import { terms } from '../../js/core/term.js';
 const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const poly = ts => ts.filter(([k]) => k).map(([k, v], i) => (k < 0 ? (i ? ' - ' : '-') : i ? ' + ' : '') + (Math.abs(k) === 1 && v ? '' : Math.abs(k)) + v).join('') || '0';
-const num = x => String(+x.toFixed(6));
+const num = (x, d = 6) => String(+x.toFixed(d));
 const paren = v => (v < 0 ? `(${v})` : String(v));
 
 // 직사각형 그림: 원래 U×V, 늘어난 뒤 U2×V2. 조각마다 색을 나눈다.
@@ -26,7 +26,7 @@ const DT = [0.5, 0.1, 0.01, 0.001];
 const grow = d => (3 + 0.5 * d) * (2 + 0.4 * d) - 6;
 const rectTable = `<table class="numtab">
   <tr><th>$\\Delta t$</th>${DT.map(d => `<td>${d}</td>`).join('')}</tr>
-  <tr><th>넓이 증가 $\\Delta A$</th>${DT.map(d => `<td>${num(grow(d))}</td>`).join('')}</tr>
+  <tr><th>넓이 증가 $\\Delta A$</th>${DT.map(d => `<td>${num(grow(d), 8)}</td>`).join('')}</tr>
   <tr><th>$\\Delta A / \\Delta t$</th>${DT.map(d => `<td>${num(grow(d) / d)}</td>`).join('')}</tr>
   <tr><th>그중 귀퉁이 몫</th>${DT.map(d => `<td>${num(0.5 * d * 0.4 * d / d)}</td>`).join('')}</tr></table>`;
 function staticRect(g) {

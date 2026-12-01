@@ -98,11 +98,12 @@ const WHY = [
 const generators = [
   rng => { // 거듭제곱 공식의 계수
     const n = randInt(rng, 1, 5), k = nonzero(rng, -6, 6);
+    const co = t => (String(t) === '1' ? '' : String(t) === '-1' ? '-' : t), xn = n === 1 ? 'x' : `x^{${n}}`; // 계수 ±1, 지수 1은 생략
     return {
       kind: 'numeric', answer: k / (n + 1), expected: fracStr(k, n + 1), check: near(k / (n + 1)),
-      prompt: `$\\displaystyle\\int ${k === 1 ? '' : k === -1 ? '-' : k}x^{${n}}\\,dx = c\\,x^{${n + 1}} + C$ 일 때 $c$ 는? <span class="muted">(분수 가능)</span>`,
+      prompt: `$\\displaystyle\\int ${co(k)}${xn}\\,dx = c\\,x^{${n + 1}} + C$ 일 때 $c$ 는? <span class="muted">(분수 가능)</span>`,
       hints: ['거듭제곱 공식: $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ ($n \\ne -1$).', '상수배는 적분 밖으로 나옵니다.'],
-      solution: `$${k}\\cdot\\dfrac{x^{${n + 1}}}{${n + 1}}$ 이므로 $c = ${fracTex(k, n + 1)}$. 확인: $\\left(${fracTex(k, n + 1)}x^{${n + 1}}\\right)' = ${k}x^{${n}}$.`,
+      solution: `$${k}\\cdot\\dfrac{x^{${n + 1}}}{${n + 1}}$ 이므로 $c = ${fracTex(k, n + 1)}$. 확인: $\\left(${co(fracTex(k, n + 1))}x^{${n + 1}}\\right)' = ${co(k)}${xn}$.`,
     };
   },
   rng => { // 기본 공식 고르기
@@ -315,7 +316,7 @@ export default {
 
     { tag: 'AI 연결', title: '기울기만 알면 함수는 상수까지만 정해진다',
       html: `<p>손실 함수에 상수를 더해도 기울기는 그대로라 학습 결과가 같습니다. 그래서 교차 엔트로피에서 데이터 엔트로피 같은 상수항을 빼고 써도 됩니다. 경사하강법은 기울기만 보므로, 손실이 "가족 중 어느 것"인지는 신경 쓰지 않습니다.</p>
-        <p>에너지 기반 모델이나 점수 기반 확산 모델은 $\\nabla_x \\log p(x)$ (점수)만 학습합니다. 점수를 "적분"해서 얻는 $\\log p$ 는 상수(정규화 상수)만큼 정해지지 않는데, 샘플링에는 그 상수가 필요 없다는 것이 이 방법의 핵심입니다. 이번 레슨의 $+C$ 가 바로 그 정규화 상수입니다.</p>` },
+        <p>에너지 기반 모델이나 점수 기반 확산 모델은 $\\nabla_x \\log p(x)$ (점수)만 학습합니다. 점수를 "적분"해서 얻는 $\\log p$ 는 상수(정규화 상수 $Z$ 의 로그)만큼 정해지지 않는데, 샘플링에는 그 상수가 필요 없다는 것이 이 방법의 핵심입니다. 이번 레슨의 $+C$ 가 바로 그 상수 $-\\log Z$ 입니다.</p>` },
   ],
   extras: [
     { kind: 'rigor', title: '왜 모든 역도함수가 F + C 꼴인가',

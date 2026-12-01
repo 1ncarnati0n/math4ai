@@ -158,7 +158,7 @@ const generators = [
       kind: 'numeric', answer: ans, expected: String(ans),
       prompt: `도함수의 정의 $f'(a) = \\displaystyle\\lim_{h\\to0}\\frac{f(a+h) - f(a)}{h}$ 를 이용해 $f(x) = ${poly([[p, 'x^2'], [q, 'x'], [r, '']])}$ 의 $f'(${a})$ 를 구하세요.`,
       hints: [`$f(${a} + h) - f(${a})$ 를 전개하면 상수항 ${r}은 지워집니다.`, `$\\dfrac{f(${a}+h) - f(${a})}{h} = ${poly([[2 * p * a + q, ''], [p, 'h']])}$`],
-      solution: `$\\dfrac{${p}\\left(2\\cdot(${a})\\,h + h^2\\right) ${q ? `${q < 0 ? '-' : '+'} ${Math.abs(q)}h` : ''}}{h} = ${poly([[2 * p * a + q, ''], [p, 'h']])} \\to ${ans}$`,
+      solution: `$\\dfrac{${poly([[p, `\\left(2\\cdot(${a})\\,h + h^2\\right)`], [q, 'h']])}}{h} = ${poly([[2 * p * a + q, ''], [p, 'h']])} \\to ${ans}$`,
     };
   },
   rng => { // 차분몫 값

@@ -159,16 +159,16 @@ const generators = [
       kind: 'numeric', answer: 2 * b / 3, expected: fracStr(2 * b, 3), check: near(2 * b / 3),
       prompt: `$X$ 의 밀도가 $p(x) = \\dfrac{2x}{${b * b}}$ ($0 \\le x \\le ${b}$) 일 때 $\\mathbb E[X]$ 는? <span class="muted">(분수 가능)</span>`,
       hints: ['$\\mathbb E[X] = \\int_0^{' + b + '} x\\cdot p(x)\\,dx$', `$\\int_0^{${b}} \\frac{2x^2}{${b * b}}\\,dx = \\frac{2\\cdot ${b}^3}{3\\cdot ${b * b}}$`],
-      solution: `$\\mathbb E[X] = \\frac{2}{${b * b}}\\cdot\\frac{${b ** 3}}{3} = ${fracTex(2 * b, 3)}$. 오른쪽이 무거운 삼각형이라 중점 ${fracTex(b, 2)} 보다 오른쪽입니다.`,
+      solution: `$\\mathbb E[X] = \\frac{2}{${b * b}}\\cdot\\frac{${b ** 3}}{3} = ${fracTex(2 * b, 3)}$. 오른쪽이 무거운 삼각형이라 중점 $${fracTex(b, 2)}$ 보다 오른쪽입니다.`,
     };
   },
   rng => { // 지수분포 꼬리 확률
-    const lam = pick(rng, [0.5, 1, 2]), t = randInt(rng, 1, 3), ans = Math.exp(-lam * t);
+    const lam = pick(rng, [0.5, 1, 2]), t = randInt(rng, 1, 3), ans = Math.exp(-lam * t), L1 = lam === 1 ? '' : lam; // λ = 1 이면 계수 1 생략
     return {
       kind: 'numeric', answer: ans, tol: 0.0006, expected: ans.toFixed(3),
-      prompt: `$X$ 의 밀도가 $p(x) = ${lam}e^{-${lam}x}$ ($x \\ge 0$) 일 때 $P(X > ${t})$ 는? <span class="muted">(소수 셋째 자리까지)</span>`,
-      hints: [`$P(X > ${t}) = \\int_{${t}}^{\\infty} ${lam}e^{-${lam}x}\\,dx$`, `역도함수는 $-e^{-${lam}x}$ 이고, $x \\to \\infty$ 이면 0으로 갑니다.`],
-      solution: `$\\left[-e^{-${lam}x}\\right]_{${t}}^{\\infty} = e^{-${lam * t}} \\approx ${ans.toFixed(4)}$`,
+      prompt: `$X$ 의 밀도가 $p(x) = ${L1}e^{-${L1}x}$ ($x \\ge 0$) 일 때 $P(X > ${t})$ 는? <span class="muted">(소수 셋째 자리까지)</span>`,
+      hints: [`$P(X > ${t}) = \\int_{${t}}^{\\infty} ${L1}e^{-${L1}x}\\,dx$`, `역도함수는 $-e^{-${L1}x}$ 이고, $x \\to \\infty$ 이면 0으로 갑니다.`],
+      solution: `$\\left[-e^{-${L1}x}\\right]_{${t}}^{\\infty} = e^{-${lam * t}} \\approx ${ans.toFixed(4)}$`,
     };
   },
   rng => { // 대칭 밀도의 기댓값
@@ -207,7 +207,7 @@ const generators = [
         `2단계: $\\int_0^{${b}} (${L} - x)\\,dx = ${L}\\cdot${b} - \\frac{${b}^2}{2} = ${fracTex(N, 2)}$.`,
         '3단계: 두 결과를 곱하세요.',
       ],
-      solution: `$c = ${fracTex(2, D)}$, $P(X \\le ${b}) = ${fracTex(2, D)}\\cdot ${fracTex(N, 2)} = ${fracTex(N, D)}$. 왼쪽이 무거운 삼각형이라 구간 길이 비율 ${fracTex(b, L)} 보다 큽니다.`,
+      solution: `$c = ${fracTex(2, D)}$, $P(X \\le ${b}) = ${fracTex(2, D)}\\cdot ${fracTex(N, 2)} = ${fracTex(N, D)}$. 왼쪽이 무거운 삼각형이라 구간 길이 비율 $${fracTex(b, L)}$ 보다 큽니다.`,
     };
   },
   rng => { // "왜?" 개념 문제: 보기 순서를 섞고 정답 위치를 계산한다
@@ -322,7 +322,7 @@ export default {
     { tag: '일반화', title: '꼬리 확률과 지수분포',
       html: `<p>밀도가 $x \\ge 0$ 에서 $p(x) = \\lambda e^{-\\lambda x}$ 인 분포를 ${term('지수분포', 'exponential distribution')}라고 합니다. 전화가 걸려 올 때까지 기다리는 시간처럼 "언제 일어날지 모르는 사건까지의 대기 시간"에 자주 쓰입니다.</p>
         <p>"$t$ 보다 오래 기다릴 확률"은 $t$ 오른쪽 꼬리의 넓이입니다. $-e^{-\\lambda x}$ 를 미분하면 $\\lambda e^{-\\lambda x}$ 이므로, 기본정리로 $$P(X > t) = \\int_t^{\\infty} \\lambda e^{-\\lambda x}\\,dx = \\Big[-e^{-\\lambda x}\\Big]_t^{\\infty} = e^{-\\lambda t}.$$ ($x \\to \\infty$ 이면 $e^{-\\lambda x} \\to 0$.) 같은 계산에서 $t = 0$ 을 넣으면 전체 넓이가 1임도 확인됩니다.</p>
-        <p>아래는 $\\lambda = 1$ 일 때입니다. ${c(COL.df, '꼬리 넓이')}가 공식과 수치 적분 모두에서 $e^{-t}$ 와 같은지 보세요. 지수분포의 평균은 $\\frac{1}{\\lambda}$ 로 알려져 있는데, $x e^{-\\lambda x}$ 의 적분이 필요해서 계산은 완료 화면의 "더 엄밀하게"에 두었습니다.</p>`,
+        <p>그림은 $\\lambda = 1$ 일 때입니다. ${c(COL.df, '꼬리 넓이')}가 공식과 수치 적분 모두에서 $e^{-t}$ 와 같은지 보세요. 지수분포의 평균은 $\\frac{1}{\\lambda}$ 로 알려져 있는데, $x e^{-\\lambda x}$ 의 적분이 필요해서 계산은 완료 화면의 "더 엄밀하게"에 두었습니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 5], y: [-0.08, 1.1], width: 480, height: 260, state: { t: 1 },
         controls: '<label class="row">t <input type="range" min="0" max="4" step="0.1" data-s="t"><b data-out="t"></b></label>',
         draw: tailDraw }) },
@@ -335,7 +335,7 @@ export default {
 
     { tag: '흔한 오해', title: '기댓값에 대한 오해',
       html: `<div class="note warn"><b>오해 3. "기댓값은 가장 잘 나오는 값이다"</b>
-          가장 잘 나오는 값은 밀도의 꼭대기(최빈값)입니다. 기댓값은 받침점입니다. 지수분포는 꼭대기가 0이지만 기댓값은 $\\frac1\\lambda$ 입니다. 두 값은 분포가 대칭일 때만 일치합니다.</div>
+          가장 잘 나오는 값은 밀도의 꼭대기(최빈값)입니다. 기댓값은 받침점입니다. 지수분포는 꼭대기가 0이지만 기댓값은 $\\frac1\\lambda$ 입니다. 정규분포처럼 대칭이고 봉우리가 하나인 분포에서는 두 값이 일치하지만, 일반적으로는 다릅니다.</div>
         <div class="note warn"><b>오해 4. "그래프가 대칭이면 기댓값은 무조건 대칭축이다"</b>
           기댓값이 존재한다면 맞습니다. 하지만 꼬리가 너무 두꺼우면 $\\int x\\,p(x)\\,dx$ 가 발산해서 기댓값 자체가 없을 수 있습니다(완료 화면의 코시 분포). 받침점으로 비유하면, 꼬리의 지렛대가 무한히 길어 어디에 두어도 균형이 정해지지 않는 경우입니다.</div>` },
 

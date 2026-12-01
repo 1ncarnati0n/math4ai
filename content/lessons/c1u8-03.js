@@ -183,7 +183,7 @@ const generators = [
       kind: 'numeric', answer: N / 15, expected: fracStr(N, 15), check: near(N / 15),
       prompt: `$y = ${c === 1 ? '' : c}x$ 와 $y = x^2$ 사이의 영역을 $x$축 둘레로 회전시킨 입체의 부피는? ${PI_NOTE}`,
       hints: [`교점 $x = 0, ${c}$. 바깥 반지름 $${c === 1 ? '' : c}x$, 안쪽 반지름 $x^2$ 인 와셔(가운데 구멍 난 원판)입니다.`, `$V = \\pi\\int_0^{${c}} \\big((${c === 1 ? '' : c}x)^2 - (x^2)^2\\big)\\,dx$`],
-      solution: `$\\pi\\left[\\frac{${c * c}x^3}{3} - \\frac{x^5}{5}\\right]_0^{${c}} = \\pi\\left(\\frac{${c ** 5}}{3} - \\frac{${c ** 5}}{5}\\right) = ${fracTex(N, 15)}\\pi$`,
+      solution: `$\\pi\\left[\\frac{${c === 1 ? '' : c * c}x^3}{3} - \\frac{x^5}{5}\\right]_0^{${c}} = \\pi\\left(\\frac{${c ** 5}}{3} - \\frac{${c ** 5}}{5}\\right) = ${fracTex(N, 15)}\\pi$`,
     };
   },
   rng => { // 공식 고르기: 원판 vs 와셔
@@ -224,7 +224,7 @@ const generators = [
         `2단계: 단면 넓이 $\\pi(${s2} - x^2)^2$ 를 전개하세요: $(${s2} - x^2)^2 = ${s2 * s2} - ${2 * s2}x^2 + x^4$.`,
         `3단계: 짝함수이므로 $2\\pi\\int_0^{${s}} (${s2 * s2} - ${2 * s2}x^2 + x^4)\\,dx$ 로 계산합니다.`,
       ],
-      solution: `$2\\pi\\left[${s2 * s2}x - \\frac{${2 * s2}}{3}x^3 + \\frac{x^5}{5}\\right]_0^{${s}} = 2\\pi\\left(${s ** 5} - \\frac{${2 * s ** 5}}{3} + \\frac{${s ** 5}}{5}\\right) = 2\\pi\\cdot\\frac{${8 * s ** 5}}{15} = ${fracTex(N, 15)}\\pi$`,
+      solution: `$2\\pi\\left[${s === 1 ? '' : s2 * s2}x - \\frac{${2 * s2}}{3}x^3 + \\frac{x^5}{5}\\right]_0^{${s}} = 2\\pi\\left(${s ** 5} - \\frac{${2 * s ** 5}}{3} + \\frac{${s ** 5}}{5}\\right) = 2\\pi\\cdot\\frac{${8 * s ** 5}}{15} = ${fracTex(N, 15)}\\pi$`,
     };
   },
   rng => { // "왜?" 개념 문제: 보기 순서를 섞고 정답 위치를 계산한다
@@ -246,7 +246,7 @@ export default {
 
     { tag: '왜 필요한가', title: '썰면 단순해진다',
       html: `<p>무를 칼로 얇게 썬다고 생각해 봅시다. 통째로는 모양이 복잡해도, 한 조각 한 조각은 거의 <b>납작한 원기둥</b>, 즉 동전 모양입니다. 동전의 부피는 (원의 넓이) × (두께)로 바로 계산됩니다.</p>
-        <p>회전체도 마찬가지입니다. 회전축($x$축)에 수직으로 썰면 단면은 언제나 원입니다. 그 원의 반지름은 잘린 위치에서 곡선까지의 높이 $f(x)$ 입니다. 아래 그림의 ${c(COL.df, '주황 조각')} 하나가 그런 얇은 원판을 옆에서 본 모습입니다.</p>`,
+        <p>회전체도 마찬가지입니다. 회전축($x$축)에 수직으로 썰면 단면은 언제나 원입니다. 그 원의 반지름은 잘린 위치에서 곡선까지의 높이 $f(x)$ 입니다. 위 그림의 ${c(COL.df, '주황 조각')} 하나가 그런 얇은 원판을 옆에서 본 모습입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.6], y: [-2.4, 2.4], width: 480, height: 300,
         points: [{ id: 'x', x: 2.5, on: () => 0, color: COL.f, label: 'x', draggable: true, min: 0.2, max: 3.9 }],
         draw: sliceDraw }) },

@@ -31,7 +31,7 @@ function eulerInfo(g, s, info) {
   g.vline(X_END(s), COL.axis, 1);
   return `$${E.tex}$, $h = ${fmt(s.h, 3)}$ (${path.length - 1}걸음)<br>
     ${c(COL.sec, `오일러: $y(${fmt(last[0], 2)}) \\approx ${fmt(last[1], 4)}$`)}<br>
-    ${c(COL.tan, `정확한 해: $${fmt(ref, 4)}$`)}<br>오차 $= ${fmt(last[1] - ref, 4)}$`;
+    ${c(COL.tan, `정확한 해: $${fmt(ref, 4)}$`)}<br>오차(정확 − 오일러) $= ${fmt(ref - last[1], 4)}$`;
 }
 const eulerWidget = (which, start, h) => el => createSlopeField(el, { x: [-0.5, 3], y: [-1, 8], view: VIEW, state: { which, h }, F: (x, y, s) => EQS[s.which].F(x, y),
   start, euler: s => ({ h: s.h, to: X_END(s) }),
@@ -132,8 +132,8 @@ const generators = [
     return {
       kind: 'numeric', answer: ans, expected: String(ans), check: near(ans, 1e-4),
       prompt: `$y' = ${k === 1 ? '' : k === -1 ? '-' : k}y$, $y(0) = ${y0}$ 을 보폭 $h = ${h}$ 로 오일러 방법 ${n}걸음 진행하면 $y(${r6(n * h)})$ 의 근삿값은?`,
-      hints: [`한 걸음마다 $y_{k+1} = y_k + h\\cdot ${k === 1 ? '' : k}y_k = ${r6(1 + h * k)}\\,y_k$`, `${n}걸음이면 $${y0}\\cdot ${r6(1 + h * k)}^{${n}}$`],
-      solution: `$y_${n} = ${y0}\\cdot(1 + ${h}\\cdot${P(k)})^{${n}} = ${ans}$. (정확한 값은 $${y0}e^{${r6(k * n * h)}} \\approx ${fmt(y0 * Math.exp(k * n * h), 4)}$)`,
+      hints: [`한 걸음마다 $y_{k+1} = y_k + h\\cdot ${k === 1 ? '' : P(k)}y_k = ${r6(1 + h * k)}\\,y_k$`, `${n}걸음이면 $${y0}\\cdot ${r6(1 + h * k)}^{${n}}$`],
+      solution: `$y_${n} = ${y0}\\cdot(1 + ${h}\\cdot${P(k)})^{${n}} = ${ans}$. (정확한 값은 $${y0 === 1 ? '' : y0}e^{${r6(k * n * h)}} \\approx ${fmt(y0 * Math.exp(k * n * h), 4)}$)`,
     };
   },
   rng => { // 개념: 오차와 볼록성
@@ -267,7 +267,7 @@ export default {
 
     { tag: '일반화', title: '오차가 쌓이는 방향',
       html: `<p>오일러는 접선 위를 걷습니다. 그래서 오차의 방향은 해 곡선이 어느 쪽으로 휘는지에 달려 있습니다. 해가 <b>아래로 볼록</b>하면 접선은 곡선 아래에 놓이므로, 꺾은선은 매 걸음 곡선보다 조금 낮은 곳에 도착합니다. 위로 볼록하면 반대입니다.</p>
-        <p>아래는 $y' = y$ 의 해 ${c(COL.tan, '$e^x$')}와 ${c(COL.sec, '오일러 꺾은선')}입니다. $h$ 를 바꿔도 꺾은선은 늘 아래에 있습니다.</p>`,
+        <p>그림은 $y' = y$ 의 해 ${c(COL.tan, '$e^x$')}와 ${c(COL.sec, '오일러 꺾은선')}입니다. $h$ 를 바꿔도 꺾은선은 늘 아래에 있습니다.</p>`,
       mount: el => createGraph(el, { x: [-0.2, 2.2], y: [-0.3, 8], width: 480, height: 300, state: { h: 0.5 },
         controls: '<label class="row">h <input type="range" min="0.1" max="1" step="0.1" data-s="h"> <span data-out="h"></span></label>',
         draw: convexDraw }),
@@ -275,7 +275,7 @@ export default {
         choices: ['정확한 값보다 크다(과대추정)', '정확한 값보다 작다(과소추정)', '정확히 같다', '알 수 없다'],
         prompt: '$y\' = -y$, $y(0) = 1$ 의 해 $e^{-x}$ 도 아래로 볼록합니다(감소하지만 휘는 방향은 위와 같음). 오일러 근삿값은?',
         hint: '아래로 볼록하면 접선이 곡선 아래에 놓입니다. 감소하는 곡선이어도 이 사실은 같습니다.',
-        why: '접선이 곡선 아래에 있으므로 꺾은선은 곡선보다 낮은 곳에 도착합니다. 식으로도 확인됩니다. 오일러는 매 걸음 $(1 - h)$ 배, 정확한 해는 $e^{-h}$ 배인데 $1 - h \\lt e^{-h}$ 이므로 근삿값이 더 작습니다. 그래서 과소추정입니다.' } },
+        why: '접선이 곡선 아래에 있으므로 꺾은선은 곡선보다 낮은 곳에 도착합니다. 식으로도 확인됩니다. 보폭이 $0 \\lt h \\lt 1$ 이면 오일러는 매 걸음 $(1 - h)$ 배, 정확한 해는 $e^{-h}$ 배이고 $0 \\lt 1 - h \\lt e^{-h}$ 이므로 근삿값이 더 작습니다. 그래서 과소추정입니다.' } },
 
     { tag: '직접 해 보기', title: '보폭이 너무 크면',
       html: `<p>이번에는 $y' = -2(y - 1)$ 입니다. 높이 1이 평형값이고, 해는 어디서 출발하든 1로 다가갑니다. 초기점은 $(0, 4)$ 입니다. $h$ 를 0.25, 0.5, 0.8, 1, 1.1로 바꿔 보세요.</p>

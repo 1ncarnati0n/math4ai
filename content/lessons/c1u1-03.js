@@ -10,6 +10,7 @@ const term = terms();
 const c = (col, s) => `<span style="color:${col}">${s}</span>`; // 그림 속 색과 같은 색으로 글자 칠하기
 const num = x => String(+x.toFixed(6));
 const pm = b => (b < 0 ? `- ${-b}` : `+ ${b}`);
+const xp = b => (b ? `x ${pm(b)}` : 'x'); // "x + 3", "x - 2", 상수가 0이면 "x"
 
 // ---------- 숫자로 먼저: 왼쪽 x², 오른쪽 2x + 1 ----------
 const XL = [0.9, 0.99, 0.999], XR = [1.1, 1.01, 1.001];
@@ -52,11 +53,12 @@ function ivtLineDraw(g, s) {
   g.rect(a, Math.min(fa, fb), b - a, Math.abs(fb - fa), PAL.blueSoft);
   g.hline(s.k, COL.tan, 2, null);
   g.dot(a, fa, COL.f, 5); g.dot(b, fb, COL.f, 5);
-  // k와 만나는 점 찾기(부호 변화)
+  // k와 만나는 점 찾기(부호 변화). 격자점에서 정확히 0이면 이웃한 두 칸에서 함께 잡히므로 하나로 합친다
   const hits = [];
   for (let i = 0; i < 400; i++) {
     const x0 = a + (b - a) * i / 400, x1 = x0 + (b - a) / 400;
-    if ((ivtF(x0) - s.k) * (ivtF(x1) - s.k) <= 0) hits.push((x0 + x1) / 2);
+    const m = (x0 + x1) / 2, dup = hits.length && m - hits[hits.length - 1] < 1.5 * (b - a) / 400;
+    if ((ivtF(x0) - s.k) * (ivtF(x1) - s.k) <= 0 && !dup) hits.push(m);
   }
   for (const x of hits) g.dot(x, s.k, COL.df, 6);
   const inside = s.k >= Math.min(fa, fb) && s.k <= Math.max(fa, fb);
@@ -109,7 +111,7 @@ const generators = [
     const k = a * a + q - m * a;
     return {
       kind: 'numeric', answer: k, expected: String(k),
-      prompt: `$f(x) = \\begin{cases} x^2 ${pm(q)} & x < ${a} \\\\ ${m}x + k & x \\ge ${a} \\end{cases}$ 가 $x = ${a}$ 에서 연속이 되는 $k$ 는?`,
+      prompt: `$f(x) = \\begin{cases} x^2${q ? ` ${pm(q)}` : ''} & x < ${a} \\\\ ${m === 1 ? '' : m === -1 ? '-' : m}x + k & x \\ge ${a} \\end{cases}$ 가 $x = ${a}$ 에서 연속이 되는 $k$ 는?`,
       hints: ['두 조각이 $x = ' + a + '$ 에서 같은 높이에서 만나야 합니다.', `$(${a})^2 + (${q}) = ${m}\\cdot(${a}) + k$`],
       solution: `$${a * a + q} = ${m * a} + k$ 이므로 $k = ${k}$`,
     };
@@ -156,10 +158,10 @@ const generators = [
       prompt: `$f(x) = \\begin{cases} \\dfrac{${numTex}}{x ${pm(-a)}} & x \\ne ${a} \\\\ k & x = ${a} \\end{cases}$ 가 모든 실수에서 연속이 되는 $k$ 는?`,
       hints: [
         `1단계: $x \\ne ${a}$ 인 곳은 분모가 0이 아닌 유리식이라 이미 연속입니다. $x = ${a}$ 만 확인하면 됩니다.`,
-        `2단계: 연속이려면 $k = f(${a}) = \\lim_{x\\to ${a}} f(x)$ 여야 합니다. 분자를 인수분해하면 $(x ${pm(-a)})(x ${pm(-b)})$.`,
-        `3단계: 약분한 $x ${pm(-b)}$ 에 $x = ${a}$ 를 대입하세요.`,
+        `2단계: 연속이려면 $k = f(${a}) = \\lim_{x\\to ${a}} f(x)$ 여야 합니다. 분자를 인수분해하면 $(x ${pm(-a)})(${xp(-b)})$.`,
+        `3단계: 약분한 $${xp(-b)}$ 에 $x = ${a}$ 를 대입하세요.`,
       ],
-      solution: `$\\lim_{x\\to ${a}} f(x) = \\lim_{x\\to ${a}} (x ${pm(-b)}) = ${k}$. 함숫값을 이 극한과 같게 $k = ${k}$ 로 정하면 구멍이 메워져 연속이 됩니다.`,
+      solution: `$\\lim_{x\\to ${a}} f(x) = \\lim_{x\\to ${a}} ${b ? `(${xp(-b)})` : 'x'} = ${k}$. 함숫값을 이 극한과 같게 $k = ${k}$ 로 정하면 구멍이 메워져 연속이 됩니다.`,
     };
   },
   rng => { // "왜?" 개념 문제
