@@ -81,7 +81,7 @@ export async function createSpace(root, opts) {
 
   let alive = true;
   (function loop() {
-    if (!alive || !root.isConnected) { renderer.dispose(); return; }
+    if (!alive || !root.isConnected) { renderer.dispose(); renderer.forceContextLoss(); return; } // 카드를 떠나면 WebGL 컨텍스트까지 놓는다
     controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
   })();
   api.refresh();

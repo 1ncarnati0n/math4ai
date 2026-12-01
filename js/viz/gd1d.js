@@ -95,7 +95,7 @@ export function createGD(root, opts = {}) {
       const yb = g.Y[0] + (g.Y[1] - g.Y[0]) * 0.04;
       for (let k = 1; k < pts.length; k++) {
         g.segment(pts[k - 1], f(pts[k - 1]), pts[k], f(pts[k]), COL.sec, 1.5, [4, 3]);
-        g.segment(pts[k - 1], yb, pts[k], yb, 'rgba(122,94,168,0.5)', 1.5);
+        g.segment(pts[k - 1], yb, pts[k], yb, COL.sec, 1, [2, 3]);
       }
       pts.forEach((x, k) => { if (k) g.dot(x, f(x), COL.sec, k === pts.length - 1 ? 6 : 3.5); g.dot(x, yb, COL.sec, 2.5); });
       const x = path[path.length - 1];

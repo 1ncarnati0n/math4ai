@@ -1,4 +1,4 @@
-// 계산 그래프 위젯: 노드마다 순전파 값(검정)과 역전파 기울기(주황)를 한 단계씩 보여 준다.
+// 계산 그래프 위젯: 노드마다 순전파 값(COL.f)과 역전파 기울기(COL.df)를 한 단계씩 보여 준다.
 // createComputeGraph(root, {
 //   width, height,
 //   nodes: [
@@ -126,7 +126,7 @@ export function createComputeGraph(root, opts) {
       if (v.shownGrad.has(n.id)) { ctx.fillStyle = COL.df; ctx.fillText(`∂${L}/∂${n.name} = ${fmt(v.g[n.id])}`, x, y - (RAD + 12) * R); }
     }
     const ro = root.querySelector('.readout');
-    ro.innerHTML = `${describe(state.step, v)}<br><span class="muted"><span style="color:${COL.f}">검정</span> = 값(순전파), <span style="color:${COL.df}">주황</span> = 기울기 $\\partial ${L}/\\partial(\\cdot)$</span>`;
+    ro.innerHTML = `${describe(state.step, v)}<br><span class="muted"><span style="color:${COL.f}">■ 값</span>(순전파), <span style="color:${COL.df}">■ 기울기</span> $\\partial ${L}/\\partial(\\cdot)$</span>`;
     renderMath(ro);
     for (const el of root.querySelectorAll('[data-out]')) el.textContent = state[el.dataset.out];
   }

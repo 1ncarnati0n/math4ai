@@ -55,5 +55,5 @@ try {
   console.log(`카드 ${cards}장 · 그림 있는 카드 ${viz} · 확인 질문 ${checks}`);
   if (errs.length) { console.log(errs.join('\n')); bad += errs.length; }
   console.log(bad ? `실패 ${bad}건` : '통과');
-  proc.kill(); process.exit(bad ? 1 : 0);
-} catch (e) { console.error(e); proc.kill(); process.exit(1); }
+  proc.kill(); await proc.exited; process.exit(bad ? 1 : 0); // 크롬이 디버그 포트를 놓을 때까지 기다린다
+} catch (e) { console.error(e); proc.kill(); await proc.exited; process.exit(1); }
