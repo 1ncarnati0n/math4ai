@@ -14,7 +14,7 @@ import { LABELS } from './core/mastery.js';
 
 const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const POS_KEY = id => `mathapp:pos:${id}`;
-const SCROLL_TAGS = ['유도', '풀이 예제']; // 이 카드들만 한 화면을 넘어도 된다(ADR 0004)
+const SCROLL_TAGS = ['유도', '풀이 예제']; // 이 태그와 단계형(steps) 카드만 한 화면을 넘어도 된다(ADR 0004)
 
 export function runCards(main, lesson, meta) {
   const unitHref = `unit.html?u=${meta.unit.id}`;
@@ -93,7 +93,7 @@ export function runCards(main, lesson, meta) {
   }
 
   function fillCard(card, c) {
-    card.classList.toggle('scroll-ok', SCROLL_TAGS.includes(c.tag));
+    card.classList.toggle('scroll-ok', SCROLL_TAGS.includes(c.tag) || !!c.steps); // 단계형 카드도 스크롤 허용
     card.innerHTML = `${c.tag ? `<div class="card-tag">${c.tag}</div>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}`;
     const body = document.createElement('div');
     body.innerHTML = c.html ?? '';
