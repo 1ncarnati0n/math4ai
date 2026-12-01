@@ -9,9 +9,10 @@
 // state.view = { x:[..], y:[..] } 를 바꾸면 보이는 범위가 바뀐다(확대 렌즈 등).
 // g: 수학 좌표 단위 그리기 헬퍼. fn(f, color, w, dash), line, segment, arrow, dot, poly, rect, text,
 //    fillUnder(f, a, b, color), fillBetween(f, h, a, b, color), vline, hline, tangent(f, x0, color), dfdx(f, x)
+import { P as PAL } from './palette.js';
 import { renderMath } from '../core/katex-render.js';
 
-export const COL = { f: '#3d7bd9', df: '#e0464b', ddf: '#2fb36b', sec: '#f08c1a', tan: '#9b59d0', area: 'rgba(61,123,217,0.22)', neg: 'rgba(224,70,75,0.22)', grid: '#eceff4', axis: '#9aa3b2', ink: '#1d2433' };
+export const COL = { f: PAL.ink, tan: PAL.blue, df: PAL.orange, ddf: PAL.green, sec: PAL.violet, area: PAL.blueSoft, neg: PAL.orangeSoft, grid: PAL.grid, axis: PAL.axis, ink: PAL.ink, bg: PAL.bg, gray: PAL.gray };
 
 export const dfdx = (f, x, h = 1e-5) => (f(x + h) - f(x - h)) / (2 * h);
 
@@ -67,7 +68,7 @@ export function createGraph(root, opts) {
     },
     dot(x, y, color = COL.ink, r = 5, hollow = false) {
       ctx.save(); ctx.beginPath(); ctx.arc(...P(x, y), r * R, 0, 7);
-      if (hollow) { ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2 * R; ctx.stroke(); } else { ctx.fillStyle = color; ctx.fill(); }
+      if (hollow) { ctx.fillStyle = PAL.bg; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2 * R; ctx.stroke(); } else { ctx.fillStyle = color; ctx.fill(); }
       ctx.restore();
     },
     poly(points, fill) { ctx.fillStyle = fill; ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(...P(...p)) : ctx.moveTo(...P(...p))); ctx.closePath(); ctx.fill(); },
@@ -86,12 +87,12 @@ export function createGraph(root, opts) {
       g.fillBetween(x => Math.max(0, f(x)), () => 0, a, b, color);
       g.fillBetween(x => Math.min(0, f(x)), () => 0, a, b, negColor);
     },
-    text(x, y, s, color = COL.ink, size = 13) { ctx.fillStyle = color; ctx.font = `bold ${size * R}px system-ui`; const [px, py] = P(x, y); ctx.fillText(s, px + 5 * R, py - 5 * R); },
+    text(x, y, s, color = COL.ink, size = 13) { ctx.fillStyle = color; ctx.font = `bold ${size * R}px Geist, Pretendard, system-ui`; const [px, py] = P(x, y); ctx.fillText(s, px + 5 * R, py - 5 * R); },
   };
 
   function grid() {
     const step = niceStep((X[1] - X[0]) / 10), stepY = niceStep((Y[1] - Y[0]) / 8);
-    ctx.font = `${11 * R}px system-ui`; ctx.fillStyle = COL.axis;
+    ctx.font = `${11 * R}px Geist, Pretendard, system-ui`; ctx.fillStyle = COL.axis;
     for (let x = Math.ceil(X[0] / step) * step; x <= X[1] + 1e-9; x += step) {
       g.segment(x, Y[0], x, Y[1], Math.abs(x) < 1e-9 ? COL.axis : COL.grid, 1);
       if (Math.abs(x) > 1e-9) { const [px] = P(x, 0); ctx.fillText(+x.toFixed(6), px + 3 * R, Math.min(H * R - 4 * R, Math.max(12 * R, sy(0) + 13 * R))); }
@@ -165,6 +166,7 @@ export function createGraph(root, opts) {
   // data-act 버튼은 opts.actions[name](api) 호출
   root.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => opts.actions?.[b.dataset.act]?.(api)));
   api.redraw();
+  if (typeof document !== "undefined") document.fonts?.ready?.then(() => api.redraw()); // 웹폰트 로드 후 캔버스 글자 다시 그리기
   return api;
 }
 

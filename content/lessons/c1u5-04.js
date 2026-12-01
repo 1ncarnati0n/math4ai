@@ -10,9 +10,9 @@ const S = 12, V = x => x * (S - 2 * x) ** 2;
 
 /** 정사각형 종이(한 변 S)의 네 귀퉁이에서 x × x 를 잘라 낸 전개도 */
 function sheetDraw(g, x) {
-  g.rect(0, 0, S, S, 'rgba(61,123,217,0.12)', COL.f);
-  for (const [cx, cy] of [[0, 0], [S - x, 0], [0, S - x], [S - x, S - x]]) g.rect(cx, cy, x, x, 'rgba(224,70,75,0.35)', COL.df);
-  g.rect(x, x, S - 2 * x, S - 2 * x, 'rgba(61,123,217,0.22)');
+  g.rect(0, 0, S, S, 'rgba(55,114,187,0.12)', COL.f);
+  for (const [cx, cy] of [[0, 0], [S - x, 0], [0, S - x], [S - x, S - x]]) g.rect(cx, cy, x, x, 'rgba(192,105,46,0.35)', COL.df);
+  g.rect(x, x, S - 2 * x, S - 2 * x, 'rgba(55,114,187,0.22)');
   for (const t of [x, S - x]) { g.segment(t, x, t, S - x, COL.ink, 1, [4, 3]); g.segment(x, t, S - x, t, COL.ink, 1, [4, 3]); }
   g.text(S / 2 - 1.2, S / 2, `밑면 ${fmt(S - 2 * x, 2)}`, COL.ink, 12);
   g.text(-0.6, x / 2 - 0.6, `x`, COL.df, 12);
@@ -94,7 +94,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>한 변 12 cm 정사각형 종이의 네 귀퉁이를 똑같이 잘라 내고 접어 뚜껑 없는 상자를 만듭니다. 조금만 자르면 납작하고, 많이 자르면 밑면이 작아집니다. 부피가 가장 큰 상자는 몇 cm 를 잘라야 할까요? 1? 2? 3?</p>' },
     { kind: 'explore', title: '상자 부피 실험',
-      html: `<p>오른쪽 부피 그래프의 점(또는 슬라이더)으로 자르는 길이 $x$ 를 바꾸면 왼쪽 전개도가 따라 바뀝니다. 빨간 정사각형을 잘라 내고 점선을 따라 접으면 높이 $x$, 밑면 $(12 - 2x)^2$ 인 상자가 됩니다.</p>`,
+      html: `<p>오른쪽 부피 그래프의 점(또는 슬라이더)으로 자르는 길이 $x$ 를 바꾸면 왼쪽 전개도가 따라 바뀝니다. 주황 정사각형을 잘라 내고 점선을 따라 접으면 높이 $x$, 밑면 $(12 - 2x)^2$ 인 상자가 됩니다.</p>`,
       mount: el => {
         el.style.display = 'flex'; el.style.flexWrap = 'wrap'; el.style.gap = '0.5rem';
         const left = document.createElement('div'), right = document.createElement('div');

@@ -34,14 +34,14 @@ function mvtDraw(g, s) {
   g.fn(F.f, COL.f, 2.5);
   if (b - a < 1e-3) return '두 끝점을 떨어뜨려 놓으세요.';
   const m = (F.f(b) - F.f(a)) / (b - a);
-  g.line(a, F.f(a), m, 'rgba(240,140,26,0.45)', 1.5, [6, 4]);
+  g.line(a, F.f(a), m, 'rgba(122,94,168,0.45)', 1.5, [6, 4]);
   g.segment(a, F.f(a), b, F.f(b), COL.sec, 3);
   const mc = dfdx(F.f, pc.x), ok = Math.abs(mc - m) < 0.02 && pc.x > a && pc.x < b;
   g.line(pc.x, F.f(pc.x), mc, ok ? COL.ddf : COL.tan, 2.5);
   if (s.show) for (const c of mvtPoints(F.f, a, b, m)) { g.vline(c, COL.ddf, 1.5); g.dot(c, F.f(c), COL.ddf, 6, true); }
   return `할선 기울기 (f(b) − f(a))/(b − a) = <b style="color:${COL.sec}">${fmt(m)}</b><br>
     접선 기울기 f′(c) = <b style="color:${ok ? COL.ddf : COL.tan}">${fmt(mc)}</b><br>
-    ${ok ? '✅ 평행! 이 c가 평균값 정리가 약속한 점입니다.' : pc.x <= a || pc.x >= b ? 'c를 a와 b 사이로 옮기세요.' : '접선이 할선과 평행해지도록 c를 움직여 보세요.'}`;
+    ${ok ? '<i class="ic ok"></i>평행! 이 c가 평균값 정리가 약속한 점입니다.' : pc.x <= a || pc.x >= b ? 'c를 a와 b 사이로 옮기세요.' : '접선이 할선과 평행해지도록 c를 움직여 보세요.'}`;
 }
 
 const cubicGen = rng => { // 그림 조작: c 찾기
@@ -50,7 +50,7 @@ const cubicGen = rng => { // 그림 조작: c 찾기
   const valid = [r, -r].filter(c => c > a && c < b);
   return {
     kind: 'manipulate',
-    prompt: `$${FUNCS.cubic.tex}$, 구간 $[${a}, ${b}]$. 보라색 점 $c$ 를 끌어 접선이 할선(주황)과 <b>평행</b>해지게 하세요.`,
+    prompt: `$${FUNCS.cubic.tex}$, 구간 $[${a}, ${b}]$. 파란색 점 $c$ 를 끌어 접선이 할선(보라)과 <b>평행</b>해지게 하세요.`,
     mount: el => createGraph(el, { width: 380, height: 280, x: [-2.6, 2.6], y: [-2, 2],
       points: [{ id: 'c', x: a + 0.1, color: COL.tan, label: 'c', draggable: true, on: f, min: a, max: b }],
       draw: (g, s) => {
@@ -124,7 +124,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>고속도로 구간 단속 카메라는 두 지점 사이 평균 속력만 잽니다. 평균이 시속 110 km였다면, 운전자가 "한 순간도 110 km로 달린 적이 없다"고 주장할 수 있을까요?</p>' },
     { kind: 'explore', title: '할선과 평행한 접선 찾기',
-      html: `<p>끝점 $a$, $b$ 와 점 $c$ 를 끌어 보세요. 주황 선은 두 끝점을 잇는 할선, 보라 선은 $c$에서의 접선입니다. 할선과 <b>평행한 접선</b>이 항상 생기나요? "정답 보기"로 그런 점을 모두 표시할 수 있습니다.</p>`,
+      html: `<p>끝점 $a$, $b$ 와 점 $c$ 를 끌어 보세요. 보라 선은 두 끝점을 잇는 할선, 파랑 선은 $c$에서의 접선입니다. 할선과 <b>평행한 접선</b>이 항상 생기나요? "정답 보기"로 그런 점을 모두 표시할 수 있습니다.</p>`,
       mount: el => { curKey = 'cubic'; return createGraph(el, { state: { which: 'cubic', show: false },
         x: FUNCS.cubic.x, y: FUNCS.cubic.y,
         points: ['a', 'b', 'c'].map(id => ({ id, x: FUNCS.cubic[id], color: id === 'c' ? COL.tan : COL.sec, label: id, draggable: true, on: x => FUNCS[curKey].f(x) })),

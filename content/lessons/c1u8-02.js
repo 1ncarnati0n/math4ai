@@ -18,8 +18,8 @@ const Dint = x => x * x / 2 + 2 * x - x ** 3 / 3; // ∫(f - g)
 function betweenDraw(g, s) {
   let a = s.points.a.x, b = s.points.b.x;
   if (a > b) [a, b] = [b, a];
-  g.fillBetween(x => Math.max(f(x), g2(x)), x => g2(x), a, b, COL.area);       // f 가 위인 부분: 파랑
-  g.fillBetween(x => g2(x), x => Math.min(f(x), g2(x)), a, b, COL.neg);        // g 가 위인 부분: 빨강
+  g.fillBetween(x => Math.max(f(x), g2(x)), x => g2(x), a, b, COL.area);       // f 가 위인 부분: 검정
+  g.fillBetween(x => g2(x), x => Math.min(f(x), g2(x)), a, b, COL.neg);        // g 가 위인 부분: 주황
   g.fn(f, COL.f, 2.5); g.fn(g2, COL.ddf, 2.5);
   g.text(2.4, f(2.4) + 0.2, 'f', COL.f); g.text(2.2, g2(2.2) - 0.2, 'g', COL.ddf);
   const m = s.points.m?.x ?? (a + b) / 2; // 세로 띠
@@ -31,7 +31,7 @@ function betweenDraw(g, s) {
   return `$\\int_a^b (f - g)\\,dx = ${fmt(Dint(b) - Dint(a), 3)}$<br>
     두 곡선 사이 넓이 $\\int_a^b |f - g|\\,dx = $ <b>${fmt(abs, 3)}</b><br>
     <span style="color:${COL.sec}">띠의 높이 $f - g = ${fmt(D(m), 3)}$</span><br>
-    <span class="muted">빨간 부분은 $g$ 가 위에 있어 $f - g < 0$ 입니다.</span>`;
+    <span class="muted">주황 부분은 $g$ 가 위에 있어 $f - g < 0$ 입니다.</span>`;
 }
 
 const generators = [
@@ -72,7 +72,7 @@ const generators = [
     const fu = x => 1 + x / 2, fl = x => 1 - x / 2;
     return {
       kind: 'manipulate',
-      prompt: `주황 점 $b$ 를 끌어 $y = 1 + \\frac x2$ 와 $y = 1 - \\frac x2$ 사이, $0 \\le x \\le b$ 부분의 넓이가 $${T}$ 가 되게 하세요.`,
+      prompt: `보라 점 $b$ 를 끌어 $y = 1 + \\frac x2$ 와 $y = 1 - \\frac x2$ 사이, $0 \\le x \\le b$ 부분의 넓이가 $${T}$ 가 되게 하세요.`,
       mount: el => createGraph(el, { width: 380, height: 280, x: [-0.5, 3.8], y: [-1.2, 3.2],
         points: [{ id: 'b', x: 0.5, on: () => -1, color: COL.sec, draggable: true, min: 0, max: 3.5, snap: 0.25, label: 'b' }],
         draw: (g, s) => { const b = s.points.b.x; g.fillBetween(fu, fl, 0, b); g.fn(fu, COL.f, 2.5); g.fn(fl, COL.ddf, 2.5); g.vline(b, COL.sec, 1); return `넓이 = <b>${fmt(b * b / 2, 4)}</b>`; } }),
@@ -92,7 +92,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>직선 $y = x + 2$ 와 포물선 $y = x^2$ 이 두 점에서 만나 렌즈 모양 영역을 만듭니다. 정적분은 "곡선과 $x$축 사이"의 넓이였는데, 이번에는 <b>$x$축이 없는 두 곡선 사이</b>입니다. 어떻게 구할까요? 영역의 일부가 $x$축 아래로 내려가면 문제가 될까요?</p>` },
     { kind: 'explore', title: '세로 띠를 쌓아 넓이 만들기',
-      html: `<p>주황 점 $a$, 보라 점 $b$ 로 구간을 바꾸고, 빨간 점으로 세로 띠의 위치를 옮겨 보세요. 띠의 높이는 언제나 (위 곡선) − (아래 곡선) 입니다. 구간을 교점 $-1, 2$ 바깥까지 넓히면 $\\int (f - g)$ 와 실제 넓이가 달라지는 이유를 찾아보세요.</p>`,
+      html: `<p>보라 점 $a$, 파랑 점 $b$ 로 구간을 바꾸고, 주황 점으로 세로 띠의 위치를 옮겨 보세요. 띠의 높이는 언제나 (위 곡선) − (아래 곡선) 입니다. 구간을 교점 $-1, 2$ 바깥까지 넓히면 $\\int (f - g)$ 와 실제 넓이가 달라지는 이유를 찾아보세요.</p>`,
       mount: el => createGraph(el, { x: [-2.5, 3.2], y: [-1, 7],
         points: [{ id: 'a', x: -1, on: () => -0.6, color: COL.sec, draggable: true, label: 'a' }, { id: 'b', x: 2, on: () => -0.6, color: COL.tan, draggable: true, label: 'b' },
           { id: 'm', x: 0.5, on: x => x + 2, color: COL.df, draggable: true }],

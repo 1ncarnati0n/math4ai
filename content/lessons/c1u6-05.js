@@ -25,11 +25,11 @@ function subMount(el) {
       const a = s.a, x = s.points.x.x, dx = 0.06;
       g.fillUnder(fx, 0, a);
       g.fn(fx, COL.f, 2.5);
-      g.rect(x, 0, dx, fx(x), 'rgba(240,140,26,0.55)');
+      g.rect(x, 0, dx, fx(x), 'rgba(122,94,168,0.55)');
       g.vline(a, COL.ink, 1);
       const I = Math.sin(a * a);
       return `<b>x 세계</b>: $\\int_0^{${fmt(a, 2)}} 2x\\cos(x^2)\\,dx = ${fmt(I, 4)}$<br>
-        주황 띠: 폭 $dx$, 위치 $x = ${fmt(x, 2)}$`;
+        보라 띠: 폭 $dx$, 위치 $x = ${fmt(x, 2)}$`;
     },
     onChange: () => right?.redraw(),
   });
@@ -38,7 +38,7 @@ function subMount(el) {
       const a = left.state.a, x = left.state.points.x.x, u = x * x, du = 2 * x * 0.06;
       g.fillUnder(fu, 0, a * a);
       g.fn(fu, COL.ddf, 2.5);
-      g.rect(u, 0, du, fu(u), 'rgba(240,140,26,0.55)');
+      g.rect(u, 0, du, fu(u), 'rgba(122,94,168,0.55)');
       g.vline(a * a, COL.ink, 1);
       return `<b>u 세계</b> ($u = x^2$): $\\int_0^{${fmt(a * a, 3)}} \\cos u\\,du = ${fmt(Math.sin(a * a), 4)}$<br>
         같은 띠가 $u = ${fmt(u, 3)}$ 로 옮겨 가고 폭이 $du = 2x\\,dx = ${fmt(2 * x, 2)}\\,dx$ 로 늘어납니다.`;
@@ -105,7 +105,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>$\\int 2x\\cos(x^2)\\,dx$ 는 기본 공식표에 없습니다. 그런데 $(\\sin(x^2))' = \\cos(x^2)\\cdot 2x$ 라는 연쇄법칙을 기억한다면? 미분의 연쇄법칙을 <b>거꾸로</b> 쓰면 어떤 적분 기법이 될까요?</p>` },
     { kind: 'explore', title: '두 세계의 넓이',
-      html: `<p>왼쪽은 $x$ 세계의 $2x\\cos(x^2)$, 오른쪽은 $u = x^2$ 로 바꾼 $u$ 세계의 $\\cos u$ 입니다. 슬라이더 $a$ 를 움직이면 두 넓이가 <b>항상 같은지</b> 확인하세요. 왼쪽의 주황 점을 끌면 얇은 띠 하나가 오른쪽의 어디로, 어떤 폭으로 옮겨 가는지 보입니다.</p>`,
+      html: `<p>왼쪽은 $x$ 세계의 $2x\\cos(x^2)$, 오른쪽은 $u = x^2$ 로 바꾼 $u$ 세계의 $\\cos u$ 입니다. 슬라이더 $a$ 를 움직이면 두 넓이가 <b>항상 같은지</b> 확인하세요. 왼쪽의 보라 점을 끌면 얇은 띠 하나가 오른쪽의 어디로, 어떤 폭으로 옮겨 가는지 보입니다.</p>`,
       mount: subMount },
     { kind: 'explain', title: '핵심 아이디어',
       html: `<p class="big-idea">${term('치환적분', 'u-substitution')}은 연쇄법칙을 거꾸로 쓰는 것이다. 안쪽 함수를 $u = g(x)$ 로 두면 $du = g'(x)\\,dx$ 이고, 적분이 $u$ 만의 식이 된다.</p>

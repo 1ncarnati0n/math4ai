@@ -16,8 +16,8 @@ function comboDraw(g, s) {
   const R = g.range * 3;
   if (s.showSpan) {
     const cr = cross(uu, vv);
-    if (Math.abs(cr) > 1e-9) g.poly([[-R, -R], [R, -R], [R, R], [-R, R]], 'rgba(250,190,40,0.15)');
-    else { const d = Math.hypot(...uu) > 0 ? uu : vv; if (Math.hypot(...d) > 0) g.line(-R * d[0], -R * d[1], R * d[0], R * d[1], '#f5b82e', 4); }
+    if (Math.abs(cr) > 1e-9) g.poly([[-R, -R], [R, -R], [R, R], [-R, R]], 'rgba(122,94,168,0.15)');
+    else { const d = Math.hypot(...uu) > 0 ? uu : vv; if (Math.hypot(...d) > 0) g.line(-R * d[0], -R * d[1], R * d[0], R * d[1], '#7a5ea8', 4); }
   }
   s.trail ??= [];
   if (s.leaveTrail) { s.trail.push(p); if (s.trail.length > 4000) s.trail.shift(); } else s.trail = [];
@@ -27,7 +27,7 @@ function comboDraw(g, s) {
   g.dot(p[0], p[1], C.sum, 6);
   const dep = Math.abs(cross(uu, vv)) < 1e-9;
   return `<b style="color:${C.sum}">${fmt(s.a, 1)}·u + ${fmt(s.b, 1)}·v = (${fmt(p[0])}, ${fmt(p[1])})</b><br>`
-    + (dep ? '⚠️ u와 v가 한 직선 위에 있음 → span은 <b>직선</b>' : 'u와 v의 방향이 다름 → span은 <b>평면 전체</b>');
+    + (dep ? '<i class="ic warn"></i>u와 v가 한 직선 위에 있음 → span은 <b>직선</b>' : 'u와 v의 방향이 다름 → span은 <b>평면 전체</b>');
 }
 const comboControls = `<label class="row">a <input type="range" min="-3" max="3" step="0.1" data-s="a"></label>
   <label class="row">b <input type="range" min="-3" max="3" step="0.1" data-s="b"></label>
@@ -65,11 +65,11 @@ const generators = [
     const u = pick(rng, [[1, 2], [2, 1], [1, -1], [2, -1], [1, 3]]);
     return {
       kind: 'manipulate',
-      prompt: `빨간 벡터 ${V}를 끌어서 $\\operatorname{span}\\{\\mathbf u, \\mathbf v\\}$ 가 <b>평면이 아니라 직선</b>이 되게 하세요. (단, $\\mathbf v \\ne \\mathbf 0$)`,
+      prompt: `주황 벡터 ${V}를 끌어서 $\\operatorname{span}\\{\\mathbf u, \\mathbf v\\}$ 가 <b>평면이 아니라 직선</b>이 되게 하세요. (단, $\\mathbf v \\ne \\mathbf 0$)`,
       mount: el => createPlane(el, { size: 340, range: 5, vectors: [{ id: 'u', x: u[0], y: u[1], color: C.u, label: 'u' }, { id: 'v', x: -2, y: 1.5, color: C.v, label: 'v', draggable: true }],
         state: { showSpan: true }, draw: (g, s) => { const vv = [s.vectors.v.x, s.vectors.v.y]; const R = 15;
-          if (Math.abs(cross(u, vv)) < 1e-9 && Math.hypot(...vv)) g.line(-R * u[0], -R * u[1], R * u[0], R * u[1], '#f5b82e', 4);
-          else g.poly([[-R, -R], [R, -R], [R, R], [-R, R]], 'rgba(250,190,40,0.12)'); return ''; } }),
+          if (Math.abs(cross(u, vv)) < 1e-9 && Math.hypot(...vv)) g.line(-R * u[0], -R * u[1], R * u[0], R * u[1], '#7a5ea8', 4);
+          else g.poly([[-R, -R], [R, -R], [R, R], [-R, R]], 'rgba(122,94,168,0.12)'); return ''; } }),
       check: api => { const v = api.get().v; return Math.hypot(...v) > 0 && Math.abs(cross(u, v)) < 1e-9; },
       expected: { get: () => ({ v: [2 * u[0], 2 * u[1]] }) },
       hints: [`${V}가 ${U}와 같은(또는 반대) 방향이면 새 방향이 생기지 않습니다.`, `예: $\\mathbf v = ${vec(-u[0], -u[1])}$`],

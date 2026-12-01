@@ -22,12 +22,12 @@ function famDraw(g, s) {
   const Fm = FAM[s.which], x = s.points.x.x;
   for (let c = -3; c <= 3; c++) {
     const on = Math.abs(c - s.C) < 1e-9;
-    g.fn(t => Fm.F(t) + c, on ? COL.ddf : 'rgba(47,179,107,0.28)', on ? 2.8 : 1.5);
-    g.line(x, Fm.F(x) + c, Fm.f(x), on ? COL.tan : 'rgba(155,89,208,0.25)', on ? 2 : 1);
+    g.fn(t => Fm.F(t) + c, on ? COL.ddf : 'rgba(79,138,91,0.28)', on ? 2.8 : 1.5);
+    g.line(x, Fm.F(x) + c, Fm.f(x), on ? COL.tan : 'rgba(122,94,168,0.25)', on ? 2 : 1);
   }
   g.fn(Fm.f, COL.f, 2, [6, 4]);
   g.vline(x, COL.sec, 1);
-  return `$f(x) = ${Fm.ftex}$ (파란 점선)<br><span style="color:${COL.ddf}">$F(x) = ${Fm.Ftex} ${s.C < 0 ? '-' : '+'} ${Math.abs(s.C)}$</span><br>
+  return `$f(x) = ${Fm.ftex}$ (검은 점선)<br><span style="color:${COL.ddf}">$F(x) = ${Fm.Ftex} ${s.C < 0 ? '-' : '+'} ${Math.abs(s.C)}$</span><br>
     $x = ${fmt(x, 2)}$ 에서 모든 곡선의 기울기 $= f(${fmt(x, 2)}) = ${fmt(Fm.f(x), 3)}$<br><span class="muted">위아래로 옮겨도 기울기는 그대로입니다.</span>`;
 }
 
@@ -99,7 +99,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>미분해서 $2x$ 가 되는 함수를 하나 떠올려 보세요. $x^2$ 이 생각났나요? 그렇다면 $x^2 + 5$ 는요? $x^2 - 100$ 은요? 미분해서 $2x$ 가 되는 함수는 <b>몇 개</b>나 있을까요?</p>` },
     { kind: 'explore', title: '역도함수의 가족',
-      html: `<p>슬라이더 $C$ 로 초록 곡선을 위아래로 옮기고, 주황 세로선을 끌어 여러 $x$ 에서 접선(보라)을 비교해 보세요. 연한 곡선들은 같은 가족의 다른 구성원입니다. 같은 $x$ 에서 접선들은 어떤 관계인가요?</p>`,
+      html: `<p>슬라이더 $C$ 로 초록 곡선을 위아래로 옮기고, 보라 세로선을 끌어 여러 $x$ 에서 접선(파랑)을 비교해 보세요. 연한 곡선들은 같은 가족의 다른 구성원입니다. 같은 $x$ 에서 접선들은 어떤 관계인가요?</p>`,
       mount: el => createGraph(el, { x: [-3, 3], y: [-4, 5], state: { which: 'x2', C: 0 },
         points: [{ id: 'x', x: 1, on: () => -3.6, color: COL.sec, draggable: true, label: 'x' }],
         controls: `<label class="row">f <select data-s="which"><option value="x2">x²</option><option value="cos">cos x</option><option value="lin">x − 1</option></select></label>

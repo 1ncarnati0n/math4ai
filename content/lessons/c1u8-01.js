@@ -19,8 +19,8 @@ function avgDraw(g, s) {
   if (a > b) [a, b] = [b, a];
   if (b - a < 1e-6) return '구간을 넓혀 보세요.';
   const I = F(b) - F(a), avg = I / (b - a);
-  g.fillUnder(f, a, b, 'rgba(61,123,217,0.18)');
-  g.rect(a, 0, b - a, avg, 'rgba(240,140,26,0.22)', COL.sec);
+  g.fillUnder(f, a, b, 'rgba(55,114,187,0.18)');
+  g.rect(a, 0, b - a, avg, 'rgba(122,94,168,0.22)', COL.sec);
   g.fn(f, COL.f, 2.5);
   g.hline(avg, COL.sec, 1.5);
   // f(c) = 평균 인 c 찾기 (구간을 훑어 부호 변화)
@@ -31,7 +31,7 @@ function avgDraw(g, s) {
   }
   return `$\\int_a^b f\\,dx = ${fmt(I, 3)}$ (파란 넓이)<br>
     <span style="color:${COL.sec}">평균값 $\\bar f = \\frac{1}{b - a}\\int_a^b f = ${fmt(avg, 3)}$</span><br>
-    <span class="muted">주황 직사각형(높이 $\\bar f$)의 넓이가 파란 넓이와 같습니다. 빨간 점: $f(c) = \\bar f$.</span>`;
+    <span class="muted">보라 직사각형(높이 $\\bar f$)의 넓이가 파란 넓이와 같습니다. 주황 점: $f(c) = \\bar f$.</span>`;
 }
 
 const generators = [
@@ -74,11 +74,11 @@ const generators = [
     const m = pick(rng, [0.5, 1]), c = pick(rng, [1, 1.5, 2]), avg = 2 * m + c, fl = x => m * x + c;
     return {
       kind: 'manipulate',
-      prompt: `$f(x) = ${m === 1 ? "" : m}x + ${c}$ 의 $[0, 4]$ 위 평균값을 찾으세요. 주황 점을 위아래로 끌어 직사각형의 넓이가 곡선 아래 넓이와 같아지게 하세요.`,
+      prompt: `$f(x) = ${m === 1 ? "" : m}x + ${c}$ 의 $[0, 4]$ 위 평균값을 찾으세요. 보라 점을 위아래로 끌어 직사각형의 넓이가 곡선 아래 넓이와 같아지게 하세요.`,
       mount: el => {
         const api = createGraph(el, { width: 380, height: 280, x: [-0.5, 4.5], y: [-0.5, 7],
           points: [{ id: 'h', x: 2, y: 0.5, color: COL.sec, draggable: true, min: 2, max: 2, snap: 0.25 }],
-          draw: (g, s) => { const h = s.points.h.y; g.fillUnder(fl, 0, 4); g.rect(0, 0, 4, h, 'rgba(240,140,26,0.25)', COL.sec); g.fn(fl, COL.f, 2.5);
+          draw: (g, s) => { const h = s.points.h.y; g.fillUnder(fl, 0, 4); g.rect(0, 0, 4, h, 'rgba(122,94,168,0.25)', COL.sec); g.fn(fl, COL.f, 2.5);
             return `직사각형 넓이 = ${fmt(4 * h, 3)}<br>곡선 아래 넓이 = ${fmt(4 * avg, 3)}`; } });
         return { get: () => ({ h: api.state.points.h.y }) };
       },
@@ -98,7 +98,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>하루 동안의 기온이 곡선 $T(t)$ 로 주어졌습니다. 몇 시각만 골라 평균을 내면 고른 시각에 따라 답이 달라집니다. <b>모든 순간</b>의 기온을 평균한다는 것은 무슨 뜻일까요? 그 평균 기온과 정확히 같은 순간이 하루 중에 반드시 있을까요?</p>` },
     { kind: 'explore', title: '넓이를 직사각형으로 평평하게',
-      html: `<p>주황 점 $a$, 보라 점 $b$ 를 끌어 구간을 바꿔 보세요. 곡선 아래 넓이를 같은 밑변의 <b>직사각형으로 평평하게 펴면</b> 그 높이가 평균값입니다. 빨간 점은 곡선이 평균 높이를 지나는 곳입니다. 그런 점이 늘 있나요?</p>`,
+      html: `<p>보라 점 $a$, 파랑 점 $b$ 를 끌어 구간을 바꿔 보세요. 곡선 아래 넓이를 같은 밑변의 <b>직사각형으로 평평하게 펴면</b> 그 높이가 평균값입니다. 주황 점은 곡선이 평균 높이를 지나는 곳입니다. 그런 점이 늘 있나요?</p>`,
       mount: el => createGraph(el, { x: [-0.5, 8], y: [-0.5, 6.5],
         points: [{ id: 'a', x: 0.5, on: () => 0, color: COL.sec, draggable: true, label: 'a', min: 0 }, { id: 'b', x: 6, on: () => 0, color: COL.tan, draggable: true, label: 'b', min: 0 }],
         draw: avgDraw }) },

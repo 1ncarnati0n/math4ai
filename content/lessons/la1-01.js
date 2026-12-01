@@ -78,7 +78,7 @@ export default {
   skill: 'la1.vectors',
   sections: [
     { kind: 'hook', title: '먼저 예측해 보기',
-      html: `<p>초록 화살표 ${U}와 빨강 화살표 ${V}를 "더하면" 어디에 도착할까요? 화면에서 위치를 짚어 본 뒤 <b>합 보기</b>를 켜세요.</p>`,
+      html: `<p>초록 화살표 ${U}와 주황 화살표 ${V}를 "더하면" 어디에 도착할까요? 화면에서 위치를 짚어 본 뒤 <b>합 보기</b>를 켜세요.</p>`,
       mount: el => createPlane(el, { vectors: [{ id: 'u', x: 2, y: 1, color: C.u, label: 'u' }, { id: 'v', x: -1, y: 2, color: C.v, label: 'v' }],
         state: { showSum: false }, controls: '<label><input type="checkbox" data-s="showSum"> 합 보기</label>', draw: sumDraw }) },
     { kind: 'explore', title: '직접 만져 보기',

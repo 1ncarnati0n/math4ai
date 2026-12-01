@@ -30,9 +30,9 @@ function chainDraw(g, s) {
   // 깔때기: 구간 끝점끼리 잇기
   g.segment(x, ROWS[0], u0, ROWS[1], COL.axis, 1, [3, 3]); g.segment(x + d, ROWS[0], u1, ROWS[1], COL.axis, 1, [3, 3]);
   g.segment(u0, ROWS[1], y0, ROWS[2], COL.axis, 1, [3, 3]); g.segment(u1, ROWS[1], y1, ROWS[2], COL.axis, 1, [3, 3]);
-  band(g, ROWS[0], x, x + d, 'rgba(61,123,217,0.7)');
-  band(g, ROWS[1], u0, u1, 'rgba(240,140,26,0.7)');
-  band(g, ROWS[2], y0, y1, 'rgba(224,70,75,0.7)');
+  band(g, ROWS[0], x, x + d, 'rgba(55,114,187,0.7)');
+  band(g, ROWS[1], u0, u1, 'rgba(122,94,168,0.7)');
+  band(g, ROWS[2], y0, y1, 'rgba(192,105,46,0.7)');
   const k1 = dg(x), k2 = df(u0);
   return `<span style="color:${COL.sec}">1단계 배율 $g'(x) = ${fmt(k1, 3)}$</span><br>
     <span style="color:${COL.df}">2단계 배율 $f'(u) = 2\\cos u = ${fmt(k2, 3)}$</span><br>
@@ -105,8 +105,8 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>톱니바퀴 세 개가 맞물려 있습니다. 첫째가 한 바퀴 돌 때 둘째는 3바퀴, 둘째가 한 바퀴 돌 때 셋째는 2바퀴 돕니다. 첫째가 한 바퀴 돌면 셋째는 몇 바퀴 돌까요? 함수를 겹쳐 쓸 때도 같은 일이 일어날까요?</p>' },
     { kind: 'explore', title: '구간이 단계마다 몇 배로 늘어나나',
-      html: `<p>$x$ 수직선의 파란 구간(폭 $dx$)이 $u = g(x) = \\frac{x^2}{2}$ 를 거쳐 주황 구간이 되고, 다시 $y = f(u) = 2\\sin u$ 를 거쳐 빨간 구간이 됩니다. 각 단계에서 폭이 몇 배가 되는지가 그 단계의 도함수입니다.</p>
-        <ul><li>$dx$를 작게 하면 "실제 $\\Delta y/\\Delta x$"가 두 배율의 곱에 가까워지나요?</li><li>빨간 구간이 뒤집히는(배율이 음수인) $x$를 찾아보세요.</li></ul>`,
+      html: `<p>$x$ 수직선의 검은 구간(폭 $dx$)이 $u = g(x) = \\frac{x^2}{2}$ 를 거쳐 보라 구간이 되고, 다시 $y = f(u) = 2\\sin u$ 를 거쳐 주황 구간이 됩니다. 각 단계에서 폭이 몇 배가 되는지가 그 단계의 도함수입니다.</p>
+        <ul><li>$dx$를 작게 하면 "실제 $\\Delta y/\\Delta x$"가 두 배율의 곱에 가까워지나요?</li><li>주황 구간이 뒤집히는(배율이 음수인) $x$를 찾아보세요.</li></ul>`,
       mount: el => createGraph(el, { width: 520, height: 320, x: [-4, 5.3], y: [-3.6, 3.6], state: { x: 1, dx: 0.3 },
         controls: '<label class="row">x <input type="range" min="-1.5" max="2.5" step="0.05" data-s="x"><b data-out="x"></b></label><label class="row">dx <input type="range" min="0.01" max="0.6" step="0.01" data-s="dx"><b data-out="dx"></b></label>',
         draw: chainDraw }) },

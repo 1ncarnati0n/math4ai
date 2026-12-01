@@ -10,10 +10,10 @@ const poly = ts => ts.filter(([c]) => c).map(([c, v], i) => (c < 0 ? (i ? ' - ' 
 function squareDraw(g, s) {
   const x = s.x, d = s.dx;
   g.rect(g.X[0], g.Y[0], g.X[1] - g.X[0], g.Y[1] - g.Y[0], '#fff'); // 격자 가리기
-  g.rect(0, 0, x, x, 'rgba(61,123,217,0.25)', COL.f);
-  g.rect(x, 0, d, x, 'rgba(240,140,26,0.45)', COL.sec);
-  g.rect(0, x, x, d, 'rgba(240,140,26,0.45)', COL.sec);
-  g.rect(x, x, d, d, 'rgba(224,70,75,0.6)', COL.df);
+  g.rect(0, 0, x, x, 'rgba(55,114,187,0.25)', COL.f);
+  g.rect(x, 0, d, x, 'rgba(122,94,168,0.45)', COL.sec);
+  g.rect(0, x, x, d, 'rgba(122,94,168,0.45)', COL.sec);
+  g.rect(x, x, d, d, 'rgba(192,105,46,0.6)', COL.df);
   g.text(x / 2 - 0.2, x / 2, 'x²', COL.f, 15);
   g.text(-0.35, x / 2, 'x', COL.ink); g.text(x / 2, -0.05, 'x', COL.ink);
   const dA = (x + d) ** 2 - x * x;
@@ -107,7 +107,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>한 변이 $x$인 정사각형 타일이 있습니다. 변을 아주 조금($dx$) 늘리면 넓이 $x^2$ 은 대략 얼마나 늘어날까요? $dx$의 몇 배쯤일까요? 그림을 떠올려 보세요.</p>' },
     { kind: 'explore', title: '정사각형이 자라는 모습',
-      html: '<p>$x$와 $dx$를 바꿔 보세요. 늘어난 넓이는 주황 띠 두 개와 빨간 귀퉁이입니다. $dx$를 작게 하면 귀퉁이는 <b>훨씬 더 빨리</b> 사라집니다.</p>',
+      html: '<p>$x$와 $dx$를 바꿔 보세요. 늘어난 넓이는 보라 띠 두 개와 주황 귀퉁이입니다. $dx$를 작게 하면 귀퉁이는 <b>훨씬 더 빨리</b> 사라집니다.</p>',
       mount: el => createGraph(el, { width: 380, height: 380, x: [-0.6, 4.4], y: [-0.6, 4.4], state: { x: 2, dx: 0.6 },
         controls: '<label class="row">x <input type="range" min="0.5" max="3.2" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="1" step="0.01" data-s="dx"></label>',
         draw: squareDraw }) },
@@ -118,7 +118,7 @@ export default {
         <li>지수는 음수나 분수여도 됩니다: $\\frac1x = x^{-1} \\to -x^{-2}$, $\\sqrt x = x^{1/2} \\to \\frac12 x^{-1/2}$.</li>
         <li>상수의 도함수는 0(평평한 직선), $x$의 도함수는 1(기울기 1인 직선)입니다.</li></ul>` },
     { kind: 'explore', title: '공식이 정말 접선 기울기와 맞을까?',
-      html: '<p>지수 $n$과 계수 $c$를 바꿔 보세요. 보라색 접선의 측정값과 공식 $n c\\,x^{n-1}$ 이 항상 같은지 확인하고, P를 끌어 보세요. 분수 지수에서는 $x > 0$ 에서만 그립니다.</p>',
+      html: '<p>지수 $n$과 계수 $c$를 바꿔 보세요. 파란색 접선의 측정값과 공식 $n c\\,x^{n-1}$ 이 항상 같은지 확인하고, P를 끌어 보세요. 분수 지수에서는 $x > 0$ 에서만 그립니다.</p>',
       mount: el => createGraph(el, { x: [-3, 3], y: [-4, 4], state: { n: 3, c: 0.5, showDf: true },
         points: [{ id: 'P', x: 1, on: () => 0, color: COL.f, label: 'P', draggable: true }],
         controls: `<label class="row">n <input type="range" min="-2" max="4" step="0.5" data-s="n"><b data-out="n"></b></label>

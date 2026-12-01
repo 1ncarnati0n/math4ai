@@ -2,6 +2,7 @@
 // createSpace(root, { size, vectors:[{id, v:[x,y,z], color, label}], showSpan, controls, update(api) })
 // 좌표 규약: 수학의 (x, y, z) → Three의 (x, z, -y)가 아니라, 카메라를 z-up으로 설정해 그대로 쓴다.
 // Three.js는 브라우저에서만 동적으로 불러온다(Node 테스트에서 레슨 모듈을 import할 수 있도록).
+import { P as PAL } from './palette.js';
 export async function createSpace(root, opts) {
   const THREE = await import('three');
   const { OrbitControls } = await import('../../vendor/three/OrbitControls.js');
@@ -14,7 +15,7 @@ export async function createSpace(root, opts) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(size, size);
-  renderer.setClearColor(0xffffff);
+  renderer.setClearColor(new THREE.Color(PAL.bg));
   host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -25,10 +26,10 @@ export async function createSpace(root, opts) {
   controls.enableDamping = true;
 
   // 축과 바닥 격자
-  const grid = new THREE.GridHelper(8, 8, 0xc9ced8, 0xe8ebf0);
+  const grid = new THREE.GridHelper(8, 8, new THREE.Color(PAL.axis), new THREE.Color(PAL.grid));
   grid.rotation.x = Math.PI / 2;
   scene.add(grid);
-  for (const [dir, col] of [[[1, 0, 0], 0x9aa3b2], [[0, 1, 0], 0x9aa3b2], [[0, 0, 1], 0x9aa3b2]]) {
+  for (const [dir, col] of [[[1, 0, 0], PAL.axis], [[0, 1, 0], PAL.axis], [[0, 0, 1], PAL.axis]]) {
     const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...dir.map(d => -4 * d)), new THREE.Vector3(...dir.map(d => 4 * d))]);
     scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: col })));
   }
@@ -45,7 +46,7 @@ export async function createSpace(root, opts) {
       dyn.add(new THREE.ArrowHelper(vec.clone().normalize(), new THREE.Vector3(), len, new THREE.Color(color).getHex(), Math.min(0.35, len * 0.25), 0.18));
     },
     // span{a, b}: 두 벡터가 만드는 평면을 반투명 사각형으로 표시
-    plane(a, b, color = '#f5b82e', extent = 3) {
+    plane(a, b, color = PAL.blue, extent = 3) {
       const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
       const n = A.clone().cross(B);
       if (n.length() < 1e-6) return false;
@@ -56,7 +57,7 @@ export async function createSpace(root, opts) {
       dyn.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })));
       return true;
     },
-    lineThrough(v, color = '#f5b82e', extent = 5) {
+    lineThrough(v, color = PAL.blue, extent = 5) {
       const d = new THREE.Vector3(...v);
       if (d.length() < 1e-6) return;
       d.normalize().multiplyScalar(extent);

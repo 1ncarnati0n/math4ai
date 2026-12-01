@@ -81,7 +81,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>계산기 없이 $\\sqrt{4.1}$ 을 소수 셋째 자리까지 어림할 수 있을까요? 힌트: $\\sqrt4 = 2$ 이고, 4 근처에서 $\\sqrt x$ 의 그래프를 아주 크게 확대하면 무엇처럼 보일까요?</p>' },
     { kind: 'explore', title: '확대하면 곡선은 직선이 된다',
-      html: `<p>"확대"를 올리면 점 $a$ 주변을 점점 크게 봅니다. 파란 곡선과 보라색 접선이 어떻게 되나요? 빨간 막대는 접선으로 어림했을 때의 <b>오차</b>입니다. $x$ 를 $a$ 에 가까이 할 때 오차가 얼마나 빨리 줄어드는지 "오차/h²" 값으로 보세요.</p>`,
+      html: `<p>"확대"를 올리면 점 $a$ 주변을 점점 크게 봅니다. 검은 곡선과 파란색 접선이 어떻게 되나요? 주황 막대는 접선으로 어림했을 때의 <b>오차</b>입니다. $x$ 를 $a$ 에 가까이 할 때 오차가 얼마나 빨리 줄어드는지 "오차/h²" 값으로 보세요.</p>`,
       mount: el => createGraph(el, { state: { which: 'sqrt', z: 0, t: 0.7 },
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FUNCS).map(([k, F]) => `<option value="${k}">${F.name}</option>`).join('')}</select></label>
           <label class="row">확대 <input type="range" min="0" max="10" step="0.1" data-s="z"></label>

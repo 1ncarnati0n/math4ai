@@ -71,7 +71,7 @@ const generators = [
         draw: (g, s) => { g.fn(f, COL.f, 2.5); g.hline(y0 / 2, COL.df, 1); return `$t = ${fmt(s.points.t.x, 2)}$, $y = ${fmt(f(s.points.t.x), 3)}$`; } }),
       check: api => Math.abs(api.get().t - T) < 1e-6,
       expected: { get: () => ({ t: T }) },
-      hints: [`빨간 가로선 $y = ${y0 / 2}$ 과 곡선이 만나는 곳입니다.`, '반감기의 정의가 곧 답입니다.'],
+      hints: [`주황 가로선 $y = ${y0 / 2}$ 과 곡선이 만나는 곳입니다.`, '반감기의 정의가 곧 답입니다.'],
       solution: `$${y0}e^{-kt} = ${y0 / 2}$ 인 $t$ 는 반감기 $t = ${T}$.`,
     };
   },
@@ -85,7 +85,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>세균 100마리가 1시간마다 2배가 됩니다. 10시간 뒤에는 몇 마리일까요? 그렇다면 "변화의 빠르기가 지금 개수에 비례한다"는 한 문장만으로 이 모든 것을 설명할 수 있을까요?</p>` },
     { kind: 'explore', title: '비례 상수 k 바꿔 보기',
-      html: `<p>$k$ 와 처음 양 $y_0$ 를 바꾸고 곡선 위의 점을 끌어 보세요. 보라색 접선의 기울기는 언제나 $k \\times$ (그 점의 높이) 입니다. 점선은 2배(또는 절반)가 되는 시각들인데, 간격이 <b>일정</b>한지 확인해 보세요.</p>`,
+      html: `<p>$k$ 와 처음 양 $y_0$ 를 바꾸고 곡선 위의 점을 끌어 보세요. 파란색 접선의 기울기는 언제나 $k \\times$ (그 점의 높이) 입니다. 점선은 2배(또는 절반)가 되는 시각들인데, 간격이 <b>일정</b>한지 확인해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 10], y: [-0.5, 8], state: { k: 0.3, y0: 1 },
         points: [{ id: 't', x: 2, on: t => 0, color: COL.sec, draggable: true, min: 0, max: 10 }],
         controls: `<label class="row">k <input type="range" min="-1" max="1" step="0.01" data-s="k"> <span data-out="k"></span></label>

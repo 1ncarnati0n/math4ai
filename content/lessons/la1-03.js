@@ -13,13 +13,13 @@ const cross2 = (a, b) => a[0] * b[1] - a[1] * b[0];
 // 3D 장면: u, v 고정, w는 슬라이더. span{u,v} 평면과 독립 여부 표시
 function span3Update(api) {
   const s = api.state, u = [1, 0, 0.5], v = [0, 1, 1], w = [s.wx, s.wy, s.wz];
-  api.plane(u, v, '#f5b82e', 3.5);
+  api.plane(u, v, '#7a5ea8', 3.5);
   api.arrow(u, C.u); api.arrow(v, C.v); api.arrow(w, C.w);
   const d = det3(u, v, w);
   const indep = Math.abs(d) > 1e-6;
-  if (!indep) api.point(w, '#f08c1a');
+  if (!indep) api.point(w, '#7a5ea8');
   api.readout(`u = (1, 0, 0.5), v = (0, 1, 1)<br><b style="color:${C.w}">w = (${fmt(w[0])}, ${fmt(w[1])}, ${fmt(w[2])})</b><br>
-    det[u v w] = <b>${fmt(d)}</b><br>${indep ? '✅ 일차독립: w가 평면 밖으로 나가 3차원 전체를 생성' : '⚠️ 일차종속: w가 u, v의 평면 위에 있음 → span은 평면'}
+    det[u v w] = <b>${fmt(d)}</b><br>${indep ? '<i class="ic ok"></i>일차독립: w가 평면 밖으로 나가 3차원 전체를 생성' : '<i class="ic warn"></i>일차종속: w가 u, v의 평면 위에 있음 → span은 평면'}
     <br><span class="muted">마우스로 끌어 회전, 휠로 확대</span>`);
 }
 const span3Controls = ['wx', 'wy', 'wz'].map(k => `<label class="row">w<sub>${k[1]}</sub> <input type="range" min="-2" max="2" step="0.25" data-s="${k}"></label>`).join('')
@@ -99,7 +99,7 @@ export default {
   skill: 'la1.independence',
   sections: [
     { kind: 'hook', title: '먼저 예측해 보기',
-      html: `<p>3차원 공간에 벡터 세 개 ${U}, ${V}, ${W}가 있습니다. 노란 판은 ${U}와 ${V}가 만드는 평면(span)입니다. ${W}가 이 판 <b>위에</b> 놓이면, 세 벡터로 공간 전체에 닿을 수 있을까요? 예측한 뒤 아래 3D 장면에서 확인하세요.</p>` },
+      html: `<p>3차원 공간에 벡터 세 개 ${U}, ${V}, ${W}가 있습니다. 보라 판은 ${U}와 ${V}가 만드는 평면(span)입니다. ${W}가 이 판 <b>위에</b> 놓이면, 세 벡터로 공간 전체에 닿을 수 있을까요? 예측한 뒤 아래 3D 장면에서 확인하세요.</p>` },
     { kind: 'explore', title: '직접 만져 보기',
       html: `<p>슬라이더로 ${W}를 움직이며 행렬식 값을 보세요. <b>w를 평면 위로</b> 버튼을 누르면 $\\mathbf w = \\mathbf u + \\mathbf v$ 가 되어 판 위에 눕습니다. 이때 행렬식은 얼마인가요?</p>
         <p>장면을 마우스로 돌려 ${W}가 판을 "뚫고" 나가는지 여러 각도에서 확인해 보세요.</p>`,

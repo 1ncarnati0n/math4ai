@@ -76,7 +76,7 @@ const generators = [
     return {
       kind: 'choice', choices, answer: String(k), expected: String(k),
       prompt: `다음 성질을 가진 활성함수는? <br>${props[k]}`,
-      hints: ['탐험에서 각 함수의 빨간 도함수 곡선을 떠올려 보세요.', "$\\sigma'(0) = \\frac14$, $\\tanh'(0) = 1$"],
+      hints: ['탐험에서 각 함수의 주황 도함수 곡선을 떠올려 보세요.', "$\\sigma'(0) = \\frac14$, $\\tanh'(0) = 1$"],
       solution: [`ReLU: 음수 쪽이 평평해서 기울기 0. 입력이 계속 음수인 뉴런은 학습이 멈춥니다("죽은 ReLU").`, `sigmoid: $\\sigma'(0) = \\frac12\\cdot\\frac12 = \\frac14$.`, `tanh: $\\tanh'(0) = 1 - 0^2 = 1$.`, `Leaky ReLU: 음수 쪽 기울기가 0이 아니라서 죽은 뉴런 문제를 줄입니다.`][k],
     };
   },
@@ -110,7 +110,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>시그모이드 $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$ 는 0과 1 사이의 S자 곡선입니다. 입력이 아주 크거나(예: 10) 아주 작으면 곡선이 거의 평평합니다. 그런 뉴런에 기울기가 흘러가면 어떻게 될까요? 10개 층을 지나면요?</p>' },
     { kind: 'explore', title: '활성함수와 도함수 나란히 보기',
-      html: '<p>활성함수를 바꿔 가며 파란 $f$와 빨간 $f\'$ 를 비교하세요. 점을 끌어 회색(포화) 구간에 넣어 보고, 층 수 $n$을 늘려 기울기 배율 $(f\')^n$ 이 어떻게 되는지 보세요.</p>',
+      html: '<p>활성함수를 바꿔 가며 검은 $f$와 주황 $f\'$ 를 비교하세요. 점을 끌어 회색(포화) 구간에 넣어 보고, 층 수 $n$을 늘려 기울기 배율 $(f\')^n$ 이 어떻게 되는지 보세요.</p>',
       mount: el => createGraph(el, { x: [-5, 5], y: [-1.5, 3], state: { which: 'sigmoid', n: 1 },
         points: [{ id: 'P', x: 1, on: () => 0, color: COL.f, label: 'P', draggable: true }],
         controls: `<label class="row">활성함수 <select data-s="which">${Object.entries(ACT).map(([k, A]) => `<option value="${k}">${A.label}</option>`).join('')}</select></label>
@@ -126,7 +126,7 @@ export default {
         <ul><li>시그모이드와 tanh는 도함수를 <b>출력값만으로</b> 쓸 수 있어 역전파가 저렴합니다.</li>
         <li>ReLU는 켜져 있으면 기울기를 손실 없이(배율 1) 통과시켜 깊은 네트워크에서도 기울기가 잘 사라지지 않습니다. 대신 꺼진 뉴런은 기울기 0.</li></ul>` },
     { kind: 'explore', title: '시그모이드 뉴런의 역전파',
-      html: '<p>앞 레슨의 계산 그래프에 σ 노드를 넣었습니다. $w$를 크게(예: 4) 하고 $x$를 3으로 하면 $z$가 커져 σ가 포화됩니다. 그때 σ 노드의 국소 미분(보라색 숫자)과 $\\partial L/\\partial w$ 가 얼마나 작아지는지 역전파로 확인하세요.</p>',
+      html: '<p>앞 레슨의 계산 그래프에 σ 노드를 넣었습니다. $w$를 크게(예: 4) 하고 $x$를 3으로 하면 $z$가 커져 σ가 포화됩니다. 그때 σ 노드의 국소 미분(파란색 숫자)과 $\\partial L/\\partial w$ 가 얼마나 작아지는지 역전파로 확인하세요.</p>',
       mount: el => createComputeGraph(el, { nodes: neuron(), height: 280 }) },
     { kind: 'example', title: '풀이 예제',
       steps: [

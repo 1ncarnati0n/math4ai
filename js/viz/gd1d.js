@@ -42,9 +42,9 @@ export function classify(xs, df, tol = 1e-3) {
 }
 
 const STATUS = {
-  diverge: '<b style="color:#e0464b">발산</b>: 걸음이 점점 커져 날아갔습니다.',
-  growing: '<b style="color:#e0464b">발산 중</b>: 걸음이 매번 커지고 있습니다.',
-  converge: '<b style="color:#2fb36b">수렴</b>: 기울기가 거의 0인 곳에 멈췄습니다.',
+  diverge: '<b style="color:var(--bad)">발산</b>: 걸음이 점점 커져 날아갔습니다.',
+  growing: '<b style="color:var(--bad)">발산 중</b>: 걸음이 매번 커지고 있습니다.',
+  converge: '<b style="color:var(--ok)">수렴</b>: 기울기가 거의 0인 곳에 멈췄습니다.',
   running: '진행 중',
 };
 
@@ -95,7 +95,7 @@ export function createGD(root, opts = {}) {
       const yb = g.Y[0] + (g.Y[1] - g.Y[0]) * 0.04;
       for (let k = 1; k < pts.length; k++) {
         g.segment(pts[k - 1], f(pts[k - 1]), pts[k], f(pts[k]), COL.sec, 1.5, [4, 3]);
-        g.segment(pts[k - 1], yb, pts[k], yb, 'rgba(240,140,26,0.5)', 1.5);
+        g.segment(pts[k - 1], yb, pts[k], yb, 'rgba(122,94,168,0.5)', 1.5);
       }
       pts.forEach((x, k) => { if (k) g.dot(x, f(x), COL.sec, k === pts.length - 1 ? 6 : 3.5); g.dot(x, yb, COL.sec, 2.5); });
       const x = path[path.length - 1];

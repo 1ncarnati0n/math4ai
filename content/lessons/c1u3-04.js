@@ -34,7 +34,7 @@ function mirrorDraw(g, s) {
   return `<span style="color:${COL.f}">$f = ${F.ftex}$: 점 $(${fmt(a, 2)}, ${fmt(b, 2)})$, 기울기 $${fmt(m, 3)}$</span><br>
     <span style="color:${COL.df}">$f^{-1} = ${F.itex}$: 점 $(${fmt(b, 2)}, ${fmt(a, 2)})$, 기울기 $${Math.abs(m) < 1e-6 ? '\\infty' : fmt(1 / m, 3)}$</span><br>
     곱 = ${Math.abs(m) < 1e-6 ? '정의 안 됨 (수평 ↔ 수직)' : fmt(m * (1 / m), 3)}<br>
-    <span class="muted">주황(가로)과 보라(세로)가 거울에서 자리를 바꿉니다.</span>`;
+    <span class="muted">보라(가로)과 파랑(세로)가 거울에서 자리를 바꿉니다.</span>`;
 }
 
 const generators = [
@@ -106,7 +106,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>그래프를 직선 $y = x$ 에 대해 거울처럼 뒤집으면 역함수의 그래프가 됩니다. 원래 그래프의 어떤 점에서 기울기가 3이었다면, 뒤집힌 그래프의 대응점에서 기울기는 얼마일까요? 기울기 = 세로/가로 라는 것을 떠올려 보세요.</p>' },
     { kind: 'explore', title: '거울에 비친 기울기 삼각형',
-      html: '<p>파란 곡선 위의 점 P를 끌어 보세요. 빨간 곡선은 역함수이고, 빨간 점은 P를 $y = x$ 에 대해 뒤집은 점입니다. 두 점의 기울기 삼각형을 비교하고, 두 기울기의 곱을 보세요. $x^3$ 에서 P를 원점에 놓으면 무슨 일이 일어나나요?</p>',
+      html: '<p>검은 곡선 위의 점 P를 끌어 보세요. 주황 곡선은 역함수이고, 주황 점은 P를 $y = x$ 에 대해 뒤집은 점입니다. 두 점의 기울기 삼각형을 비교하고, 두 기울기의 곱을 보세요. $x^3$ 에서 P를 원점에 놓으면 무슨 일이 일어나나요?</p>',
       mount: el => createGraph(el, { width: 440, height: 440, x: [-3, 4], y: [-3, 4], state: { which: 'exp' },
         points: [{ id: 'P', x: 0.3, on: () => 0, color: COL.f, label: 'P', draggable: true }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>`,

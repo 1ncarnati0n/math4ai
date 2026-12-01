@@ -64,7 +64,7 @@ function renderProblem(root, p, { head, render, onNext }) {
   root.querySelector('[data-a=hint]')?.addEventListener('click', () => {
     if (hintsShown >= p.hints.length) return;
     tried = true; // 힌트를 보면 첫 시도 정답으로 치지 않는다
-    root.querySelector('.prob-hints').insertAdjacentHTML('beforeend', `<div class="hint">💡 ${p.hints[hintsShown++]}</div>`);
+    root.querySelector('.prob-hints').insertAdjacentHTML('beforeend', `<div class="hint"><i class="ic hint"></i>${p.hints[hintsShown++]}</div>`);
     render?.(root);
   });
   let firstTry = null;
@@ -78,8 +78,8 @@ function renderProblem(root, p, { head, render, onNext }) {
     tried = true;
     const fb = root.querySelector('.prob-feedback');
     fb.className = 'prob-feedback ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = ok ? `✅ 정답! <div class="solution">${p.solution}</div><button data-a="next" class="primary">다음</button>`
-      : '❌ 다시 시도해 보세요. 막히면 힌트를 열어 보세요.';
+    fb.innerHTML = ok ? `<i class="ic ok"></i>정답! <div class="solution">${p.solution}</div><button data-a="next" class="primary">다음</button>`
+      : '<i class="ic bad"></i>다시 시도해 보세요. 막히면 힌트를 열어 보세요.';
     render?.(root);
     fb.querySelector('[data-a=next]')?.addEventListener('click', () => onNext(firstTry));
   });
@@ -134,7 +134,7 @@ export function runUnitTest(root, { lessons, perSkill = 2, render, onFinish }) {
         const after = afterAssessment(before, results[l.skill], 'unitTest');
         s.skills[l.skill] = after;
         s.reviews[l.skill] = schedule(s.reviews[l.skill], results[l.skill]);
-        rows.push(`<tr><td>${l.title}</td><td>${results[l.skill] ? '✅' : '❌'}</td><td>${LABELS[before]} → <b>${LABELS[after]}</b></td></tr>`);
+        rows.push(`<tr><td>${l.title}</td><td>${results[l.skill] ? '<i class="ic ok"></i>' : '<i class="ic bad"></i>'}</td><td>${LABELS[before]} → <b>${LABELS[after]}</b></td></tr>`);
       }
     });
     root.innerHTML = `<div class="prob-done"><h3>단원 테스트 결과</h3>

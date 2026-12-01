@@ -1,9 +1,10 @@
 // GridTransform2D: 2x2 행렬이 평면 격자를 어떻게 변형하는지 보여준다.
-// - i-hat(초록), j-hat(빨강) 끝점을 드래그하면 행렬이 바뀐다.
+// - i-hat(초록), j-hat(주황) 끝점을 드래그하면 행렬이 바뀐다.
 // - 행렬 입력칸을 바꾸면 그림이 바뀐다(양방향 연동).
 // - t 슬라이더/재생 버튼으로 단위행렬 I에서 A로 변하는 과정을 애니메이션한다.
 // - 단위정사각형의 상(평행사변형) 넓이 = |det A|
-export const COLORS = { i: '#2fb36b', j: '#e0464b', area: 'rgba(250,190,40,0.35)', grid: '#3d7bd9', base: '#d5dbe5', eig: '#9b59d0' };
+import { P as PAL } from './palette.js';
+export const COLORS = { i: PAL.green, j: PAL.orange, area: PAL.violetSoft, grid: PAL.blue, base: PAL.grid, eig: PAL.violet };
 
 export function createGridTransform(root, opts = {}) {
   const state = { a: 1, b: 0, c: 0, d: 1, t: 1, showEigen: false, ...opts.initial };
@@ -59,7 +60,7 @@ export function createGridTransform(root, opts = {}) {
     ctx.lineTo(px - 24 * Math.cos(ang + 0.4), py - 24 * Math.sin(ang + 0.4));
     ctx.fill();
     ctx.beginPath(); ctx.arc(px, py, 12, 0, 7); ctx.fill();
-    ctx.font = 'bold 30px system-ui'; ctx.fillText(label, px + 14, py - 14);
+    ctx.font = 'bold 30px Geist, Pretendard, system-ui'; ctx.fillText(label, px + 14, py - 14);
   }
 
   function eigen([a, b, c, d]) {

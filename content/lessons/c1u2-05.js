@@ -12,10 +12,10 @@ const du = () => 0.6, dv = x => 0.6 * x;
 function rectDraw(g, s) {
   const x = s.x, d = s.dx, U = u(x), V = v(x), U2 = u(x + d), V2 = v(x + d);
   g.rect(g.X[0], g.Y[0], g.X[1] - g.X[0], g.Y[1] - g.Y[0], '#fff');
-  g.rect(0, 0, U, V, 'rgba(61,123,217,0.25)', COL.f);
-  g.rect(U, 0, U2 - U, V, 'rgba(240,140,26,0.45)', COL.sec);   // v·Δu
-  g.rect(0, V, U, V2 - V, 'rgba(155,89,208,0.40)', COL.tan);   // u·Δv
-  g.rect(U, V, U2 - U, V2 - V, 'rgba(224,70,75,0.6)', COL.df); // Δu·Δv
+  g.rect(0, 0, U, V, 'rgba(55,114,187,0.25)', COL.f);
+  g.rect(U, 0, U2 - U, V, 'rgba(122,94,168,0.45)', COL.sec);   // v·Δu
+  g.rect(0, V, U, V2 - V, 'rgba(122,94,168,0.40)', COL.tan);   // u·Δv
+  g.rect(U, V, U2 - U, V2 - V, 'rgba(192,105,46,0.6)', COL.df); // Δu·Δv
   g.text(U / 2 - 0.3, V / 2, 'u·v', COL.f, 15);
   g.text(U / 2, -0.05, `u = ${fmt(U, 2)}`, COL.ink, 11); g.text(-0.55, V / 2, `v = ${fmt(V, 2)}`, COL.ink, 11);
   const dd = d || 1e-9;
@@ -79,7 +79,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: "<p>직사각형의 가로 $u$와 세로 $v$가 둘 다 자라고 있습니다. 가로는 초당 $u'$, 세로는 초당 $v'$ 만큼. 넓이 $uv$는 초당 $u'v'$ 만큼 늘어날까요? 그림을 상상해 보면 뭔가 빠져 있지 않나요?</p>" },
     { kind: 'explore', title: '자라는 직사각형',
-      html: '<p>가로 $u(x) = 1 + 0.6x$, 세로 $v(x) = 0.8 + 0.3x^2$ 인 직사각형입니다. $dx$를 줄이면 빨간 귀퉁이 $\\Delta u\\,\\Delta v$ 는 사라지고 주황·보라 띠 두 개만 남습니다.</p>',
+      html: '<p>가로 $u(x) = 1 + 0.6x$, 세로 $v(x) = 0.8 + 0.3x^2$ 인 직사각형입니다. $dx$를 줄이면 주황 귀퉁이 $\\Delta u\\,\\Delta v$ 는 사라지고 보라·파랑 띠 두 개만 남습니다.</p>',
       mount: el => createGraph(el, { width: 380, height: 380, x: [-1, 4.8], y: [-0.6, 5.2], state: { x: 2, dx: 0.5 },
         controls: '<label class="row">x <input type="range" min="0" max="2.8" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="0.8" step="0.01" data-s="dx"></label>',
         draw: rectDraw }) },

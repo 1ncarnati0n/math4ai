@@ -12,7 +12,7 @@ const FN = {
   loss: { label: '손실 곡선 (x−1)²/2 + 0.5', f: x => (x - 1) ** 2 / 2 + 0.5, df: x => x - 1 },
 };
 
-// P를 끌면 그 점의 접선 기울기가 같은 x 위의 빨간 점(높이 = 기울기)으로 찍히고, 자취가 f′ 그래프가 된다
+// P를 끌면 그 점의 접선 기울기가 같은 x 위의 주황 점(높이 = 기울기)으로 찍히고, 자취가 f′ 그래프가 된다
 function pairDraw(g, s) {
   const F = FN[s.which], P = s.points.P;
   if (s.last !== s.which) { s.trail = []; s.last = s.which; }
@@ -23,7 +23,7 @@ function pairDraw(g, s) {
   g.hline(0, COL.axis, 1, null);
   g.fn(F.f, COL.f, 2.5);
   if (s.reveal) g.fn(F.df, COL.df, 2, [6, 4]);
-  for (const [tx, ty] of s.trail) g.dot(tx, ty, 'rgba(224,70,75,0.45)', 2.5);
+  for (const [tx, ty] of s.trail) g.dot(tx, ty, 'rgba(192,105,46,0.45)', 2.5);
   g.line(x, P.y, m, COL.tan, 2);
   g.segment(x, P.y, x, m, COL.axis, 1.5, [3, 3]);
   g.dot(x, m, COL.df, 7);
@@ -45,7 +45,7 @@ const generators = [
         draw: (g, s) => { g.fn(f, COL.f, 2.5); const a = s.points.P.x; g.line(a, f(a), (3 * a * a - 3 * p * p) / p ** 3, COL.tan, 2); return `접선 기울기 = <b>${fmt((3 * a * a - 3 * p * p) / p ** 3, 2)}</b>`; } }),
       check: api => Math.abs(api.get().P - target) < 0.13,
       expected: { get: () => ({ P: target }) },
-      hints: ['접선(보라색)이 수평이 되는 곳을 찾으세요.', `이 곡선에는 수평 접선이 $x = \\pm${p}$ 두 곳에 있습니다. ${wantMax ? '언덕 꼭대기' : '골짜기 바닥'}는 어느 쪽인가요?`],
+      hints: ['접선(파란색)이 수평이 되는 곳을 찾으세요.', `이 곡선에는 수평 접선이 $x = \\pm${p}$ 두 곳에 있습니다. ${wantMax ? '언덕 꼭대기' : '골짜기 바닥'}는 어느 쪽인가요?`],
       solution: `$x = ${target}$: 기울기가 ${wantMax ? '양수 → 0 → 음수' : '음수 → 0 → 양수'}로 바뀌므로 ${wantMax ? '극대' : '극소'}입니다.`,
     };
   },
@@ -95,7 +95,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>언덕 모양 그래프 위를 왼쪽에서 오른쪽으로 걸어간다고 상상해 보세요. 오르막에서는 기울기가 양수, 꼭대기에서는 0, 내리막에서는 음수입니다. 그렇다면 "기울기"만 모아서 그래프로 그리면 어떤 모양이 될까요? 먼저 손으로 대충 그려 보세요.</p>' },
     { kind: 'explore', title: '기울기를 높이로 옮겨 찍기',
-      html: '<p>파란 곡선 위의 점 P를 천천히 좌우로 끌어 보세요. 빨간 점의 <b>높이</b>가 P에서의 <b>접선 기울기</b>입니다. 끌고 다니면 빨간 자취가 남는데, 이것이 도함수 $f\'$의 그래프입니다. 다 그렸으면 정답을 켜서 비교하세요.</p>',
+      html: '<p>검은 곡선 위의 점 P를 천천히 좌우로 끌어 보세요. 주황 점의 <b>높이</b>가 P에서의 <b>접선 기울기</b>입니다. 끌고 다니면 주황 자취가 남는데, 이것이 도함수 $f\'$의 그래프입니다. 다 그렸으면 정답을 켜서 비교하세요.</p>',
       mount: el => createGraph(el, { x: [-3.5, 3.5], y: [-3.5, 3.5], state: { which: 'cubic', reveal: false, trail: [] },
         points: [{ id: 'P', x: -2, on: () => 0, color: COL.f, label: 'P', draggable: true, min: -3.4, max: 3.4 }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>

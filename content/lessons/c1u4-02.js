@@ -11,7 +11,7 @@ let gen = 0;
 /** 길이 L 사다리 장면: 벽(x = 0), 바닥(y = 0), 발 (x, 0), 꼭대기 (0, y) */
 function ladderScene(g, x, L, r, long = true) {
   const y = Math.sqrt(Math.max(0, L * L - x * x)), dy = y > 1e-9 ? -x / y * r : -Infinity;
-  g.rect(-0.25 * L / 5, 0, 0.25 * L / 5, L * 1.05, 'rgba(29,36,51,0.15)');
+  g.rect(-0.25 * L / 5, 0, 0.25 * L / 5, L * 1.05, 'rgba(20,19,18,0.15)');
   g.segment(0, 0, 0, L * 1.05, COL.ink, 2.5);
   g.segment(-0.25 * L / 5, 0, L * 1.45, 0, COL.ink, 2.5);
   g.segment(x, 0, 0, y, '#8a5a2b', 6);
@@ -73,7 +73,7 @@ const generators = [
     const L = pick(rng, [5, 10, 13]), W = 1.6 * L, H = W * 9 / 13;
     return {
       kind: 'manipulate',
-      prompt: `길이 ${L} 사다리의 발(주황 점)을 끌어, 꼭대기가 내려오는 속력이 발이 미끄러지는 속력과 <b>같아지는</b> 위치에 놓으세요.`,
+      prompt: `길이 ${L} 사다리의 발(보라 점)을 끌어, 꼭대기가 내려오는 속력이 발이 미끄러지는 속력과 <b>같아지는</b> 위치에 놓으세요.`,
       mount: el => createGraph(el, { width: 390, height: 270, x: [-0.1 * L, W - 0.1 * L], y: [-0.06 * L, H - 0.06 * L],
         points: [{ id: 'x', x: 0.25 * L, color: COL.sec, draggable: true, on: () => 0, min: 0.05 * L, max: 0.99 * L, hidden: true }],
         draw: (g, s) => { const x = s.points.x.x, { y, dy } = ladderScene(g, x, L, 1, false); g.dot(x, 0, COL.sec, 7); return `x = ${fmt(x, 2)}, y = ${fmt(y, 2)}<br>dx/dt = 1, dy/dt = ${fmt(dy, 3)}`; } }),
@@ -93,7 +93,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>벽에 기댄 5 m 사다리의 발을 일정한 속력으로 벽에서 잡아당깁니다. 꼭대기는 벽을 따라 내려오는데, 내려오는 속력도 일정할까요? 아니면 빨라지거나 느려질까요?</p>' },
     { kind: 'explore', title: '미끄러지는 사다리',
-      html: `<p>"재생"을 누르거나 바닥의 주황 점(사다리 발)을 끌어 보세요. 주황 화살표는 발의 속도 $\\frac{dx}{dt}$, 빨간 화살표는 꼭대기의 속도 $\\frac{dy}{dt}$ 입니다. 발의 속도는 그대로인데 빨간 화살표는 어떻게 변하나요?</p>`,
+      html: `<p>"재생"을 누르거나 바닥의 보라 점(사다리 발)을 끌어 보세요. 보라 화살표는 발의 속도 $\\frac{dx}{dt}$, 주황 화살표는 꼭대기의 속도 $\\frac{dy}{dt}$ 입니다. 발의 속도는 그대로인데 주황 화살표는 어떻게 변하나요?</p>`,
       mount: el => createGraph(el, { x: [-0.6, 7.2], y: [-0.3, 5.1], state: { r: 1 },
         points: [{ id: 'x', x: 1.5, color: COL.sec, draggable: true, on: () => 0, min: 0.3, max: 4.95, hidden: true }],
         controls: `<label class="row">발의 속도 dx/dt <input type="range" min="0.2" max="2" step="0.1" data-s="r"> <span data-out="r"></span> m/s</label>

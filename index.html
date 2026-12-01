@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3d7bd9">
+  <meta name="theme-color" content="#fcfaf7">
+  <script>try { const t = localStorage.getItem('mathapp:theme'); if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <link rel="preload" href="vendor/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <title>math4ai · 대시보드</title>
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-  <header class="top"><span class="logo">∑ math4ai</span><span class="muted">칸아카데미 미적분·선형대수 + AI 트랙</span></header>
+  <header class="top"><a class="logo" href="index.html">math4ai</a><nav><a href="index.html">코스</a><a href="index.html?order=1">학습 순서</a></nav><span class="spacer"></span></header>
   <main>
+    <section class="hero"><h1>보고, 만지고, 이해하는 수학.</h1><p>칸아카데미 미적분·선형대수 과정을 그림으로 풀고, AI에 쓰이는 부분을 깊게 다룹니다.</p></section>
     <div id="review"></div>
     <div class="filters">
       <label><input type="checkbox" id="aiOnly"> AI 관련 단원만</label>
@@ -31,10 +35,10 @@
     const st = getState();
     const due = dueSkills(st.reviews);
     document.querySelector('#review').innerHTML = due.length
-      ? `<div class="review-box">🔁 오늘 복습할 스킬 ${due.length}개: ${due.map(s => `<code>${s}</code>`).join(', ')}. 해당 단원 테스트나 레슨 연습으로 복습하세요.</div>` : '';
+      ? `<div class="review-box"><i class="ic repeat"></i>오늘 복습할 스킬 ${due.length}개: ${due.map(s => `<code>${s}</code>`).join(', ')}. 해당 단원 테스트나 레슨 연습으로 복습하세요.</div>` : '';
 
-    const badge = u => (u.ai === 'star' ? '<span class="badge ai-star">AI★</span>' : u.ai === 'link' ? '<span class="badge ai-link">AI</span>' : '')
-      + (u.verified ? '' : ' <span class="badge unverified" title="칸아카데미 원문과 대조 필요">단원명 확인 필요</span>');
+    const badge = u => (u.ai === 'star' ? '<span class="badge ai-star">AI 핵심</span>' : u.ai === 'link' ? '<span class="badge ai-link">AI</span>' : '')
+      + (u.verified ? '' : ' <span class="badge unverified" title="칸아카데미 원문과 대조 필요">단원명 확인 전</span>');
     const unitHtml = (u, prefix = '') => {
       const ready = u.lessons.filter(l => l.ready).length;
       return `<div class="unit"><a href="unit.html?u=${u.id}"><b>${prefix}${u.title}</b></a> ${badge(u)}
@@ -52,6 +56,7 @@
         : COURSES.map(c => `<div class="course"><h2>${c.title}</h2>${c.units.filter(keep).map(u => unitHtml(u)).join('')}</div>`).join('');
     }
     document.querySelectorAll('.filters input[type=checkbox]').forEach(i => i.onchange = render);
+    if (new URLSearchParams(location.search).has('order')) document.querySelector('#byOrder').checked = true;
     render();
 
     // 진도 내보내기/가져오기 (ADR-0001 #8)
@@ -71,5 +76,6 @@
       } catch (err) { alert('가져오기 실패: ' + err.message); }
     };
   </script>
+  <script type="module" src="js/core/theme.js"></script>
 </body>
 </html>

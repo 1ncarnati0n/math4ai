@@ -15,6 +15,14 @@ let n = 0;
 for (const f of files) {
   const lesson = (await import(new URL(f, dir))).default;
   assert.ok(lesson.id && lesson.skill && lesson.sections?.length, `${f}: 필수 필드 누락`);
+  // 중간 확인 질문: expected가 채점을 통과하고, 해설(why)이 있어야 한다
+  for (const sec of lesson.sections) for (const it of sec.body ?? []) if (it?.check) {
+    const c = it.check;
+    assert.ok(c.prompt && c.why && c.expected !== undefined, `${f}: 확인 질문 필드 누락`);
+    assert.ok(grade(c, c.expected), `${f}: 확인 질문 expected가 채점을 통과하지 못함\n${c.prompt}`);
+    if (c.kind === 'choice') assert.ok(c.choices[c.answer] !== undefined, `${f}: 확인 질문 answer 범위 밖`);
+    n++;
+  }
   for (let seed = 1; seed <= 200; seed++) {
     const rng = mulberry32(seed);
     for (const g of lesson.practice.generators) {

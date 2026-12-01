@@ -20,7 +20,7 @@ function signStrip(g, df) {
   const [x0, x1] = g.X, y0 = g.Y[0], hgt = (g.Y[1] - g.Y[0]) * 0.05, n = 160;
   for (let i = 0; i < n; i++) {
     const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n, d = df((a + b) / 2);
-    g.rect(a, y0, b - a, hgt, Math.abs(d) < 1e-9 ? '#ccc' : d > 0 ? 'rgba(47,179,107,0.55)' : 'rgba(224,70,75,0.5)');
+    g.rect(a, y0, b - a, hgt, Math.abs(d) < 1e-9 ? '#ccc' : d > 0 ? 'rgba(79,138,91,0.55)' : 'rgba(192,105,46,0.5)');
   }
 }
 function kindOf(df, c) {
@@ -41,8 +41,8 @@ function extDraw(g, s) {
   }
   const x = s.points.p.x, m = F.df(x);
   g.tangent(F.f, x, COL.tan, 2);
-  const st = Math.abs(m) < 0.02 ? '<b>f′ ≈ 0: 임계점</b> (접선이 수평)' : m > 0 ? '<b style="color:#2fb36b">증가</b> (f′ > 0)' : '<b style="color:#e0464b">감소</b> (f′ < 0)';
-  return `x = ${fmt(x, 2)} · f′(x) = ${fmt(m, 3)}<br>${st}<br><span class="muted">아래 띠: 초록 = f′ > 0, 빨강 = f′ < 0</span>`;
+  const st = Math.abs(m) < 0.02 ? '<b>f′ ≈ 0: 임계점</b> (접선이 수평)' : m > 0 ? '<b style="color:#4f8a5b">증가</b> (f′ > 0)' : '<b style="color:#c0692e">감소</b> (f′ < 0)';
+  return `x = ${fmt(x, 2)} · f′(x) = ${fmt(m, 3)}<br>${st}<br><span class="muted">아래 띠: 초록 = f′ > 0, 주황 = f′ < 0</span>`;
 }
 
 // f'(x) = 3(x - p)(x - q), p < q, p + q 짝수 → 정수 계수
@@ -108,7 +108,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>등산로의 높이 그래프만 보고 "여기가 봉우리"라고 말하려면 무엇을 확인해야 할까요? 길이 평평한(기울기 0) 곳은 언제나 봉우리나 골짜기일까요?</p>' },
     { kind: 'explore', title: '기울기의 부호표',
-      html: `<p>곡선 위의 검은 점을 끌어 보세요. 보라색 접선의 기울기가 $f'(x)$ 입니다. 아래 띠는 $f'$ 의 부호를 색으로 칠한 <b>부호표</b>입니다. 띠의 색이 바뀌는 곳과 봉우리·골짜기를 비교해 보세요. "평평하지만 극값 아님" 함수도 꼭 보세요.</p>`,
+      html: `<p>곡선 위의 검은 점을 끌어 보세요. 파란색 접선의 기울기가 $f'(x)$ 입니다. 아래 띠는 $f'$ 의 부호를 색으로 칠한 <b>부호표</b>입니다. 띠의 색이 바뀌는 곳과 봉우리·골짜기를 비교해 보세요. "평평하지만 극값 아님" 함수도 꼭 보세요.</p>`,
       mount: el => { curKey = 'cubic'; return createGraph(el, { state: { which: 'cubic', showD: false },
         points: [{ id: 'p', x: -1.8, color: COL.ink, draggable: true, on: x => FUNCS[curKey].f(x) }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FUNCS).map(([k, F]) => `<option value="${k}">${F.name}</option>`).join('')}</select></label>

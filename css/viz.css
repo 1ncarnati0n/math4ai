@@ -1,11 +1,12 @@
-.viz { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin: .8rem 0; }
-.viz canvas { background: #fff; border: 1px solid var(--line); border-radius: 12px; touch-action: none; max-width: 100%; height: auto !important; }
-.viz-controls { display: flex; flex-direction: column; gap: .6rem; min-width: 200px; }
-.viz-controls .row { display: flex; gap: .5rem; align-items: center; }
+.viz { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; margin: 1.2rem 0; }
+.viz canvas { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; touch-action: none; max-width: 100%; height: auto !important; }
+.viz-controls { display: flex; flex-direction: column; gap: .7rem; min-width: 200px; font-size: 14px; }
+.viz-controls .row { display: flex; gap: .6rem; align-items: center; }
 .viz-controls input[type=range] { width: 160px; }
-.readout { font-size: .9rem; }
+.readout { font-size: 14px; line-height: 1.7; color: var(--fg); font-variant-numeric: tabular-nums; }
+.space3d { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-width: 100%; }
 .matrix-input { display: flex; align-items: center; gap: .2rem; }
 .matrix-input .bracket { font-size: 3.4rem; font-weight: 200; line-height: 1; }
 .matrix-input .cols { display: flex; gap: .3rem; }
 .matrix-input .col { display: flex; flex-direction: column; gap: .3rem; }
-.matrix-input input { width: 3.8rem; padding: .25rem; text-align: center; border: 2px solid var(--c); border-radius: 6px; font: inherit; }
+.matrix-input input { width: 3.8rem; padding: .25rem; text-align: center; border: 1.5px solid var(--c); border-radius: 6px; font: inherit; background: var(--overlay); color: var(--fg); }

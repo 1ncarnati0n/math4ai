@@ -70,7 +70,7 @@ const generators = [
     const u = pick(rng, [[2, 1], [1, 2], [3, 1], [1, -2], [2, -1]]);
     return {
       kind: 'manipulate',
-      prompt: `빨간 벡터 ${V}를 끌어서 ${U}와 <b>직교</b>하게 만드세요. ($\\mathbf u\\cdot\\mathbf v = 0$, $\\mathbf v \\ne \\mathbf 0$)`,
+      prompt: `주황 벡터 ${V}를 끌어서 ${U}와 <b>직교</b>하게 만드세요. ($\\mathbf u\\cdot\\mathbf v = 0$, $\\mathbf v \\ne \\mathbf 0$)`,
       mount: el => createPlane(el, { size: 340, range: 5, snap: 0.5, vectors: [{ id: 'u', x: u[0], y: u[1], color: C.u, label: 'u' }, { id: 'v', x: 2, y: 2, color: C.v, label: 'v', draggable: true }],
         draw: (g, s) => `u·v = <b>${fmt(dot(u, [s.vectors.v.x, s.vectors.v.y]))}</b>` }),
       check: api => { const v = api.get().v; return norm(v) > 0 && Math.abs(dot(u, v)) < 1e-9; },

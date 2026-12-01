@@ -25,23 +25,23 @@ function traceDraw(g, s) {
   if (s.trail.length > 600) s.trail.shift();
   g.fn(F.f, COL.f, 2.5);
   if (s.reveal) g.fn(F.df, COL.df, 2, [6, 4]);
-  for (const [tx, ty] of s.trail) g.dot(tx, ty, 'rgba(224,70,75,0.45)', 2.5);
+  for (const [tx, ty] of s.trail) g.dot(tx, ty, 'rgba(192,105,46,0.45)', 2.5);
   g.line(P.x, P.y, m, COL.tan, 2);
   g.dot(P.x, m, COL.df, 7);
-  return `접선 기울기 = 빨간 점 높이 = <b>${fmt(m, 3)}</b><br>${s.reveal ? `<span style="color:${COL.df}">정답: $f'$ = <b>${F.ans}</b></span>` : '<span class="muted">자취가 어떤 함수처럼 보이나요?</span>'}`;
+  return `접선 기울기 = 주황 점 높이 = <b>${fmt(m, 3)}</b><br>${s.reveal ? `<span style="color:${COL.df}">정답: $f'$ = <b>${F.ans}</b></span>` : '<span class="muted">자취가 어떤 함수처럼 보이나요?</span>'}`;
 }
 
 // bˣ 의 x = 0 에서의 기울기 = ln b. b = e 일 때 정확히 1
 function baseDraw(g, s) {
   const b = s.b, f = x => b ** x, k = Math.log(b);
-  g.fn(Math.exp, 'rgba(61,123,217,0.25)', 5);
+  g.fn(Math.exp, 'rgba(55,114,187,0.25)', 5);
   g.fn(f, COL.f, 2.5);
   g.line(0, 1, k, COL.tan, 2);
   g.line(0, 1, 1, COL.axis, 1, [4, 4]);
   g.dot(0, 1, COL.df, 6);
   const near = Math.abs(b - Math.E) < 0.03;
   return `$b = ${fmt(b, 3)}$<br>$x = 0$ 의 접선 기울기 $= ${fmt(k, 3)}$<br>
-    $\\dfrac{(b^x)'}{b^x} = \\ln b = ${fmt(k, 3)}$ (모든 $x$에서 같음)<br>${near ? '✅ $b \\approx e = 2.718\\ldots$ : 기울기 1, 도함수 = 자기 자신!' : '<span class="muted">연한 파란 곡선 = eˣ. 기울기가 1(점선)이 되는 b를 찾아보세요.</span>'}`;
+    $\\dfrac{(b^x)'}{b^x} = \\ln b = ${fmt(k, 3)}$ (모든 $x$에서 같음)<br>${near ? '<i class="ic ok"></i>$b \\approx e = 2.718\\ldots$ : 기울기 1, 도함수 = 자기 자신!' : '<span class="muted">연한 파란 곡선 = eˣ. 기울기가 1(점선)이 되는 b를 찾아보세요.</span>'}`;
 }
 
 // 도함수 짝 (TeX)
@@ -109,7 +109,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>$y = \\sin x$ 의 그래프를 떠올려 보세요. $x = 0$ 에서 가장 가파르게 올라가고, 꼭대기 $x = \\frac\\pi2$ 에서 평평하고, $x = \\pi$ 에서 가장 가파르게 내려갑니다. 이 "기울기"들을 이으면 어떤 낯익은 함수가 될까요?</p>' },
     { kind: 'explore', title: '기울기 자취로 도함수 알아맞히기',
-      html: '<p>함수를 고르고 <b>자동으로 쓸어 보기</b>를 누르거나 P를 직접 끌어 보세요. 빨간 자취가 무슨 함수인지 맞혀 본 뒤 정답을 켜세요. $e^x$ 에서는 놀라운 일이 일어납니다.</p>',
+      html: '<p>함수를 고르고 <b>자동으로 쓸어 보기</b>를 누르거나 P를 직접 끌어 보세요. 주황 자취가 무슨 함수인지 맞혀 본 뒤 정답을 켜세요. $e^x$ 에서는 놀라운 일이 일어납니다.</p>',
       mount: el => createGraph(el, { x: [-3.5, 3.5], y: [-2.5, 3.5], state: { which: 'sin', reveal: false, trail: [] },
         points: [{ id: 'P', x: -3, on: () => 0, color: COL.f, label: 'P', draggable: true, min: -3.4, max: 3.4 }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>

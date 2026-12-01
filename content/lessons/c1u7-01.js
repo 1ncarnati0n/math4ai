@@ -19,7 +19,7 @@ const EQS = {
 function fieldInfo(g, s, info) {
   const E = EQS[s.which];
   return `$${E.tex}$<br>초기점 $(${fmt(info.x0, 2)}, ${fmt(info.y0, 2)})$<br>그 점의 기울기 $= ${fmt(info.slope, 3)}$<br>
-    <span class="muted">빈 곳을 클릭하거나 빨간 점을 끌어 초기점을 바꾸세요.</span>`;
+    <span class="muted">빈 곳을 클릭하거나 주황 점을 끌어 초기점을 바꾸세요.</span>`;
 }
 
 // 연습 문제용: 기울기장 그림만 (정답 맞히기)
@@ -69,7 +69,7 @@ const generators = [
     const x1 = pick(rng, [-2, 2]), C0 = pick(rng, [-1, -0.5, 0.5, 1, 1.5]), y1 = x1 * x1 / 2 + C0;
     return {
       kind: 'manipulate',
-      prompt: `기울기장은 $y' = x$ 입니다. $y$축 위의 빨간 초기점을 위아래로 끌어 해 곡선이 점 $(${x1}, ${y1})$ 을 지나게 하세요.`,
+      prompt: `기울기장은 $y' = x$ 입니다. $y$축 위의 주황 초기점을 위아래로 끌어 해 곡선이 점 $(${x1}, ${y1})$ 을 지나게 하세요.`,
       mount: el => {
         const api = createSlopeField(el, { width: 380, height: 300, x: [-3, 3], y: [-3, 4], F: x => x, density: 15, clickToMove: false,
           start: { x: 0, y: -2.5, min: 0, max: 0, snap: 0.5 },
@@ -92,7 +92,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>어떤 함수 $y(x)$ 에 대해 아는 것은 "<b>모든 점에서 기울기가 그 점의 높이와 같다</b>" ($y' = y$) 는 규칙뿐입니다. $y(0) = 1$ 에서 출발하면 그래프는 어떤 모양일까요? $y(0) = -1$ 이면요? $y(0) = 0$ 이면요?</p>` },
     { kind: 'explore', title: '기울기장 위에서 해 그리기',
-      html: `<p>회색 짧은 선분은 각 점에서 해 곡선이 가져야 할 기울기입니다. 빨간 초기점을 끌거나 아무 곳이나 클릭하면, 그 점을 지나는 해 곡선(파랑)이 선분의 흐름을 따라 그려집니다. 방정식을 바꿔 가며 해들의 모양을 비교하세요.</p>`,
+      html: `<p>회색 짧은 선분은 각 점에서 해 곡선이 가져야 할 기울기입니다. 주황 초기점을 끌거나 아무 곳이나 클릭하면, 그 점을 지나는 해 곡선(파랑)이 선분의 흐름을 따라 그려집니다. 방정식을 바꿔 가며 해들의 모양을 비교하세요.</p>`,
       mount: el => createSlopeField(el, { x: [-4, 4], y: [-3, 3], state: { which: 'grow' }, F: (x, y, s) => EQS[s.which].F(x, y),
         start: { x: 0, y: 0.5 },
         controls: `<label class="row">방정식 <select data-s="which">${Object.entries(EQS).map(([k, E]) => `<option value="${k}">${E.tex.replace('y(2 - y)', 'y(2−y)')}</option>`).join('')}</select></label>`,

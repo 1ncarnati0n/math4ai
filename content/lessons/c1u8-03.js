@@ -98,11 +98,11 @@ const generators = [
     const b0 = randInt(rng, 1, 4), T = b0 * b0 / 2;
     return {
       kind: 'manipulate',
-      prompt: `$y = \\sqrt x$, $0 \\le x \\le b$ 를 $x$축 둘레로 회전시킨 입체의 부피가 $${fracTex(b0 * b0, 2)}\\pi$ 가 되도록 주황 점 $b$ 를 끄세요.`,
+      prompt: `$y = \\sqrt x$, $0 \\le x \\le b$ 를 $x$축 둘레로 회전시킨 입체의 부피가 $${fracTex(b0 * b0, 2)}\\pi$ 가 되도록 보라 점 $b$ 를 끄세요.`,
       mount: el => createGraph(el, { width: 380, height: 260, x: [-0.3, 4.6], y: [-2.4, 2.4],
         points: [{ id: 'b', x: 0.5, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 4.5, snap: 0.5, label: 'b' }],
         draw: (g, s) => { const b = s.points.b.x, f = x => Math.sqrt(Math.max(0, x));
-          g.fillBetween(f, x => -f(x), 0, b, 'rgba(61,123,217,0.15)'); g.fn(f, COL.f, 2.5); g.fn(x => -f(x), COL.f, 1.5, [5, 4]);
+          g.fillBetween(f, x => -f(x), 0, b, 'rgba(55,114,187,0.15)'); g.fn(f, COL.f, 2.5); g.fn(x => -f(x), COL.f, 1.5, [5, 4]);
           return `부피 $= ${fmt(b * b / 2, 3)}\\pi$<br><span class="muted">점선은 회전한 뒤의 아래쪽 윤곽</span>`; } }),
       check: api => Math.abs(api.get().b ** 2 / 2 - T) < 1e-6,
       expected: { get: () => ({ b: b0 }) },

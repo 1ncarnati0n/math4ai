@@ -27,18 +27,18 @@ function zoomDraw(g, s) {
   const ok = Math.abs(L - R) < 1e-3 && Math.abs(L) < 1e3;
   return `확대 배율 ×${fmt(10 ** s.z, 0)}<br>
     좌미분계수 ≈ <b>${show(L)}</b> · 우미분계수 ≈ <b>${show(R)}</b><br>
-    ${ok ? `✅ 미분가능: $f'(${fmt(a, 2)}) = ${fmt(L, 3)}$` : '❌ 이 점에서 미분 불가능'}`;
+    ${ok ? `<i class="ic ok"></i>미분가능: $f'(${fmt(a, 2)}) = ${fmt(L, 3)}$` : '<i class="ic bad"></i>이 점에서 미분 불가능'}`;
 }
 
 // 차분몫 함수 D_h(x) = (f(x+h) - f(x))/h 가 h → 0 일 때 f′(x)로 다가간다
 function dqDraw(g, s) {
   const f = x => x ** 3 / 3 - x, df = x => x * x - 1, h = s.h;
   g.fn(f, COL.f, 2.5);
-  g.fn(df, 'rgba(224,70,75,0.35)', 6);
+  g.fn(df, 'rgba(192,105,46,0.35)', 6);
   g.fn(x => (f(x + h) - f(x)) / h, COL.df, 2, [6, 4]);
   return `<span style="color:${COL.f}">$f(x) = \\frac{x^3}{3} - x$</span><br>
     <span style="color:${COL.df}">점선: $\\dfrac{f(x + ${fmt(h, 2)}) - f(x)}{${fmt(h, 2)}}$</span><br>
-    <span class="muted">굵은 연한 빨강 = $f'(x) = x^2 - 1$</span>`;
+    <span class="muted">굵은 연한 주황 = $f'(x) = x^2 - 1$</span>`;
 }
 
 const generators = [
@@ -98,7 +98,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>매끄러운 곡선의 한 점을 현미경으로 계속 확대하면 무엇이 보일까요? 그리고 $y = |x|$ 의 뾰족한 꼭짓점을 확대하면요? 둘 다 결국 "직선"처럼 보일까요?</p>' },
     { kind: 'explore', title: '확대하면 직선이 되는가',
-      html: '<p>함수를 고르고 확대 배율을 올려 보세요. 빨간 점의 위치 $a$도 움직여 보세요. <b>확대할수록 직선처럼 펴지는 점</b>과 <b>끝까지 꺾여 있는 점</b>의 차이를 보세요.</p>',
+      html: '<p>함수를 고르고 확대 배율을 올려 보세요. 주황 점의 위치 $a$도 움직여 보세요. <b>확대할수록 직선처럼 펴지는 점</b>과 <b>끝까지 꺾여 있는 점</b>의 차이를 보세요.</p>',
       mount: el => createGraph(el, { x: [-1, 3], y: [-1.5, 2.5], state: { which: 'smooth', a: 1, z: 0 },
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(ZF).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>
           <label class="row">a <input type="range" min="0" max="2" step="0.05" data-s="a"><b data-out="a"></b></label>
@@ -112,7 +112,7 @@ export default {
         <li>미분 불가능한 세 경우: <b>꺾인 점</b>(좌·우 기울기가 다름), <b>수직 접선</b>(기울기가 발산), <b>불연속</b>.</li>
         <li>미분가능하면 반드시 연속입니다. 하지만 연속이라고 미분가능하지는 않습니다($|x|$).</li></ul>` },
     { kind: 'explore', title: '도함수는 함수다: 차분몫 그래프가 f′로 수렴',
-      html: '<p>모든 $x$에서 할선 기울기를 한꺼번에 계산해 그린 것이 빨간 점선입니다. $h$를 0 쪽으로 밀면 점선이 연한 빨강 곡선 $f\'(x)$ 에 달라붙습니다.</p>',
+      html: '<p>모든 $x$에서 할선 기울기를 한꺼번에 계산해 그린 것이 주황 점선입니다. $h$를 0 쪽으로 밀면 점선이 연한 주황 곡선 $f\'(x)$ 에 달라붙습니다.</p>',
       mount: el => createGraph(el, { x: [-3, 3], y: [-3, 5], state: { h: 1.5 },
         controls: '<label class="row">h <input type="range" min="0.01" max="2" step="0.01" data-s="h"><b data-out="h"></b></label>', draw: dqDraw }) },
     { kind: 'example', title: '풀이 예제',

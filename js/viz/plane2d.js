@@ -1,9 +1,10 @@
 // Plane2D: 드래그 가능한 벡터가 있는 좌표평면. 레슨마다 extras(draw) 콜백으로 덧그림을 추가한다.
 // createPlane(root, { range, size, vectors:[{id,x,y,color,label,draggable}], draw(g, state), controls, onChange })
 // g: 좌표계 단위의 그리기 헬퍼 (arrow, line, poly, dot, text, segment)
+import { P as PAL } from './palette.js';
 import { renderMath } from '../core/katex-render.js';
 
-export const PALETTE = { u: '#2fb36b', v: '#e0464b', w: '#3d7bd9', sum: '#f08c1a', proj: '#9b59d0', fill: 'rgba(250,190,40,0.3)', grid: '#e3e7ef', axis: '#9aa3b2' };
+export const PALETTE = { u: PAL.green, v: PAL.orange, w: PAL.blue, sum: PAL.ink, proj: PAL.violet, fill: PAL.violetSoft, grid: PAL.grid, axis: PAL.axis };
 
 export function createPlane(root, opts) {
   const range = opts.range ?? 5, size = opts.size ?? 420, R = 2; // R: 레티나 배율
@@ -23,7 +24,7 @@ export function createPlane(root, opts) {
     },
     poly(pts, fill) { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...P(...p)) : ctx.moveTo(...P(...p))); ctx.closePath(); ctx.fill(); },
     dot(x, y, color, r = 5) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(...P(x, y), r * R, 0, 7); ctx.fill(); },
-    text(x, y, s, color = '#1d2433') { ctx.fillStyle = color; ctx.font = `bold ${14 * R}px system-ui`; const [px, py] = P(x, y); ctx.fillText(s, px + 6 * R, py - 6 * R); },
+    text(x, y, s, color = PAL.ink) { ctx.fillStyle = color; ctx.font = `bold ${14 * R}px Geist, Pretendard, system-ui`; const [px, py] = P(x, y); ctx.fillText(s, px + 6 * R, py - 6 * R); },
     arrow(x1, y1, x2, y2, color, label, w = 3) {
       const [ax, ay] = P(x1, y1), [bx, by] = P(x2, y2);
       if (Math.hypot(bx - ax, by - ay) < 1) return;
@@ -32,7 +33,7 @@ export function createPlane(root, opts) {
       const t = Math.atan2(by - ay, bx - ax), h = 12 * R;
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - h * Math.cos(t - .4), by - h * Math.sin(t - .4));
       ctx.lineTo(bx - h * Math.cos(t + .4), by - h * Math.sin(t + .4)); ctx.fill();
-      if (label) { ctx.font = `bold ${15 * R}px system-ui`; ctx.fillText(label, bx + 6 * R, by - 6 * R); }
+      if (label) { ctx.font = `bold ${15 * R}px Geist, Pretendard, system-ui`; ctx.fillText(label, bx + 6 * R, by - 6 * R); }
     },
   };
 
@@ -81,6 +82,7 @@ export function createPlane(root, opts) {
     el.addEventListener('input', () => { state[key] = el.type === 'checkbox' ? el.checked : parseFloat(el.value); api.redraw(); });
   });
   draw();
+  if (typeof document !== "undefined") document.fonts?.ready?.then(() => api.redraw()); // 웹폰트 로드 후 캔버스 글자 다시 그리기
   return api;
 }
 

@@ -27,7 +27,7 @@ function riemannDraw(g, s) {
   for (let i = 0; i < n; i++) {
     const xs = (i + t) * dx, h = F.f(xs);
     const over = (F.f(i * dx) + F.f((i + 1) * dx)) / 2 < h; // 대략 넘치는지 표시
-    g.rect(i * dx, 0, dx, h, over ? 'rgba(240,140,26,0.28)' : COL.area, COL.f);
+    g.rect(i * dx, 0, dx, h, over ? 'rgba(122,94,168,0.28)' : COL.area, COL.f);
     if (n <= 24) g.dot(xs, h, COL.sec, 3.5);
   }
   g.fn(F.f, COL.f, 2.5, null, 0, 4.6);
@@ -103,7 +103,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>곡선 $y = \\tfrac14x^2 + \\tfrac12$ 아래, $x = 0$ 부터 $4$ 까지의 넓이를 구하고 싶습니다. 넓이 공식은 직사각형·삼각형 같은 곧은 도형에만 있습니다. <b>직사각형 4개</b>로 덮으면 실제보다 클까요, 작을까요? 직사각형을 400개로 늘리면 어떻게 될까요?</p>` },
     { kind: 'explore', title: '직사각형 늘려 보기',
-      html: `<p>슬라이더로 직사각형 개수 $n$ 을 바꾸고, 높이를 정하는 규칙(왼쪽·중점·오른쪽 끝점)을 바꿔 보세요. 주황 칸은 곡선 위로 <b>넘치는</b> 칸입니다. $n$ 이 커질수록 합은 어디로 다가가나요?</p>`,
+      html: `<p>슬라이더로 직사각형 개수 $n$ 을 바꾸고, 높이를 정하는 규칙(왼쪽·중점·오른쪽 끝점)을 바꿔 보세요. 보라 칸은 곡선 위로 <b>넘치는</b> 칸입니다. $n$ 이 커질수록 합은 어디로 다가가나요?</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.6], y: [-0.5, 5], state: { which: 'quad', n: 4, rule: 'left' },
         controls: `<label class="row">함수 <select data-s="which"><option value="quad">x²/4 + 1/2</option><option value="sqrt">√x</option><option value="wave">1.5 + sin 1.5x</option></select></label>
           <label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>

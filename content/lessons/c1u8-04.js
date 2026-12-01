@@ -97,7 +97,7 @@ const generators = [
     const p = x => (x >= 0 && x <= 4 ? x / 8 : 0);
     return {
       kind: 'manipulate',
-      prompt: `밀도 $p(x) = \\frac{x}{8}$ ($0 \\le x \\le 4$) 에 대해, 주황 점 $b$ 를 끌어 $P(X \\le b) = ${fracTex(T, 16)}$ 이 되게 하세요.`,
+      prompt: `밀도 $p(x) = \\frac{x}{8}$ ($0 \\le x \\le 4$) 에 대해, 보라 점 $b$ 를 끌어 $P(X \\le b) = ${fracTex(T, 16)}$ 이 되게 하세요.`,
       mount: el => createGraph(el, { width: 380, height: 240, x: [-0.5, 4.8], y: [-0.08, 0.6],
         points: [{ id: 'b', x: 0.5, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 4, snap: 0.5, label: 'b' }],
         draw: (g, s) => { const b = s.points.b.x; g.fillUnder(p, 0, b); g.fn(p, COL.f, 2.5, null, -0.5, 4); g.segment(4, 0.5, 4, 0, COL.f, 1.5, [4, 3]); return `$P(X \\le ${fmt(b, 2)}) = ${fmt(b * b / 16, 4)}$`; } }),
@@ -117,7 +117,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>버스가 0~10분 사이 아무 때나 똑같이 올 법하게 옵니다. 정확히 <b>3.000…분</b>에 올 확률은 얼마일까요? 그런데 3분과 5분 사이에 올 확률은 분명 0이 아닙니다. 한 점의 확률이 0인데 어떻게 구간의 확률은 0이 아닐 수 있을까요?</p>` },
     { kind: 'explore', title: '넓이가 곧 확률',
-      html: `<p>분포를 고르고 주황 점 $a$, 보라 점 $b$ 를 끌어 보세요. 색칠한 넓이가 $P(a \\le X \\le b)$ 입니다. 두 점을 겹치면 확률은? 주황 ▲ 는 기댓값으로, 그래프 모양의 판이 <b>균형</b>을 이루는 받침점입니다. 지수분포에서는 왜 꼭대기보다 오른쪽에 있을까요?</p>`,
+      html: `<p>분포를 고르고 보라 점 $a$, 파랑 점 $b$ 를 끌어 보세요. 색칠한 넓이가 $P(a \\le X \\le b)$ 입니다. 두 점을 겹치면 확률은? 보라 ▲ 는 기댓값으로, 그래프 모양의 판이 <b>균형</b>을 이루는 받침점입니다. 지수분포에서는 왜 꼭대기보다 오른쪽에 있을까요?</p>`,
       mount: el => createGraph(el, { x: [-0.5, 6.5], y: [-0.15, 0.9], state: { which: 'tri' },
         points: [{ id: 'a', x: 1, on: () => 0, color: COL.sec, draggable: true, label: 'a' }, { id: 'b', x: 3, on: () => 0, color: COL.tan, draggable: true, label: 'b' }],
         controls: `<label class="row">분포 <select data-s="which">${Object.entries(DENS).map(([k, D]) => `<option value="${k}">${D.name}</option>`).join('')}</select></label>`,

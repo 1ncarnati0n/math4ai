@@ -34,7 +34,7 @@ function ftcDraw(g, s) {
     <span style="color:${COL.ddf}">$A(x) = \\int_0^x f(t)\\,dt = ${fmt(A(x), 3)}$</span><br>
     <span style="color:${COL.tan}">$A$ 의 접선 기울기 $= ${fmt(g.dfdx(A, x), 3)}$</span><br>
     <span style="color:${COL.f}">$f(x) = ${fmt(f(x), 3)}$</span><br>
-    <span class="muted">초록 곡선의 기울기가 파란 곡선의 높이와 늘 같습니다.</span>`;
+    <span class="muted">초록 곡선의 기울기가 검은 곡선의 높이와 늘 같습니다.</span>`;
 }
 
 const generators = [
@@ -93,7 +93,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>수도꼭지에서 나오는 물의 <b>속도</b> $f(t)$ (L/분) 그래프가 있습니다. 지금까지 받은 물의 양을 $A(x)$ 라고 하면, 바로 지금 $A$ 가 늘어나는 빠르기는 무엇과 같을까요? 수도꼭지를 잠그면($f = 0$) $A$ 의 그래프는 어떤 모양일까요?</p>` },
     { kind: 'explore', title: '누적 함수와 그 기울기',
-      html: `<p>파란 곡선 위의 점을 좌우로 끌어 보세요. 색칠한 넓이 $A(x) = \\int_0^x f(t)\\,dt$ 가 초록 곡선으로 기록됩니다. 보라색은 초록 곡선의 접선입니다. <b>접선의 기울기</b>와 <b>파란 점의 높이</b>를 비교해 보세요. $f$ 가 음수인 곳에서 $A$ 는 어떻게 되나요?</p>`,
+      html: `<p>검은 곡선 위의 점을 좌우로 끌어 보세요. 색칠한 넓이 $A(x) = \\int_0^x f(t)\\,dt$ 가 초록 곡선으로 기록됩니다. 파란색은 초록 곡선의 접선입니다. <b>접선의 기울기</b>와 <b>검은 점의 높이</b>를 비교해 보세요. $f$ 가 음수인 곳에서 $A$ 는 어떻게 되나요?</p>`,
       mount: el => createGraph(el, { x: [-0.5, 6.5], y: [-3, 5],
         points: [{ id: 'x', x: 1, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 6.3, label: 'x' }],
         draw: ftcDraw }) },

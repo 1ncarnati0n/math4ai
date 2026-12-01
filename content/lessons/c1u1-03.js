@@ -14,7 +14,7 @@ function seamDraw(g, s) {
   g.dot(1, L, COL.f, 5, true);
   g.dot(1, R, COL.f, 6);
   const ok = Math.abs(L - R) < 1e-9;
-  return `좌극한 = 1 · 우극한 = f(1) = ${fmt(R)}<br>${ok ? '✅ <b>연속</b>: 이음새가 맞았습니다. 연필을 떼지 않고 그릴 수 있어요.' : `❌ 점프 크기 ${fmt(R - L)}: 불연속`}`;
+  return `좌극한 = 1 · 우극한 = f(1) = ${fmt(R)}<br>${ok ? '<i class="ic ok"></i><b>연속</b>: 이음새가 맞았습니다. 연필을 떼지 않고 그릴 수 있어요.' : `<i class="ic bad"></i>점프 크기 ${fmt(R - L)}: 불연속`}`;
 }
 
 // 중간값 정리: 연속함수가 f(a)<0<f(b)이면 사이에 근이 있다. 이분법으로 찾기
@@ -22,7 +22,7 @@ function ivtDraw(g, s) {
   const f = x => x ** 3 - x - 1;
   g.fn(f, COL.f, 2.5);
   g.hline(0, COL.axis, 1, null);
-  g.rect(s.lo, -6, s.hi - s.lo, 12, 'rgba(155,89,208,0.10)');
+  g.rect(s.lo, -6, s.hi - s.lo, 12, 'rgba(122,94,168,0.10)');
   g.dot(s.lo, f(s.lo), COL.df, 6); g.dot(s.hi, f(s.hi), COL.ddf, 6);
   return `구간 [${fmt(s.lo, 5)}, ${fmt(s.hi, 5)}] (폭 ${fmt(s.hi - s.lo, 5)})<br>f(왼끝) = ${fmt(f(s.lo))} &lt; 0 &lt; f(오른끝) = ${fmt(f(s.hi))}<br><span class="muted">부호가 바뀌는 구간 안에는 반드시 근이 있습니다.</span>`;
 }

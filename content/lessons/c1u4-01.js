@@ -21,8 +21,8 @@ function motionDraw(g, s) {
   g.vline(t, COL.axis, 1);
   // 왼쪽 세로 직선 = 입자가 실제로 움직이는 선
   g.segment(TRACK, -1, TRACK, 7, COL.ink, 1.5);
-  for (let u = 0; u < t; u += 0.1) g.dot(TRACK - 0.15, S(u), 'rgba(61,123,217,0.35)', 2);
-  g.segment(TRACK, S(t), t, S(t), 'rgba(61,123,217,0.4)', 1, [3, 3]);
+  for (let u = 0; u < t; u += 0.1) g.dot(TRACK - 0.15, S(u), 'rgba(55,114,187,0.35)', 2);
+  g.segment(TRACK, S(t), t, S(t), 'rgba(55,114,187,0.4)', 1, [3, 3]);
   g.arrow(TRACK, S(t), TRACK, S(t) + V(t) * 0.25, COL.df, 3);
   g.dot(TRACK, S(t), COL.f, 8);
   g.dot(t, S(t), COL.f, 5);
@@ -106,7 +106,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>엘리베이터가 위로 올라가다가 점점 느려져 멈추고, 다시 내려옵니다. 멈춘 그 순간 엘리베이터의 속도는 0입니다. 그렇다면 그 순간의 <b>가속도</b>도 0일까요?</p>' },
     { kind: 'explore', title: '움직이는 입자와 세 그래프',
-      html: `<p>입자는 왼쪽 세로 직선 위에서만 움직이고, 오른쪽은 그 위치를 시간에 따라 펼친 그래프 $s(t) = t^3 - 6t^2 + 9t$ 입니다. "재생"을 누르거나 $t$ 슬라이더를 움직여 보세요. 빨간 화살표는 속도입니다.</p>
+      html: `<p>입자는 왼쪽 세로 직선 위에서만 움직이고, 오른쪽은 그 위치를 시간에 따라 펼친 그래프 $s(t) = t^3 - 6t^2 + 9t$ 입니다. "재생"을 누르거나 $t$ 슬라이더를 움직여 보세요. 주황 화살표는 속도입니다.</p>
         <ul><li>입자가 방향을 바꾸는 순간, 위치 그래프의 접선은 어떤 모양인가요?</li><li>속도·가속도 그래프를 켜고, 두 값의 부호가 같을 때와 다를 때를 비교해 보세요.</li></ul>`,
       mount: el => createGraph(el, { x: [-1.2, 4.4], y: [-6, 12], state: { t: 0.4, showV: true, showA: false },
         controls: `<label class="row">t <input type="range" min="0" max="${TMAX}" step="0.01" data-s="t"></label>

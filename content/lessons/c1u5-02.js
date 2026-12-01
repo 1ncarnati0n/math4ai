@@ -9,7 +9,7 @@ const fac = c => (c ? `(x ${sgn(-c)})` : 'x'); // (x - c), c = 0 이면 x
 const mono = (c, v) => (c ? `${c < 0 ? '-' : '+'} ${Math.abs(c) === 1 ? '' : Math.abs(c)}${v}` : ''); // ±1 계수는 숫자 생략
 const co = k => (k === 1 ? '' : k === -1 ? '-' : k);
 const d2 = (f, x, h = 1e-3) => (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
-const UP = '#2fb36b', DOWN = '#f08c1a'; // 아래로 볼록 = 초록, 위로 볼록 = 주황
+const UP = '#4f8a5b', DOWN = '#7a5ea8'; // 아래로 볼록 = 초록, 위로 볼록 = 보라
 
 const FUNCS = {
   cubic: { name: '삼차: (x³ − 3x)/2', f: x => (x ** 3 - 3 * x) / 2, infl: [0], x: [-2.6, 2.6], y: [-3, 3] },
@@ -105,7 +105,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>운전대를 왼쪽으로 꺾었다가 오른쪽으로 꺾는 S자 도로를 생각해 보세요. 어느 한 순간에는 운전대가 정확히 가운데 있습니다. 함수 그래프에서 그 순간은 무엇으로 알아볼 수 있을까요?</p>' },
     { kind: 'explore', title: '휘는 방향과 접선',
-      html: `<p>곡선은 <b style="color:${UP}">아래로 볼록</b>(컵 모양 ∪)인 곳은 초록, <b style="color:${DOWN}">위로 볼록</b>(모자 모양 ∩)인 곳은 주황으로 칠해져 있습니다. 점을 끌며 접선이 곡선의 위에 있는지 아래에 있는지, 접선 기울기 $f'$ 이 커지는지 작아지는지 보세요.</p>`,
+      html: `<p>곡선은 <b style="color:${UP}">아래로 볼록</b>(컵 모양 ∪)인 곳은 초록, <b style="color:${DOWN}">위로 볼록</b>(모자 모양 ∩)인 곳은 보라으로 칠해져 있습니다. 점을 끌며 접선이 곡선의 위에 있는지 아래에 있는지, 접선 기울기 $f'$ 이 커지는지 작아지는지 보세요.</p>`,
       mount: el => { curKey = 'cubic'; return createGraph(el, { state: { which: 'cubic', showDD: false },
         points: [{ id: 'p', x: -1.5, color: COL.ink, draggable: true, on: x => FUNCS[curKey].f(x) }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FUNCS).map(([k, F]) => `<option value="${k}">${F.name}</option>`).join('')}</select></label>

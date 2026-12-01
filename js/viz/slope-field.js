@@ -8,6 +8,7 @@
 //   draw(g, state, info) -> readout HTML   // info = { x0, y0, slope, euler: [[x,y],...] }
 // })
 // 초기점을 지나는 해 곡선은 RK4로 앞뒤로 적분해 그린다.
+import { P as PAL } from './palette.js';
 import { createGraph, COL } from './graph.js';
 
 /** RK4 한 걸음 */
@@ -34,7 +35,7 @@ export function eulerPath(F, x0, y0, h, to) {
 }
 
 /** 기울기장 선분만 그린다 (연습 문제 그림 등에서 재사용) */
-export function drawField(g, F, { width = 520, height = 360, density = 21, color = '#8a94a6' } = {}) {
+export function drawField(g, F, { width = 520, height = 360, density = 21, color = PAL.field } = {}) {
   const [x0, x1] = g.X, [y0, y1] = g.Y;
   const ux = width / (x1 - x0), uy = height / (y1 - y0); // 화면 단위(px)당 수학 단위
   const cell = Math.min(width, height) / density, half = cell * 0.36;
@@ -51,7 +52,7 @@ export function drawField(g, F, { width = 520, height = 360, density = 21, color
 }
 
 /** (x0, y0) 를 지나는 해 곡선을 RK4로 그린다 */
-export function drawSolution(g, F, x0, y0, color = COL.f, w = 2.5) {
+export function drawSolution(g, F, x0, y0, color = COL.tan, w = 2.5) {
   const [xa, xb] = g.X, [ya, yb] = g.Y, span = yb - ya, h = (xb - xa) / 400;
   for (const dir of [1, -1]) {
     let x = x0, y = y0;
@@ -77,7 +78,7 @@ export function createSlopeField(root, opts) {
       drawField(g, F, { width: W, height: H, density: opts.density ?? 21 });
       const p = s.points.p;
       const ex = opts.exact?.(p.x, p.y, s);
-      drawSolution(g, F, p.x, p.y, COL.f, 2.5);
+      drawSolution(g, F, p.x, p.y, COL.tan, 2.5);
       if (ex) g.fn(ex, COL.ink, 1.5, [6, 5]);
       let path = null;
       const eu = opts.euler?.(s);

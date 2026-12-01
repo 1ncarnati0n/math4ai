@@ -76,7 +76,7 @@ const generators = [
     const b0 = pick(rng, [1, 1.5, 2, 2.5, 3]), T = b0 * b0;
     return {
       kind: 'manipulate',
-      prompt: `주황 점(위끝 $b$)을 끌어 $\\displaystyle\\int_0^b 2x\\,dx = ${T}$ 가 되게 하세요.`,
+      prompt: `보라 점(위끝 $b$)을 끌어 $\\displaystyle\\int_0^b 2x\\,dx = ${T}$ 가 되게 하세요.`,
       mount: el => createGraph(el, { width: 380, height: 280, x: [-0.5, 3.6], y: [-0.5, 7.5],
         points: [{ id: 'b', x: 0.5, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 3.5, snap: 0.25, label: 'b' }],
         draw: (g, s) => { const b = s.points.b.x; g.fillUnder(x => 2 * x, 0, b); g.fn(x => 2 * x, COL.f, 2.5); return `넓이 = <b>${fmt(b * b, 4)}</b>`; } }),
@@ -96,7 +96,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: `<p>속도가 음수이면 물체는 뒤로 갑니다. 그렇다면 "속도 그래프 아래 넓이 = 이동한 양"이라고 할 때, <b>$x$축 아래로 내려간 부분의 넓이</b>는 더해야 할까요, 빼야 할까요? $\\int_{-2}^{2} x^3\\,dx$ 는 얼마일 것 같나요?</p>` },
     { kind: 'explore', title: '부호 있는 넓이',
-      html: `<p>주황 점 $a$ 와 보라 점 $b$ 를 끌어 보세요. 파란 영역은 $+$, 빨간 영역은 $-$ 로 셉니다. $b$ 를 $a$ 보다 왼쪽으로 넘기면 어떻게 되나요? 적분값이 0이 되는 구간을 찾아보세요.</p>`,
+      html: `<p>보라 점 $a$ 와 파랑 점 $b$ 를 끌어 보세요. 파란 영역은 $+$, 주황 영역은 $-$ 로 셉니다. $b$ 를 $a$ 보다 왼쪽으로 넘기면 어떻게 되나요? 적분값이 0이 되는 구간을 찾아보세요.</p>`,
       mount: el => createGraph(el, { x: [-3.2, 3.2], y: [-3, 3],
         points: [{ id: 'a', x: -1.5, on: () => 0, color: COL.sec, draggable: true, label: 'a' }, { id: 'b', x: 2.5, on: () => 0, color: COL.tan, draggable: true, label: 'b' }],
         draw: signedDraw }) },

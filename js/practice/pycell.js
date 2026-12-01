@@ -22,7 +22,7 @@ function loadPy(status) {
 export function mountCodeCell(el, code) {
   el.innerHTML = `<div class="pycell">
     <textarea spellcheck="false">${code.trim().replace(/</g, '&lt;')}</textarea>
-    <div class="row"><button class="primary" data-a="run">▶ 실행</button><button data-a="reset">원래 코드</button><span class="muted status"></span></div>
+    <div class="row"><button class="primary" data-a="run">실행</button><button data-a="reset">원래 코드</button><span class="muted status"></span></div>
     <pre class="out"></pre></div>`;
   const ta = el.querySelector('textarea'), out = el.querySelector('.out'), status = t => (el.querySelector('.status').textContent = t);
   ta.rows = Math.min(18, code.trim().split('\n').length + 1);

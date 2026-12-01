@@ -20,7 +20,7 @@ function lhDraw(g, s) {
   const P = PAIRS[s.which], a = P.a, w = 2 / 2 ** s.z;
   g.fn(P.f, COL.f, 2.5); g.fn(P.g, COL.df, 2.5);
   const mf = dfdx(P.f, a, 1e-4), mg = dfdx(P.g, a, 1e-4);
-  g.line(a, 0, mf, 'rgba(61,123,217,0.5)', 1.5, [6, 4]); g.line(a, 0, mg, 'rgba(224,70,75,0.5)', 1.5, [6, 4]);
+  g.line(a, 0, mf, 'rgba(55,114,187,0.5)', 1.5, [6, 4]); g.line(a, 0, mg, 'rgba(192,105,46,0.5)', 1.5, [6, 4]);
   const x = a + 0.6 * w, fx = P.f(x), gx = P.g(x);
   g.segment(x, 0, x, fx, COL.f, 4); g.segment(x + w * 0.02, 0, x + w * 0.02, gx, COL.df, 4);
   g.dot(a, 0, COL.ink, 5);
@@ -87,7 +87,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>$\\dfrac{\\sin 3x}{2x}$ 에 $x = 0$ 을 넣으면 $\\frac00$ 입니다. 두 함수 $\\sin 3x$ 와 $2x$ 가 모두 원점을 지나는데, 원점 바로 근처에서 둘 중 누가 얼마나 더 빨리 커질까요? 그 비율이 극한입니다.</p>' },
     { kind: 'explore', title: '높이의 비 = 기울기의 비',
-      html: `<p>파란 곡선이 분자 $f$, 빨간 곡선이 분모 $g$ 입니다. 둘 다 같은 점에서 0이 됩니다. "확대"를 올려 그 점에 다가가 보세요. 두 곡선이 각자의 접선(점선)처럼 보이게 되고, 두 막대 높이의 비가 <b>접선 기울기의 비</b>로 모입니다.</p>`,
+      html: `<p>검은 곡선이 분자 $f$, 주황 곡선이 분모 $g$ 입니다. 둘 다 같은 점에서 0이 됩니다. "확대"를 올려 그 점에 다가가 보세요. 두 곡선이 각자의 접선(점선)처럼 보이게 되고, 두 막대 높이의 비가 <b>접선 기울기의 비</b>로 모입니다.</p>`,
       mount: el => createGraph(el, { state: { which: 'sin3', z: 0 },
         controls: `<label class="row">함수 쌍 <select data-s="which">${Object.entries(PAIRS).map(([k, P]) => `<option value="${k}">${P.name}</option>`).join('')}</select></label>
           <label class="row">확대 <input type="range" min="0" max="12" step="0.1" data-s="z"></label>`,

@@ -17,8 +17,8 @@ function cands(f, crit, a, b) {
 
 function closedDraw(g, s) {
   const a = Math.min(s.points.a.x, s.points.b.x), b = Math.max(s.points.a.x, s.points.b.x);
-  g.rect(a, g.Y[0], b - a, g.Y[1] - g.Y[0], 'rgba(61,123,217,0.07)');
-  g.fn(F, 'rgba(61,123,217,0.3)', 2);
+  g.rect(a, g.Y[0], b - a, g.Y[1] - g.Y[0], 'rgba(55,114,187,0.07)');
+  g.fn(F, 'rgba(55,114,187,0.3)', 2);
   g.fn(F, COL.f, 3, null, a, b);
   const list = cands(F, CRIT, a, b);
   const ymax = Math.max(...list.map(c => c.y)), ymin = Math.min(...list.map(c => c.y));
@@ -89,7 +89,7 @@ const generators = [
       prompt: `$f(x) = ${ctex(C.k, 0)}$, 구간 $[${C.a}, ${C.b}]$. 점을 끌어 이 구간에서 <b>최솟값</b>을 갖는 위치에 놓으세요.`,
       mount: el => createGraph(el, { width: 380, height: 280, x: [C.a - 0.8, C.b + 0.8], y: [C.m - pad, C.M + pad],
         points: [{ id: 'p', x: hi, color: COL.ink, draggable: true, on: f, min: C.a, max: C.b, snap: 0.05 }],
-        draw: (g, s) => { g.rect(C.a, g.Y[0], C.b - C.a, g.Y[1] - g.Y[0], 'rgba(61,123,217,0.07)'); g.fn(f, 'rgba(61,123,217,0.3)', 2); g.fn(f, COL.f, 3, null, C.a, C.b); return `x = ${fmt(s.points.p.x, 2)} · f(x) = ${fmt(f(s.points.p.x), 3)}`; } }),
+        draw: (g, s) => { g.rect(C.a, g.Y[0], C.b - C.a, g.Y[1] - g.Y[0], 'rgba(55,114,187,0.07)'); g.fn(f, 'rgba(55,114,187,0.3)', 2); g.fn(f, COL.f, 3, null, C.a, C.b); return `x = ${fmt(s.points.p.x, 2)} · f(x) = ${fmt(f(s.points.p.x), 3)}`; } }),
       check: api => Math.abs(api.get().p - lo) < 0.06,
       expected: { get: () => ({ p: lo }) },
       hints: ['극소점만 보지 말고 끝점도 후보입니다.', `후보: 끝점 $${C.a}, ${C.b}$ 와 구간 안의 임계점`],
@@ -106,7 +106,7 @@ export default {
     { kind: 'hook', title: '먼저 예측해 보기',
       html: '<p>등산로의 한 구간에서 가장 높은 지점을 찾으려면 봉우리만 보면 될까요? 구간이 오르막 중간에서 끝난다면, 가장 높은 곳은 어디일까요?</p>' },
     { kind: 'explore', title: '후보를 모두 비교하기',
-      html: `<p>주황 끝점 $a$, $b$ 를 끌어 구간을 바꿔 보세요. 회색 빈 점은 후보(끝점과 구간 안의 임계점)이고, 초록은 최댓값, 빨강은 최솟값입니다. 최댓값이 <b>끝점</b>으로 옮겨 가는 구간을 찾아보세요.</p>`,
+      html: `<p>보라 끝점 $a$, $b$ 를 끌어 구간을 바꿔 보세요. 회색 빈 점은 후보(끝점과 구간 안의 임계점)이고, 초록은 최댓값, 주황은 최솟값입니다. 최댓값이 <b>끝점</b>으로 옮겨 가는 구간을 찾아보세요.</p>`,
       mount: el => createGraph(el, { x: [-2.4, 3.2], y: [-2.5, 4],
         points: [{ id: 'a', x: -1.6, color: COL.sec, label: 'a', draggable: true, on: F }, { id: 'b', x: 2.6, color: COL.sec, label: 'b', draggable: true, on: F }],
         draw: closedDraw }) },

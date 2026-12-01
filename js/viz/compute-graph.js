@@ -1,4 +1,4 @@
-// 계산 그래프 위젯: 노드마다 순전파 값(파랑)과 역전파 기울기(빨강)를 한 단계씩 보여 준다.
+// 계산 그래프 위젯: 노드마다 순전파 값(검정)과 역전파 기울기(주황)를 한 단계씩 보여 준다.
 // createComputeGraph(root, {
 //   width, height,
 //   nodes: [
@@ -12,6 +12,7 @@
 // })
 // 단계: 1..F = 연산 노드 순전파, F+1 = 출력 기울기 1로 시작, 그 뒤 출력부터 거꾸로 노드마다 입력에 기울기를 보낸다(+= 누적).
 // api: { state, redraw(), values(), grads(), setStep(k), get(), total }
+import { P as PAL } from './palette.js';
 import { COL, fmt } from './graph.js';
 import { renderMath } from '../core/katex-render.js';
 
@@ -84,7 +85,7 @@ export function createComputeGraph(root, opts) {
       const iv = byId[i];
       return `$\\dfrac{\\partial ${L}}{\\partial ${iv.name}} \\mathrel{+}= ${fmt(v.g[n.id])} \\times ${fmt(v.local[n.id][j])}$`;
     });
-    return `<b>역전파</b> ${step - F - 1}/${F}: $${n.name}$의 기울기를 입력으로 보냄<br>(위 기울기 × 국소 미분)<br>${lines.join('<br>')}${step === total ? '<br>✅ 모든 기울기 완성' : ''}`;
+    return `<b>역전파</b> ${step - F - 1}/${F}: $${n.name}$의 기울기를 입력으로 보냄<br>(위 기울기 × 국소 미분)<br>${lines.join('<br>')}${step === total ? '<br><i class="ic ok"></i>모든 기울기 완성' : ''}`;
   }
 
   function draw() {
@@ -104,9 +105,9 @@ export function createComputeGraph(root, opts) {
       if (hot) { // 국소 미분 표시
         const mx = (s[0] + e[0]) / 2, my = (s[1] + e[1]) / 2;
         const txt = `×${fmt(v.local[n.id][j])}`;
-        ctx.font = `bold ${12 * R}px system-ui`;
+        ctx.font = `bold ${12 * R}px Geist, Pretendard, system-ui`;
         const tw = ctx.measureText(txt).width + 8 * R;
-        ctx.fillStyle = '#fff'; ctx.fillRect(mx - tw / 2, my - 9 * R, tw, 18 * R);
+        ctx.fillStyle = PAL.bg; ctx.fillRect(mx - tw / 2, my - 9 * R, tw, 18 * R);
         ctx.fillStyle = COL.tan; ctx.fillText(txt, mx, my);
       }
     });
@@ -115,17 +116,17 @@ export function createComputeGraph(root, opts) {
       const [x, y] = P(n);
       const done = v.shownVal.has(n.id), isNext = !n.input && state.step <= F && ops[state.step - 1] === n;
       ctx.beginPath(); ctx.arc(x, y, RAD * R, 0, 7);
-      ctx.fillStyle = n.input ? '#eef4fd' : '#fff'; ctx.fill();
+      ctx.fillStyle = n.input ? PAL.node : PAL.bg; ctx.fill();
       ctx.lineWidth = (isNext || v.active === n ? 3.5 : 2) * R; ctx.strokeStyle = v.active === n ? COL.tan : isNext ? COL.f : COL.ink; ctx.stroke();
-      ctx.fillStyle = COL.ink; ctx.font = `bold ${(n.input ? 16 : 18) * R}px system-ui`;
+      ctx.fillStyle = COL.ink; ctx.font = `bold ${(n.input ? 16 : 18) * R}px Geist, Pretendard, system-ui`;
       ctx.fillText(n.input ? n.name : n.op, x, y + R);
-      ctx.font = `bold ${12 * R}px system-ui`;
+      ctx.font = `bold ${12 * R}px Geist, Pretendard, system-ui`;
       ctx.fillStyle = COL.f;
       ctx.fillText(`${n.input ? '' : n.name + ' = '}${done ? fmt(v.val[n.id]) : '?'}`, x, y + (RAD + 13) * R);
       if (v.shownGrad.has(n.id)) { ctx.fillStyle = COL.df; ctx.fillText(`∂${L}/∂${n.name} = ${fmt(v.g[n.id])}`, x, y - (RAD + 12) * R); }
     }
     const ro = root.querySelector('.readout');
-    ro.innerHTML = `${describe(state.step, v)}<br><span class="muted"><span style="color:${COL.f}">파랑</span> = 값(순전파), <span style="color:${COL.df}">빨강</span> = 기울기 $\\partial ${L}/\\partial(\\cdot)$</span>`;
+    ro.innerHTML = `${describe(state.step, v)}<br><span class="muted"><span style="color:${COL.f}">검정</span> = 값(순전파), <span style="color:${COL.df}">주황</span> = 기울기 $\\partial ${L}/\\partial(\\cdot)$</span>`;
     renderMath(ro);
     for (const el of root.querySelectorAll('[data-out]')) el.textContent = state[el.dataset.out];
   }
@@ -154,5 +155,6 @@ export function createComputeGraph(root, opts) {
     const x = parseFloat(el.value); if (Number.isFinite(x)) { state[el.dataset.in] = x; api.redraw(); }
   });
   api.redraw();
+  if (typeof document !== "undefined") document.fonts?.ready?.then(() => api.redraw()); // 웹폰트 로드 후 캔버스 글자 다시 그리기
   return api;
 }
