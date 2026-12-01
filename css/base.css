@@ -404,3 +404,19 @@ body.home .course-card, body.home .continue { border-color: transparent; box-sha
 :root.dark body.home .course-card, :root.dark body.home .continue { box-shadow: none; }
 body.home .course-card:hover { border-color: var(--faint); }
 body.home .course-card.order { border: 1px dashed var(--faint); }
+/* 카드 호버: codecademy.com 카드처럼 오른쪽 위로 떠오르며 왼쪽 아래에 각진 단색 그림자 */
+body.home .course-card, body.home .continue, .course-card {
+  transition: transform .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s cubic-bezier(.2,.7,.3,1), border-color .18s;
+  box-shadow: 0 0 0 0 var(--fg);
+}
+body.home .course-card:hover, body.home .course-card:focus-visible, .course-card:hover {
+  transform: translate(4px, -4px);
+  box-shadow: -4px 4px 0 0 var(--fg);
+  border-color: var(--fg);
+}
+body.home .course-card:active { transform: translate(1px, -1px); box-shadow: -1px 1px 0 0 var(--fg); }
+body.home .course-card.soon:hover { box-shadow: -4px 4px 0 0 var(--faint); border-color: var(--faint); }
+@media (prefers-reduced-motion: reduce) {
+  body.home .course-card, .course-card { transition: none; }
+  body.home .course-card:hover, .course-card:hover { transform: none; }
+}
