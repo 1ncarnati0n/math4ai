@@ -9,7 +9,7 @@
 
 :root {
   --bg: #fcfaf7; --fg: #141312; --muted: #66625e; --faint: #b3b0ac; --line: #e6e3df;
-  --surface: #f3f0ec; --overlay: #fff; --accent: #3772bb; --accent-soft: rgba(55,114,187,.08);
+  --surface: #f3f0ec; --overlay: #fff; --card: #ffffff; --accent: #3772bb; --accent-soft: rgba(55,114,187,.08);
   --ok: #3b7349; --bad: #b4513a; --warn: #7d6019;
   --sans: "Geist", "Pretendard", system-ui, -apple-system, sans-serif;
   --mono: "Geist Mono", "Pretendard", ui-monospace, monospace;
@@ -19,7 +19,7 @@
 }
 :root.dark {
   --bg: #131110; --fg: #f4f2f0; --muted: #86827e; --faint: #5b5854; --line: #262422;
-  --surface: #1b1917; --overlay: #1b1917; --accent: #69a1e8; --accent-soft: rgba(105,161,232,.10);
+  --surface: #1b1917; --overlay: #1b1917; --card: #1f1c1a; --accent: #69a1e8; --accent-soft: rgba(105,161,232,.10);
   --ok: #7fb48a; --bad: #e07a5f; --warn: #d0ac5a;
   color-scheme: dark;
 }
@@ -392,3 +392,15 @@ main.card-stage { padding-top: 2.2rem; }
 .hint { display: flex; gap: .5rem; align-items: flex-start; }
 .hint > .ic { flex: none; margin: .32em 0 0; }
 .card-bar .verdict .ic { margin-right: .35rem; }
+
+/* 메인 과목 카드·이어서 학습 카드: 배경보다 밝은 면으로 구분 */
+.course-card, .continue { background: var(--card); border-color: color-mix(in srgb, var(--line) 70%, var(--card)); }
+.course-card:hover { background: var(--card); }
+.course-card.order { background: transparent; }
+/* 메인 페이지: 배경을 한 단계 낮춰 과목 카드(흰 면)가 떠 보이게 */
+body.home { --bg: #f3f0ea; }
+:root.dark body.home { --bg: #0e0c0b; }
+body.home .course-card, body.home .continue { border-color: transparent; box-shadow: 0 1px 0 rgba(20,19,18,.04); }
+:root.dark body.home .course-card, :root.dark body.home .continue { box-shadow: none; }
+body.home .course-card:hover { border-color: var(--faint); }
+body.home .course-card.order { border: 1px dashed var(--faint); }
