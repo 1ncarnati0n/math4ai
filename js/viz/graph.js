@@ -92,7 +92,7 @@ export function createGraph(root, opts) {
 
   function grid() {
     const step = niceStep((X[1] - X[0]) / 10), stepY = niceStep((Y[1] - Y[0]) / 8);
-    ctx.font = `${11 * R}px Geist, Pretendard, system-ui`; ctx.fillStyle = COL.axis;
+    ctx.font = `${12 * R}px Geist, Pretendard, system-ui`; ctx.fillStyle = PAL.tick; // 눈금 숫자는 축선보다 진하게(대비 4.5:1)
     for (let x = Math.ceil(X[0] / step) * step; x <= X[1] + 1e-9; x += step) {
       g.segment(x, Y[0], x, Y[1], Math.abs(x) < 1e-9 ? COL.axis : COL.grid, 1);
       if (Math.abs(x) > 1e-9) { const [px] = P(x, 0); ctx.fillText(+x.toFixed(6), px + 3 * R, Math.min(H * R - 4 * R, Math.max(12 * R, sy(0) + 13 * R))); }

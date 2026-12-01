@@ -8,9 +8,9 @@
 @font-face { font-family: "Pretendard"; src: url("../vendor/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
 
 :root {
-  --bg: #fcfaf7; --fg: #141312; --muted: #8a8784; --faint: #b3b0ac; --line: #e6e3df;
+  --bg: #fcfaf7; --fg: #141312; --muted: #66625e; --faint: #b3b0ac; --line: #e6e3df;
   --surface: #f3f0ec; --overlay: #fff; --accent: #3772bb; --accent-soft: rgba(55,114,187,.08);
-  --ok: #4f8a5b; --bad: #b4513a; --warn: #a8822b;
+  --ok: #3b7349; --bad: #b4513a; --warn: #7d6019;
   --sans: "Geist", "Pretendard", system-ui, -apple-system, sans-serif;
   --mono: "Geist Mono", "Pretendard", ui-monospace, monospace;
   --serif: "MaruBuri", "Pretendard", serif; /* 본문(읽는 글): 마루부리 */
@@ -370,3 +370,25 @@ main.card-stage { padding-top: 2.2rem; }
 .card-fig.viz canvas, .card-q .q-viz.viz canvas { max-height: 44vh; }
 .card-fig.viz { gap: .6rem; }
 .card-fig .viz-controls { gap: .4rem 1rem; }
+
+/* ---------- 가시성(대비·크기) 보강: 라이트 모드 흐린 글자 4.5:1 이상, 라벨 13px 이상 ---------- */
+.card-tag, .check .check-head, .prob-head, .course-card .kicker, .unit-head .kicker, .continue .label { font-size: 13px; }
+.badge { font-size: 12px; }
+.node-label .sub { font-size: 13px; }
+.card-bar button.ghost { color: var(--muted); font-weight: 500; padding: .7rem .9rem; }
+.card-bar button.ghost:hover { color: var(--fg); }
+.progress span { height: 7px; }
+.progress span.nav::before { content: ''; position: absolute; inset: -8px 0; } /* 누르기 쉬운 영역 */
+.katex { font-size: 1.08em; } /* 마루부리 본문과 수식 크기 균형 */
+.readout { font-size: 15px; }
+.q-hints .hint, .card .hint { font-size: 16px; }
+.note > b:first-child { font-size: 14px; }
+.tiles .choice { font-size: 17px; }
+/* 한글 태그는 고정폭 글꼴·넓은 자간이면 띄엄띄엄 보이므로 산세리프로 */
+.card-tag, .section .tag, .check .check-head, .prob-head, .continue .label, .unit-head .kicker, .course-card .kicker, .sec-title {
+  font-family: var(--sans); font-weight: 600; letter-spacing: .02em; text-transform: none; }
+.card-tag { color: var(--accent); }
+/* 힌트: 아이콘과 글을 한 줄에 정렬 */
+.hint { display: flex; gap: .5rem; align-items: flex-start; }
+.hint > .ic { flex: none; margin: .32em 0 0; }
+.card-bar .verdict .ic { margin-right: .35rem; }

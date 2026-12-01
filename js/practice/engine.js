@@ -64,7 +64,7 @@ function renderProblem(root, p, { head, render, onNext }) {
   root.querySelector('[data-a=hint]')?.addEventListener('click', () => {
     if (hintsShown >= p.hints.length) return;
     tried = true; // 힌트를 보면 첫 시도 정답으로 치지 않는다
-    root.querySelector('.prob-hints').insertAdjacentHTML('beforeend', `<div class="hint"><i class="ic hint"></i>${p.hints[hintsShown++]}</div>`);
+    root.querySelector('.prob-hints').insertAdjacentHTML('beforeend', `<div class="hint"><i class="ic hint"></i><span>${p.hints[hintsShown++]}</span></div>`);
     render?.(root);
   });
   let firstTry = null;

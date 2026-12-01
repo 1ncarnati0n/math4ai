@@ -35,7 +35,7 @@ export function mountQuestion(el, q, { render, onSubmit, showPrompt = true } = {
     showHint() {
       if (shown >= hints.length) return false;
       const box = el.querySelector('.q-hints');
-      box.insertAdjacentHTML('beforeend', `<div class="hint"><i class="ic hint"></i>${hints[shown++]}</div>`);
+      box.insertAdjacentHTML('beforeend', `<div class="hint"><i class="ic hint"></i><span>${hints[shown++]}</span></div>`);
       render?.(box.lastElementChild);
       return true;
     },
