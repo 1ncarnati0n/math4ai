@@ -73,7 +73,7 @@ function ivtDraw(g, s) {
   g.hline(0, COL.axis, 1, null);
   g.rect(s.lo, -6, s.hi - s.lo, 12, PAL.violetSoft);
   g.dot(s.lo, f(s.lo), COL.df, 6); g.dot(s.hi, f(s.hi), COL.ddf, 6);
-  return `구간 [${fmt(s.lo, 5)}, ${fmt(s.hi, 5)}] (폭 ${fmt(s.hi - s.lo, 5)})<br>${c(COL.df, `f(왼끝) = ${fmt(f(s.lo))}`)} &lt; 0 &lt; ${c(COL.ddf, `f(오른끝) = ${fmt(f(s.hi))}`)}<br><span class="muted">부호가 바뀌는 구간 안에는 반드시 근이 있습니다.</span>`;
+  return `구간 [${fmt(s.lo, 5)}, ${fmt(s.hi, 5)}] (폭 ${fmt(s.hi - s.lo, 5)}) · ${c(COL.df, `f(왼끝) = ${fmt(f(s.lo))}`)} &lt; 0 &lt; ${c(COL.ddf, `f(오른끝) = ${fmt(f(s.hi))}`)}<br><span class="muted">부호가 바뀌는 구간 안에는 반드시 근이 있습니다.</span>`;
 }
 
 // 풀이 예제 1의 그래프: x² (x<1), 2x − 1 (x≥1)
@@ -219,12 +219,15 @@ export default {
 
     { tag: '일반화', title: '불연속의 세 종류',
       html: `<p>세 조건 중 어느 것이 깨지느냐에 따라 불연속을 세 가지로 나눕니다. 모양을 바꿔 가며 보세요.</p>
-        <p><b>${term('제거 가능한 불연속', 'removable discontinuity')}</b>: 극한은 있는데 함숫값이 없거나 다릅니다(구멍). 그 점 하나만 고치면 연속이 됩니다.</p>
-        <p><b>${term('점프 불연속', 'jump discontinuity')}</b>: 좌극한과 우극한이 각각 유한하지만 서로 다릅니다. 한 점을 고쳐서는 이을 수 없습니다.</p>
-        <p><b>${term('무한 불연속', 'infinite discontinuity')}</b>: 값이 $\\pm\\infty$ 로 커집니다. 그래프에 수직 점근선이 생깁니다.</p>`,
+        <p><b>${term('제거 가능한 불연속', 'removable discontinuity')}</b>: 극한은 있는데 함숫값이 없거나 다릅니다(구멍). 그 점 하나만 고치면 연속이 됩니다.</p>`,
       mount: el => createGraph(el, { x: [-1, 3], y: [-1, 4], width: 460, height: 280, state: { which: 'hole' },
         controls: '<label class="row">종류 <select data-s="which"><option value="hole">제거 가능(구멍)</option><option value="jump">점프</option><option value="inf">무한</option></select></label>',
-        view: s => ({ x: [-1, 3], y: DISC[s.which].y }), draw: discDraw }),
+        view: s => ({ x: [-1, 3], y: DISC[s.which].y }), draw: discDraw }) },
+
+    { tag: '일반화', title: '점프 불연속과 무한 불연속',
+      html: `<p>앞 카드의 그림에서 "점프"와 "무한"을 고르면 나머지 두 종류가 보입니다.</p>
+        <p><b>${term('점프 불연속', 'jump discontinuity')}</b>: 좌극한과 우극한이 각각 유한하지만 서로 다릅니다. 한 점을 고쳐서는 이을 수 없습니다.</p>
+        <p><b>${term('무한 불연속', 'infinite discontinuity')}</b>: 값이 $\\pm\\infty$ 로 커집니다. 그래프에 수직 점근선이 생깁니다.</p>`,
       check: { kind: 'choice', answer: 0, expected: '0',
         choices: ['제거 가능한 불연속', '점프 불연속', '무한 불연속', '연속이다'],
         prompt: '$f(x) = \\dfrac{x^2 - 4}{x - 2}$ 는 $x = 2$ 에서 어떤 불연속인가?',
@@ -238,18 +241,24 @@ export default {
 
     { tag: '일반화', title: '중간값 정리',
       html: `<p>구간에서 연속인 함수에는 강력한 성질이 있습니다. ${term('중간값 정리', 'intermediate value theorem')}는 이렇게 말합니다. "$f$ 가 닫힌 구간 $[a, b]$ 에서 연속이고 $k$ 가 $f(a)$ 와 $f(b)$ 사이의 값이면, $f(c) = k$ 인 $c$ 가 $[a, b]$ 안에 적어도 하나 있다."</p>
-        <p>그래프로 보면 당연합니다. 끊기지 않는 곡선이 높이 $f(a)$ 에서 출발해 높이 $f(b)$ 에 도착하려면, 그 사이의 모든 높이를 한 번은 지나야 합니다. 슬라이더로 ${c(COL.tan, '가로선')}의 높이 $k$ 를 바꿔 보며 ${c(COL.df, '만나는 점')}이 항상 생기는지 보세요. 두 개 이상 생길 수도 있습니다.</p>`,
+        <p>그래프로 보면 당연합니다. 끊기지 않는 곡선이 높이 $f(a)$ 에서 출발해 높이 $f(b)$ 에 도착하려면, 그 사이의 모든 높이를 한 번은 지나야 합니다. 다음 카드에서 그림으로 확인해 봅시다.</p>` },
+
+    { tag: '일반화', title: '중간값 정리를 그림으로',
+      html: `<p>슬라이더로 ${c(COL.tan, '가로선')}의 높이 $k$ 를 바꿔 보며 ${c(COL.df, '만나는 점')}이 항상 생기는지 보세요. 두 개 이상 생길 수도 있습니다.</p>`,
       mount: el => createGraph(el, { x: [-2.5, 2.5], y: [-2, 4], width: 460, height: 300, state: { k: 1 },
         controls: '<label class="row">k <input type="range" min="-1.5" max="3.5" step="0.05" data-s="k"><b data-out="k"></b></label>', draw: ivtLineDraw }) },
 
     { tag: '직접 해 보기', title: '중간값 정리로 근 찾기: 이분법',
-      html: `<p>중간값 정리를 $k = 0$ 에 쓰면 "연속함수의 부호가 바뀌는 구간에는 근이 있다"가 됩니다. 이것으로 근을 실제로 찾을 수 있습니다.</p>
-        <p>$f(x) = x^3 - x - 1$ 은 연속이고 $f(1) = -1 \\lt 0$, $f(2) = 5 \\gt 0$ 이므로 $[1, 2]$ 에 근이 있습니다. <b>반으로 나누기</b>를 누를 때마다 가운데 점의 부호를 보고, ${c(COL.df, '음수인 끝')}과 ${c(COL.ddf, '양수인 끝')}이 유지되도록 절반만 남깁니다. 이 방법을 ${term('이분법', 'bisection method')}이라고 합니다.</p>`,
+      html: `<p>$f(x) = x^3 - x - 1$ 은 연속이고 $f(1) = -1 \\lt 0$, $f(2) = 5 \\gt 0$ 이므로, 중간값 정리를 $k = 0$ 에 쓰면 $[1, 2]$ 에 근이 있습니다.</p>
+        <p><b>반으로 나누기</b>를 누를 때마다 가운데 점의 부호를 보고 ${c(COL.df, '음수인 끝')}과 ${c(COL.ddf, '양수인 끝')}이 유지되도록 절반만 남깁니다.</p>`,
       mount: el => createGraph(el, { x: [0, 2.5], y: [-3, 6], state: { lo: 1, hi: 2 }, controls: '<button data-act="half">반으로 나누기</button><button data-act="reset">처음으로</button>', draw: ivtDraw,
         actions: {
           half: api => { const s = api.state, f = x => x ** 3 - x - 1, m = (s.lo + s.hi) / 2; if (f(m) < 0) s.lo = m; else s.hi = m; api.redraw(); },
           reset: api => { api.state.lo = 1; api.state.hi = 2; api.redraw(); },
-        } }),
+        } }) },
+
+    { tag: '직접 해 보기', title: '이분법을 손으로 두 번',
+      html: `<p>앞 카드처럼 부호가 바뀌는 구간을 절반씩 줄여 근을 실제로 찾는 방법을 ${term('이분법', 'bisection method')}이라고 합니다. 손으로 따라가 봅시다. $f(x) = x^3 - x - 1$, 시작 구간은 $[1, 2]$ 이고, 가운데 점의 부호가 음수이면 그 점이 새 왼쪽 끝, 양수이면 새 오른쪽 끝이 됩니다.</p>`,
       check: { kind: 'numeric', answer: 1.25, tol: 1e-9, expected: '1.25',
         prompt: '$[1, 2]$ 에서 시작해 두 번 반으로 나누면 구간은 $[\\,?\\,, 1.5]$ 가 됩니다. 왼쪽 끝은?',
         hint: '첫 번째: $f(1.5) = 0.875 \\gt 0$ 이므로 $[1, 1.5]$. 두 번째 가운데 점은 1.25입니다. $f(1.25)$ 의 부호는?',

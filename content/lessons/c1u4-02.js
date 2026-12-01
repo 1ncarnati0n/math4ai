@@ -233,7 +233,10 @@ export default {
         <p>"끝없이"는 현실과 맞지 않습니다. 실제 사다리는 바닥 가까이에서 벽을 떠납니다. 식이 틀린 것이 아니라 "꼭대기가 벽에 붙어 있다"는 가정이 깨진 것입니다. 관계식이 성립하는 범위 안에서만 결론을 믿어야 합니다.</p>`,
       mount: el => createGraph(el, { x: [-0.2, 5.2], y: [-0.5, 6], width: 460, height: 280,
         draw: g => { g.fn(ratio, COL.df, 2.5, null, 0, 4.995); g.hline(1, COL.gray, 1.5); g.dot(5 / Math.SQRT2, 1, COL.f, 5); g.text(5 / Math.SQRT2, 1, 'x = y', COL.f);
-          return `${c(COL.df, '$\\frac{x}{y}$')}: 꼭대기가 발보다 몇 배 빠른가`; } }),
+          return `${c(COL.df, '$\\frac{x}{y}$')}: 꼭대기가 발보다 몇 배 빠른가`; } }) },
+
+    { tag: '일반화', title: '발이 4 m에 있을 때',
+      html: '<p>공식 $\\frac{dy}{dt} = -\\frac{x}{y}\\cdot\\frac{dx}{dt}$ 에 한 순간의 값을 넣어 봅시다. 앞 카드의 그래프에서 $x$ 가 $3.54$ 보다 크면 꼭대기가 발보다 빠르다는 것도 함께 떠올려 보세요.</p>',
       check: { kind: 'numeric', answer: -1.3333, tol: 0.01, expected: '-4/3',
         prompt: '발이 1 m/s 로 멀어지고 발이 벽에서 $x = 4$ m 일 때, 꼭대기의 속도 $\\frac{dy}{dt}$ (m/s)는? (분수로 써도 됩니다)',
         hint: '그 순간 $y = \\sqrt{25 - 16}$ 입니다. $\\frac{dy}{dt} = -\\frac{x}{y}\\frac{dx}{dt}$ 에 넣으세요.',
@@ -250,12 +253,15 @@ export default {
       ] },
 
     { tag: '직접 해 보기', title: '퍼지는 물결: 넓이와 반지름',
-      html: `<p>연못에 돌을 던지면 원형 물결이 퍼집니다. 넓이 $A = \\pi r^2$ 을 $t$ 로 미분하면 $$\\frac{dA}{dt} = 2\\pi r\\,\\frac{dr}{dt}$$ 입니다. 이 식을 그림으로 읽어 봅시다.</p>
-        <p>반지름이 $\\Delta r$ 만큼 커지면 넓이는 ${c(COL.tan, '얇은 고리')}만큼 늘어납니다. 고리를 펴면 길이가 둘레 $2\\pi r$, 두께가 ${c(COL.df, '$\\Delta r$')} 인 띠와 거의 같습니다. 그래서 늘어난 넓이 $\\approx 2\\pi r\\,\\Delta r$ 이고, 시간으로 나누면 위 식이 됩니다. 슬라이더로 두께를 줄여 차이가 사라지는 것을 확인하세요.</p>`,
+      html: `<p>연못에 퍼지는 원형 물결의 넓이 $A = \\pi r^2$ 이 어떻게 늘어나는지 봅시다.</p>
+        <p>반지름이 $\\Delta r$ 만큼 커지면 넓이는 ${c(COL.tan, '얇은 고리')}만큼 늘어납니다. 고리를 펴면 길이가 둘레 $2\\pi r$, 두께가 ${c(COL.df, '$\\Delta r$')} 인 띠와 거의 같아서, 늘어난 넓이 $\\approx 2\\pi r\\,\\Delta r$ 입니다. 두께를 줄이며 차이가 사라지는지 보세요.</p>`,
       mount: el => createGraph(el, { x: [-5, 5], y: [-3.5, 3.5], width: 460, height: 322, state: { r: 2, dr: 0.5 },
         controls: `<label class="row">반지름 r <input type="range" min="0.5" max="3" step="0.1" data-s="r"><b data-out="r"></b></label>
           <label class="row">두께 Δr <input type="range" min="0.01" max="1" step="0.01" data-s="dr"><b data-out="dr"></b></label>`,
-        draw: ringDraw }),
+        draw: ringDraw }) },
+
+    { tag: '직접 해 보기', title: '넓이가 일정하게 늘면',
+      html: `<p>넓이 $A = \\pi r^2$ 을 $t$ 로 미분하면 $$\\frac{dA}{dt} = 2\\pi r\\,\\frac{dr}{dt}$$ 입니다. 앞 카드의 그림에서 본 "늘어난 넓이 $\\approx 2\\pi r\\,\\Delta r$"을 시간으로 나눈 것과 같습니다.</p>`,
       check: { kind: 'choice', answer: 2, expected: '2',
         choices: ['점점 빨라진다', '일정하다', '점점 느려진다', '처음엔 느려지다가 나중엔 빨라진다'],
         prompt: '물결의 넓이가 <b>일정한 비율</b>로 늘어난다면($\\frac{dA}{dt}$ 일정), 반지름이 커지는 속력 $\\frac{dr}{dt}$ 는?',
@@ -263,10 +269,13 @@ export default {
         why: '분자는 일정한데 둘레 $2\\pi r$ 은 계속 커지므로 $\\frac{dr}{dt}$ 는 줄어듭니다. 같은 넓이를 더 긴 둘레에 고르게 펴 바르면 두께가 얇아지는 것과 같습니다.' } },
 
     { tag: '일반화', title: '부풀어 오르는 풍선',
-      html: `<p>구 모양 풍선의 부피는 $V = \\frac43\\pi r^3$ 입니다. 같은 방법으로 $t$ 로 미분하면 $$\\frac{dV}{dt} = 4\\pi r^2\\,\\frac{dr}{dt}$$ 입니다. $4\\pi r^2$ 은 구의 겉넓이이므로, 물결과 똑같이 읽힙니다. 늘어난 부피 $\\approx$ ${c(COL.tan, '겉넓이')} × ${c(COL.df, '두께')}. 그림은 풍선을 반으로 자른 단면입니다.</p>
-        <p>이번에도 공기를 일정하게 넣으면 풍선이 커질수록 반지름은 점점 느리게 커집니다. 처음 불 때는 금방 부풀다가 나중에는 아무리 불어도 별로 커지지 않는 경험과 맞습니다.</p>`,
+      html: `<p>구 모양 풍선의 부피는 $V = \\frac43\\pi r^3$ 입니다. 그림은 풍선을 반으로 자른 단면입니다.</p>
+        <p>같은 방법으로 $t$ 로 미분하면 $$\\frac{dV}{dt} = 4\\pi r^2\\,\\frac{dr}{dt}$$ 입니다. $4\\pi r^2$ 은 구의 겉넓이라서 물결과 똑같이, 늘어난 부피 $\\approx$ ${c(COL.tan, '겉넓이')} × ${c(COL.df, '두께')} 로 읽힙니다.</p>`,
       mount: el => createGraph(el, { x: [-5, 5], y: [-3.5, 3.5], width: 420, height: 294, state: { r: 2.2, dr: 0.35 },
-        draw: g => { ringDraw(g, { r: 2.2, dr: 0.35 }); return `단면: 반지름 $r$ 인 구에 ${c(COL.df, '두께 $\\Delta r$')} 인 ${c(COL.tan, '껍질')}이 덧붙습니다.`; } }),
+        draw: g => { ringDraw(g, { r: 2.2, dr: 0.35 }); return `단면: 반지름 $r$ 인 구에 ${c(COL.df, '두께 $\\Delta r$')} 인 ${c(COL.tan, '껍질')}이 덧붙습니다.`; } }) },
+
+    { tag: '일반화', title: '공기를 일정하게 넣으면',
+      html: `<p>이번에도 공기를 일정하게 넣으면 풍선이 커질수록 반지름은 점점 느리게 커집니다. 처음 불 때는 금방 부풀다가 나중에는 아무리 불어도 별로 커지지 않는 경험과 맞습니다.</p>`,
       check: { kind: 'numeric', answer: 0.5, expected: '0.5',
         prompt: '풍선에 공기를 $8\\pi$ cm³/s 로 넣고 있습니다. 반지름이 2 cm 인 순간 $\\frac{dr}{dt}$ (cm/s)는?',
         hint: '$8\\pi = 4\\pi \\cdot 2^2 \\cdot \\frac{dr}{dt}$ 를 푸세요.',

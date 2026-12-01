@@ -42,7 +42,7 @@ function farDraw(g, s) {
   if (Number.isFinite(F.H)) g.hline(F.H, COL.df, 2);
   if (s.which === 'higher') { g.line(0, -1, 1, COL.df, 1.5, [6, 4]); g.vline(-1, COL.df, 1.5); }
   const X = 10 ** s.zoom;
-  return `$f(x) = ${F.tex}$<br>보이는 범위 x ∈ [${fmt(-X, 0)}, ${fmt(X, 0)}]<br>f(${fmt(X, 0)}) = <b>${fmt(F.f(X), 4)}</b><br><span class="muted">${F.note}</span>`;
+  return `$f(x) = ${F.tex}$<br>보이는 범위 x ∈ [${fmt(-X, 0)}, ${fmt(X, 0)}] · f(${fmt(X, 0)}) = <b>${fmt(F.f(X), 4)}</b><br><span class="muted">${F.note}</span>`;
 }
 
 // 1/x, 1/x² 은 x가 커지면 0으로 줄어든다
@@ -67,7 +67,7 @@ function crossDraw(g) {
   g.fn(f, COL.f, 2.5);
   g.hline(0, COL.df, 2, [6, 4]);
   g.dot(-0.4, 0, COL.tan, 6); g.text(-0.4, 0, 'x = −0.4', COL.tan);
-  return `${c(COL.df, '수평 점근선 $y = 0$')}을 ${c(COL.tan, '$x = -0.4$')}에서 가로지릅니다. 그래도 $x \\to \\pm\\infty$ 에서는 0에 다가갑니다.`;
+  return `${c(COL.df, '점근선 $y = 0$')}을 ${c(COL.tan, '$x = -0.4$')}에서 가로지르지만, $x \\to \\pm\\infty$ 에서는 0에 다가갑니다.`;
 }
 
 // AI: 시그모이드와 그 기울기
@@ -183,7 +183,7 @@ export default {
 
     { tag: '직접 해 보기', title: '멀리서 보기',
       html: `<p>함수를 고르고 "범위" 슬라이더로 그래프를 점점 멀리서 보세요. 가까이서는 구불구불하던 ${c(COL.f, '곡선')}이 멀어질수록 ${c(COL.df, '점근선')}과 구별되지 않게 됩니다.</p>
-        <p>세 함수는 분자와 분모의 차수 관계가 서로 다릅니다. 각각 어떤 선에 다가가는지 비교해 보세요.</p>`,
+        <p>세 함수는 분자와 분모의 차수 관계가 다릅니다. 각각 어떤 선에 다가가는지 비교해 보세요.</p>`,
       mount: el => createGraph(el, { state: { which: 'same', zoom: 1 },
         controls: `<label class="row">함수 <select data-s="which"><option value="same">같은 차수</option><option value="lower">분모 차수가 큼</option><option value="higher">분자 차수가 큼</option></select></label>
           <label class="row">범위 10^ <input type="range" min="0.7" max="3" step="0.05" data-s="zoom"></label>`, draw: farDraw,
@@ -229,8 +229,11 @@ export default {
     { tag: '일반화', title: '수직 점근선: 값이 무한히 커지는 곳',
       html: `<p>반대 방향의 무한대도 있습니다. $x$ 가 어떤 수 $a$ 에 다가갈 때 $f(x)$ 가 한없이 커지거나 작아지면 $\\lim_{x\\to a} f(x) = \\pm\\infty$ 로 쓰고, 직선 $x = a$ 를 ${term('수직 점근선', 'vertical asymptote')}이라고 합니다. 레슨 2에서 본 $\\frac{c}{0}$ 꼴이 바로 이 경우입니다.</p>
         <p>$\\frac{1}{x - 2}$ 는 $x$ 가 2보다 조금 크면 분모가 아주 작은 양수라 $+\\infty$ 로, 조금 작으면 아주 작은 음수라 $-\\infty$ 로 갑니다. 양쪽 부호가 다를 수 있으므로 한쪽 극한으로 나누어 확인합니다.</p>
-        <p>유리함수에서는 분모를 0으로 만드는 값이 후보입니다. 단, 분자와 약분되는 인수는 점근선이 아니라 구멍입니다.</p>`,
-      mount: el => createGraph(el, { x: [-2, 6], y: [-6, 6], width: 460, height: 280, draw: vertDraw }),
+`,
+      mount: el => createGraph(el, { x: [-2, 6], y: [-6, 6], width: 460, height: 280, draw: vertDraw }) },
+
+    { tag: '일반화', title: '수직 점근선 찾기',
+      html: `<p>유리함수에서는 분모를 0으로 만드는 값이 수직 점근선의 후보입니다. 단, 분자와 약분되는 인수는 점근선이 아니라 구멍입니다.</p>`,
       check: { kind: 'numeric', answer: 3, expected: '3',
         prompt: '$f(x) = \\dfrac{(x - 1)(x + 2)}{(x - 1)(x - 3)}$ 의 수직 점근선은 $x = ?$',
         hint: '분모를 0으로 만드는 값은 1과 3입니다. 이 중 약분되는 것은?',
@@ -238,9 +241,9 @@ export default {
 
     { tag: '흔한 오해', title: '점근선에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "그래프는 점근선을 절대 가로지르지 않는다"</b>
-          수평 점근선은 "끝에서 다가가는 선"일 뿐, 중간에서는 얼마든지 만날 수 있습니다. 위 그래프 $\\frac{5x + 2}{x^2 + 1}$ 은 점근선 $y = 0$ 을 $x = -0.4$ 에서 가로지릅니다. (수직 점근선은 함숫값이 정의되지 않는 곳이라 가로지르지 않습니다.)</div>
+          수평 점근선은 "끝에서 다가가는 선"일 뿐, 중간에서는 만날 수 있습니다. 위 그래프 $\\frac{5x + 2}{x^2 + 1}$ 은 $y = 0$ 을 $x = -0.4$ 에서 가로지릅니다. 수직 점근선은 함숫값이 정의되지 않는 곳이라 가로지르지 않습니다.</div>
         <div class="note warn"><b>오해 2. "분모가 0이 되는 곳은 모두 수직 점근선이다"</b>
-          약분되는 인수가 만든 0은 구멍입니다. 먼저 약분한 뒤에도 분모가 0이 되는 곳만 점근선입니다.</div>`,
+          약분되는 인수가 만든 0은 구멍입니다. 약분한 뒤에도 분모가 0인 곳만 점근선입니다.</div>`,
       mount: el => createGraph(el, { x: [-8, 8], y: [-3, 3], width: 460, height: 260, draw: crossDraw }) },
 
     { tag: '흔한 오해', title: '무한대 계산에 대한 오해',
@@ -267,13 +270,16 @@ export default {
         '점검: $x = -1000$ 이면 $\\frac{-1999}{\\sqrt{1000001}} \\approx -1.999$. 부호를 무시하고 $x$ 로 나눴다면 2라는 틀린 답이 나옵니다. $x \\to +\\infty$ 에서는 2이므로, 이 함수는 수평 점근선이 $y = 2$, $y = -2$ 두 개입니다.',
       ] },
 
-    { tag: 'AI 연결', title: '시그모이드의 포화와 학습률 스케줄',
+    { tag: 'AI 연결', title: '시그모이드의 포화',
       html: `<p>신경망의 활성화 함수 ${term('시그모이드', 'sigmoid')} $\\sigma(x) = \\dfrac{1}{1 + e^{-x}}$ 는 $x \\to \\infty$ 에서 $e^{-x} \\to 0$ 이라 1로, $x \\to -\\infty$ 에서 $e^{-x} \\to \\infty$ 라 0으로 갑니다. 수평 점근선이 $y = 1$, $y = 0$ 두 개입니다.</p>
         <p>입력이 커서 출력이 점근선에 붙어 버리면(포화) 입력을 조금 바꿔도 출력이 거의 변하지 않습니다. 즉 ${c(COL.df, '기울기')}가 0에 가까워져 학습 신호가 사라집니다. 이것이 <b>기울기 소실</b> 문제이고, 요즘 신경망이 ReLU 같은 다른 활성화 함수를 주로 쓰는 이유 중 하나입니다.</p>
-        <p>또 학습률을 $\\eta_t = \\frac{\\eta_0}{1 + kt}$ 처럼 줄이는 스케줄은 $t \\to \\infty$ 에서 0으로 가서, 학습 후반에 걸음을 작게 해 한 점에 안정적으로 수렴하게 합니다.</p>`,
+`,
       mount: el => createGraph(el, { x: [-8, 8], y: [-0.2, 1.2], width: 460, height: 260,
         points: [{ id: 'P', x: 0, on: x => sig(x) * (1 - sig(x)), color: COL.df, label: 'P', draggable: true, hidden: true, min: -7.5, max: 7.5 }],
         controls: '', draw: sigDraw }) },
+
+    { tag: 'AI 연결', title: '학습률 스케줄도 0으로 다가간다',
+      html: `<p>무한대에서의 극한은 학습률을 정할 때도 쓰입니다. 학습률을 $\\eta_t = \\frac{\\eta_0}{1 + kt}$ 처럼 줄이는 스케줄은 $t \\to \\infty$ 에서 0으로 가서, 학습 후반에 걸음을 작게 해 한 점에 안정적으로 수렴하게 합니다.</p>` },
   ],
   extras: [
     { kind: 'rigor', title: '무한대 극한의 정의',

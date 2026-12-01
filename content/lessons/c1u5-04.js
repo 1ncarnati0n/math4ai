@@ -199,8 +199,9 @@ export default {
       mount: el => {
         el.style.display = 'flex'; el.style.flexWrap = 'wrap'; el.style.gap = '0.5rem';
         const left = document.createElement('div'), right = document.createElement('div');
+        el.style.justifyContent = 'center'; left.style.flex = '0 0 220px'; right.style.flex = '0 1 400px'; right.style.minWidth = '0'; // 두 그림을 한 줄에
         el.append(left, right);
-        const sheet = createGraph(left, { width: 240, height: 240, x: [-1.5, 13.5], y: [-1.5, 13.5], state: { x: 3 }, draw: (g, s) => { sheetDraw(g, s.x); return `높이 x = ${fmt(s.x, 2)}`; } });
+        const sheet = createGraph(left, { width: 220, height: 220, x: [-1.5, 13.5], y: [-1.5, 13.5], state: { x: 3 }, draw: (g, s) => { sheetDraw(g, s.x); return `높이 x = ${fmt(s.x, 2)}`; } });
         return createGraph(right, { width: 400, height: 300, x: [-0.4, 6.4], y: [-14, 150], state: { x: 3 },
           points: [{ id: 'p', x: 3, color: COL.ink, draggable: true, on: V, min: 0, max: 6 }],
           controls: '<label class="row">x <input type="range" min="0" max="6" step="0.01" data-s="x"></label>',
@@ -230,7 +231,10 @@ export default {
         <p>제약식을 $y = 10 - x$ 로 풀어 목적함수에 넣으면 $A(x) = x(10 - x)$, 한 변수 함수가 됩니다. 슬라이더로 $x$ 를 바꿔 넓이가 어떻게 변하는지 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 10.5], y: [-3, 30], width: 460, height: 260, state: { x: 2 },
         controls: '<label class="row">가로 x <input type="range" min="0" max="10" step="0.05" data-s="x"><b data-out="x"></b></label>',
-        draw: rectDraw }),
+        draw: rectDraw }) },
+
+    { tag: '일반화', title: '한 변수 함수로 바꾼 뒤 미분하기',
+      html: `<p>이제 한 변수 함수 $A(x) = x(10 - x)$ 를 정의역 $[0, 10]$ 에서 최대로 만들면 됩니다. 앞 카드의 그림에서 본 봉우리를 미분으로 정확히 찾아보세요.</p>`,
       check: { kind: 'numeric', answer: 25, expected: '25',
         prompt: '둘레가 20 인 직사각형의 넓이의 최댓값은?',
         hint: '$A(x) = 10x - x^2$ 을 미분해 $A\'(x) = 0$ 인 $x$ 를 구하세요. 정의역은 $[0, 10]$.',
@@ -249,7 +253,10 @@ export default {
     { tag: '일반화', title: '정의역이 열려 있거나 끝이 없을 때',
       html: `<p>정의역이 $x > 0$ 처럼 열려 있거나 끝이 없으면 닫힌 구간 방법을 쓸 수 없습니다. 비교할 끝점이 없기 때문입니다. 이때 자주 쓰는 원리가 있습니다.</p>
         <p class="big-idea">연속함수의 정의역 안에 임계점이 <b>하나뿐</b>이고 그곳이 극소이면, 그곳이 최솟값이다. (극대이면 최댓값)</p>
-        <p>이유는 그림으로 보입니다. 극소에서 올라가기 시작한 곡선이 다른 곳에서 더 낮아지려면 어딘가에서 다시 내려와야 하고, 그러려면 봉우리(또 하나의 임계점)가 필요합니다. 임계점이 하나뿐이니 그럴 수 없습니다. 그림의 $f(x) = x + \\dfrac9x$ 는 $x > 0$ 에서 임계점이 $x = 3$ 하나뿐입니다.</p>`,
+        <p>이유는 이렇습니다. 극소에서 올라가기 시작한 곡선이 다른 곳에서 더 낮아지려면 어딘가에서 다시 내려와야 하고, 그러려면 봉우리(또 하나의 임계점)가 필요합니다. 임계점이 하나뿐이니 그럴 수 없습니다.</p>` },
+
+    { tag: '일반화', title: '임계점이 하나뿐인 예',
+      html: `<p>그림의 $f(x) = x + \\dfrac9x$ 는 $x > 0$ 에서 임계점이 $x = 3$ 하나뿐입니다. 점을 끌어 접선 기울기의 부호를 확인해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 9], y: [-1, 14], width: 460, height: 260,
         points: [{ id: 'p', x: 1.2, color: COL.ink, draggable: true, on: h9, min: 0.4, max: 9 }],
         draw: (g, s) => { g.fn(h9, COL.f, 2.5, null, 0.3, 9); g.tangent(h9, s.points.p.x, COL.tan, 1.5); g.dot(3, 6, COL.sec, 6, true); g.text(3, 6, '유일한 임계점', COL.sec, 12);
@@ -298,13 +305,17 @@ export default {
 
     { tag: 'AI 연결', title: '데이터에 직선 맞추기: 최소제곱',
       html: `<p>머신러닝에서 "학습"은 바로 최적화입니다. 가장 단순한 예로, 데이터 네 점 $(1, 2)$, $(2, 3)$, $(3, 7)$, $(4, 8)$ 에 원점을 지나는 ${c(COL.tan, '직선 $y = wx$')} 를 맞춰 봅시다. 변수는 기울기 $w$ 하나이고, 목적함수는 ${c(COL.df, '잔차')}(직선과 점의 세로 차이)의 제곱합입니다.</p>
-        <p>$$E(w) = \\sum_i (y_i - wx_i)^2$$</p>
-        <p>제곱을 쓰는 이유는 위아래 오차가 서로 상쇄되지 않게 하고, 미분하기 좋게 만들기 위해서입니다. 슬라이더로 $E$ 가 가장 작은 $w$ 를 찾아본 뒤 질문에 답해 보세요.</p>`,
+        <p>슬라이더로 $E$ 가 가장 작은 $w$ 를 먼저 어림해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.8], y: [-0.5, 10], width: 460, height: 280, state: { w: 1.2 },
         controls: '<label class="row">기울기 w <input type="range" min="0" max="3" step="0.01" data-s="w"><b data-out="w"></b></label>',
-        draw: lsDraw }),
+        draw: lsDraw }) },
+
+    { tag: 'AI 연결', title: '최소제곱의 답을 미분으로 구하기',
+      html: `<p>앞 카드의 목적함수를 식으로 쓰면 다음과 같습니다.</p>
+        <p>$$E(w) = \\sum_i (y_i - wx_i)^2$$</p>
+        <p>제곱을 쓰는 이유는 위아래 오차가 서로 상쇄되지 않게 하고, 미분하기 좋게 만들기 위해서입니다. 앞 카드에서 어림한 $w$ 를 이제 미분으로 정확히 구해 보세요.</p>`,
       check: { kind: 'numeric', answer: +WSTAR.toFixed(4), tol: 0.005, expected: WSTAR.toFixed(3),
-        prompt: '$E\'(w) = -2\\sum_i x_i(y_i - wx_i) = 0$ 을 풀면 $w^* = \\dfrac{\\sum x_iy_i}{\\sum x_i^2}$ 입니다. 위 데이터에서 $w^*$ 는? (소수 셋째 자리까지)',
+        prompt: '$E\'(w) = -2\\sum_i x_i(y_i - wx_i) = 0$ 을 풀면 $w^* = \\dfrac{\\sum x_iy_i}{\\sum x_i^2}$ 입니다. 앞 카드의 데이터 $(1, 2)$, $(2, 3)$, $(3, 7)$, $(4, 8)$ 에서 $w^*$ 는? (소수 셋째 자리까지)',
         hint: `$\\sum x_iy_i = 1\\cdot2 + 2\\cdot3 + 3\\cdot7 + 4\\cdot8$, $\\sum x_i^2 = 1 + 4 + 9 + 16$.`,
         why: `$\\sum x_iy_i = ${SXY}$, $\\sum x_i^2 = ${SXX}$ 이므로 $w^* = \\frac{${SXY}}{${SXX}} \\approx ${fmt(WSTAR, 4)}$, 그때 $E(w^*) \\approx ${fmt(E(WSTAR), 4)}$ 로 $w = 2$ 일 때의 $E(2) = ${E(2)}$ 보다 작습니다. $E(w)$ 는 $w$ 의 2차 함수이고 $w^2$ 의 계수 $\\sum x_i^2$ 이 양수라 아래로 볼록하므로, 이 임계점이 최솟값입니다. 다변수 선형 회귀도 같은 원리입니다.` } },
 

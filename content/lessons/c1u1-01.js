@@ -52,7 +52,7 @@ function limitDraw(g, s) {
   for (const [x, col] of [[xl, COL.sec], [xr, COL.tan]]) { g.segment(x, 0, x, F.f(x), col, 1.5, [3, 3]); g.dot(x, F.f(x), col, 6); }
   if (Number.isFinite(F.L)) g.hline(F.L, COL.df, 1.5);
   return `거리 h = ${fmt(h, 6)}<br>
-    ${c(COL.sec, `왼쪽 점: f(${fmt(xl, 6)}) = <b>${fmt(F.f(xl), 6)}</b>`)}<br>
+    ${c(COL.sec, `왼쪽 점: f(${fmt(xl, 6)}) = <b>${fmt(F.f(xl), 6)}</b>`)} · 
     ${c(COL.tan, `오른쪽 점: f(${fmt(xr, 6)}) = <b>${fmt(F.f(xr), 6)}</b>`)}<br>
     <span class="muted">${F.note}</span>`;
 }
@@ -212,8 +212,8 @@ export default {
       mount: el => createGraph(el, { x: [-1, 3], y: [-0.5, 4], width: 460, height: 300, draw: holeDraw }) },
 
     { tag: '직접 해 보기', title: '양쪽에서 다가가기',
-      html: `<p>슬라이더 $k$ 를 오른쪽으로 밀면 두 점이 $x = 1$ 에 $h = 10^{-k}$ 거리까지 다가갑니다. ${c(COL.sec, '왼쪽 점')}은 $1 - h$, ${c(COL.tan, '오른쪽 점')}은 $1 + h$ 에 있습니다. 극한이 있을 때는 그 높이를 ${c(COL.df, '가로 선')}으로 표시했습니다.</p>
-        <p>함수를 바꿔 가며 두 점의 높이가 <b>한 값으로 모이는지</b> 보세요. "값이 다른 점"에서는 $f(1)$ 이 엉뚱한 곳에 찍혀 있어도 두 점이 어디로 가는지에 주목하세요.</p>`,
+      html: `<p>슬라이더 $k$ 를 밀면 ${c(COL.sec, '왼쪽 점')} $1 - h$ 와 ${c(COL.tan, '오른쪽 점')} $1 + h$ 가 $x = 1$ 에 다가갑니다($h = 10^{-k}$). 극한이 있으면 그 높이를 ${c(COL.df, '가로 선')}으로 표시했습니다.</p>
+        <p>함수를 바꿔 가며 두 점의 높이가 <b>한 값으로 모이는지</b> 보세요. "값이 다른 점"에서는 엉뚱하게 찍힌 $f(1)$ 대신 두 점이 가는 곳에 주목하세요.</p>`,
       mount: el => createGraph(el, { x: [-1, 3], y: [-1.5, 4.5], state: { which: 'hole', k: 0.3 },
         controls: `<label class="row">함수 <select data-s="which">${Object.keys(FUNCS).map(k => `<option value="${k}">${{ hole: '구멍', moved: '값이 다른 점', jump: '점프', wild: '진동' }[k]}</option>`).join('')}</select></label>
           <label class="row">k <input type="range" min="0" max="4" step="0.05" data-s="k"></label>`, draw: limitDraw }) },
@@ -242,21 +242,26 @@ export default {
     { tag: '일반화', title: '왼쪽과 오른쪽을 따로 보기',
       html: `<p>다가가는 방향을 한쪽으로 제한할 수도 있습니다. $x$ 가 $a$ 보다 작은 쪽에서만 다가갈 때 모이는 값을 ${term('좌극한', 'left-hand limit')}, 큰 쪽에서만 다가갈 때를 ${term('우극한', 'right-hand limit')}이라 하고 이렇게 씁니다.</p>
         <p>$$\\lim_{x\\to a^-} f(x) \\quad (\\text{왼쪽에서}), \\qquad \\lim_{x\\to a^+} f(x) \\quad (\\text{오른쪽에서})$$</p>
-        <p>위 그래프에서 ${c(COL.sec, '왼쪽 조각')}의 좌극한은 1, ${c(COL.tan, '오른쪽 조각')}의 우극한은 2.5입니다. 양쪽이 서로 다른 곳을 향하므로 "어디로 가는가"에 하나의 답을 줄 수 없습니다. 그래서 극한은 <b>좌극한과 우극한이 같을 때만</b> 존재하고, 그때의 공통값이 극한입니다.</p>`,
-      mount: el => createGraph(el, { x: [-1, 3], y: [-1, 4.5], width: 460, height: 300, draw: jumpDraw }),
+        <p>위 그래프에서 ${c(COL.sec, '왼쪽 조각')}의 좌극한은 1, ${c(COL.tan, '오른쪽 조각')}의 우극한은 2.5입니다.</p>`,
+      mount: el => createGraph(el, { x: [-1, 3], y: [-1, 4.5], width: 460, height: 300, draw: jumpDraw }) },
+
+    { tag: '일반화', title: '좌극한과 우극한이 다르면',
+      html: `<p>앞 카드의 그래프처럼 좌극한은 1, 우극한은 2.5로 양쪽이 서로 다른 곳을 향하면 "어디로 가는가"에 하나의 답을 줄 수 없습니다. 그래서 극한은 <b>좌극한과 우극한이 같을 때만</b> 존재하고, 그때의 공통값이 극한입니다.</p>`,
       check: { kind: 'numeric', answer: 2.5, tol: 1e-9, expected: '2.5',
-        prompt: '그래프의 함수 $f(x) = \\begin{cases} x & x \\lt 1 \\\\ x + 1.5 & x \\ge 1 \\end{cases}$ 에서 우극한 $\\displaystyle\\lim_{x\\to1^+} f(x)$ 는?',
+        prompt: '앞 카드 그래프의 함수 $f(x) = \\begin{cases} x & x \\lt 1 \\\\ x + 1.5 & x \\ge 1 \\end{cases}$ 에서 우극한 $\\displaystyle\\lim_{x\\to1^+} f(x)$ 는?',
         hint: '1보다 조금 큰 $x$ (예: 1.001)에서는 아래 줄 식 $x + 1.5$ 를 씁니다.',
         why: '$x \\gt 1$ 이면 $f(x) = x + 1.5$ 이므로 $x \\to 1^+$ 일 때 $1 + 1.5 = 2.5$ 로 다가갑니다. 좌극한은 1이라 둘이 다르고, 따라서 $\\lim_{x\\to1} f(x)$ 는 존재하지 않습니다.' } },
 
     { tag: '일반화', title: '극한이 없는 세 가지 모습',
-      html: `<p>극한이 존재하지 않는 경우는 대부분 다음 세 가지 중 하나입니다. 위의 탐험에서 함수를 바꿔 가며 직접 확인할 수 있습니다.</p>
-        <p><b>점프.</b> 좌극한과 우극한이 각각 있지만 서로 다릅니다. 방금 본 그래프가 그 예입니다.</p>
-        <p><b>진동.</b> $\\sin\\!\\left(\\frac{1}{x - 1}\\right)$ 처럼 $a$ 에 가까워질수록 점점 빠르게 위아래로 흔들려 한 값으로 모이지 않습니다. 어떤 $L$ 을 골라도, $a$ 에 아무리 가까운 곳에서도 $L$ 에서 멀리 떨어진 값이 계속 나타납니다.</p>
-        <p><b>발산.</b> $\\frac{1}{x^2}$ 은 $x \\to 0$ 일 때 $x = 0.1$ 에서 100, $0.01$ 에서 10000, $0.001$ 에서 1000000으로 한없이 커집니다. 모이는 유한한 값이 없으므로 극한은 존재하지 않고, 이런 경우를 $\\lim = \\infty$ 라고 적기도 합니다. 무한대와 관련된 극한은 레슨 4에서 자세히 다룹니다.</p>`,
+      html: `<p>극한이 존재하지 않는 경우는 대부분 점프, 진동, 발산 중 하나입니다. 그림의 메뉴로 세 모양을 바꿔 가며 확인해 보세요.</p>
+        <p><b>점프.</b> 좌극한과 우극한이 각각 있지만 서로 다릅니다. 앞에서 본 그래프가 그 예입니다.</p>`,
       mount: el => createGraph(el, { x: [-1, 1], y: [-1.6, 1.6], width: 460, height: 280, state: { which: 'osc' },
         controls: '<label class="row">모양 <select data-s="which"><option value="osc">진동: sin(1/x)</option><option value="blow">발산: 1/x²</option><option value="jump">점프</option></select></label>',
         view: s => ({ x: [-1, 1], y: NOLIM[s.which].y }), draw: noLimDraw }) },
+
+    { tag: '일반화', title: '진동과 발산',
+      html: `<p><b>진동.</b> $\\sin\\!\\left(\\frac{1}{x - 1}\\right)$ 처럼 $a$ 에 가까워질수록 점점 빠르게 위아래로 흔들려 한 값으로 모이지 않습니다. 어떤 $L$ 을 골라도, $a$ 에 아무리 가까운 곳에서도 $L$ 에서 멀리 떨어진 값이 계속 나타납니다.</p>
+        <p><b>발산.</b> $\\frac{1}{x^2}$ 은 $x \\to 0$ 일 때 $x = 0.1$ 에서 100, $0.01$ 에서 10000, $0.001$ 에서 1000000으로 한없이 커집니다. 모이는 유한한 값이 없으므로 극한은 존재하지 않고, 이런 경우를 $\\lim = \\infty$ 라고 적기도 합니다. 무한대와 관련된 극한은 레슨 4에서 자세히 다룹니다.</p>` },
 
     { tag: '유도', title: '약분해도 되는 이유',
       html: `<p>처음 예제의 극한 2를 표 없이 식으로 구해 봅시다. 핵심은 "$x \\ne 1$ 이면 약분할 수 있다"는 점이 왜 정당한지입니다. 한 단계씩 펼쳐 보세요.</p>`,

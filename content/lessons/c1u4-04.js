@@ -160,13 +160,16 @@ export default {
     { tag: '숫자로 먼저', title: '0에 다가가며 계산해 보면',
       html: `<p>$x$ 를 양쪽에서 0에 가깝게 하며 $\\dfrac{\\sin 3x}{2x}$ 를 계산했습니다.</p>
         ${sinTable}
-        <p>분자와 분모가 모두 0으로 가는데도 비는 한 수로 모입니다. 그래프로 그리면 $x = 0$ 자리에만 구멍이 뚫린 매끄러운 곡선입니다.</p>`,
-      mount: el => createGraph(el, { x: [-1.2, 1.2], y: [-0.3, 2], width: 460, height: 250,
-        draw: g => { g.fn(sin3, COL.sec, 2.5); g.dot(0, 1.5, COL.sec, 5, true); return `${c(COL.sec, '$y = \\frac{\\sin 3x}{2x}$')}: $x = 0$ 에서만 정의되지 않습니다.`; } }),
+        <p>분자와 분모가 모두 0으로 가는데도 비는 한 수로 모입니다.</p>`,
       check: { kind: 'numeric', answer: 1.5, tol: 1e-3, expected: '1.5',
         prompt: '표를 보고 $\\displaystyle\\lim_{x\\to0}\\frac{\\sin 3x}{2x}$ 의 값을 추정하세요. (분수로 써도 됩니다)',
         hint: '$x = \\pm0.001$ 일 때 값이 1.4999978입니다.',
         why: '양쪽에서 모두 1.5 $= \\frac32$ 로 모입니다. 숫자 3과 2가 어디서 나왔는지 눈여겨 두세요. $\\sin 3x$ 는 0 근처에서 기울기 3으로, $2x$ 는 기울기 2로 0에서 출발합니다.' } },
+
+    { tag: '숫자로 먼저', title: '그래프로 보면 구멍 하나',
+      html: `<p>같은 식을 그래프로 그리면 $x = 0$ 자리에만 구멍이 뚫린 매끄러운 곡선입니다.</p>`,
+      mount: el => createGraph(el, { x: [-1.2, 1.2], y: [-0.3, 2], width: 460, height: 250,
+        draw: g => { g.fn(sin3, COL.sec, 2.5); g.dot(0, 1.5, COL.sec, 5, true); return `${c(COL.sec, '$y = \\frac{\\sin 3x}{2x}$')}: $x = 0$ 에서만 정의되지 않습니다.`; } }) },
 
     { tag: '왜 필요한가', title: '0/0은 무엇이든 될 수 있다',
       html: `<p>$\\frac00$ 꼴을 ${term('부정형', 'indeterminate form')}이라고 부릅니다. "정해지지 않은 꼴"이라는 뜻입니다. 아래 식들은 모두 $x \\to 0$ 에서 $\\frac00$ 꼴인데 극한은 제각각입니다.</p>
@@ -174,8 +177,8 @@ export default {
         <p>그러니 $\\frac00$ 이라는 꼴만 보고는 답을 알 수 없고, 분자와 분모가 0으로 가는 <b>빠르기</b>를 비교해야 합니다. 다항식이면 인수분해로 공통인수를 약분해 왔습니다. 하지만 $\\sin 3x$, $e^x - 1$, $\\ln x$ 같은 함수는 인수분해할 수 없습니다. 모든 매끄러운 함수에 통하는 방법이 필요합니다.</p>` },
 
     { tag: '직접 해 보기', title: '높이의 비 = 기울기의 비',
-      html: `<p>${c(COL.f, '곡선 $f$')}가 분자, ${c(COL.df, '곡선 $g$')}가 분모입니다. 둘 다 같은 점에서 0이 됩니다. 점선은 각자의 접선입니다. "확대"를 올려 그 점으로 다가가 보세요.</p>
-        <p>확대할수록 두 곡선이 각자의 접선처럼 보이고, 두 막대 높이의 비가 <b>접선 기울기의 비</b>로 모입니다. 함수 쌍을 바꿔 보세요. 마지막 쌍 $(1 - \\cos x)/x^2$ 은 두 접선이 모두 수평이라 특별합니다. 뒤에서 다룹니다.</p>`,
+      html: `<p>${c(COL.f, '곡선 $f$')}(분자)와 ${c(COL.df, '곡선 $g$')}(분모)는 같은 점에서 0이 되고, 점선은 각자의 접선입니다. "확대"를 올려 보세요.</p>
+        <p>확대할수록 두 곡선이 접선처럼 보이고, 두 막대 높이의 비가 <b>접선 기울기의 비</b>로 모입니다. 마지막 쌍 $(1 - \\cos x)/x^2$ 은 두 접선이 모두 수평이라 특별하며, 뒤에서 다룹니다.</p>`,
       mount: el => createGraph(el, { state: { which: 'sin3', z: 0 },
         controls: `<label class="row">함수 쌍 <select data-s="which">${Object.entries(PAIRS).map(([k, P]) => `<option value="${k}">${P.name}</option>`).join('')}</select></label>
           <label class="row">확대 <input type="range" min="0" max="12" step="0.1" data-s="z"></label>`,
@@ -219,11 +222,13 @@ export default {
 
     { tag: '일반화', title: '∞/∞ 꼴과 성장 속도',
       html: `<p>로피탈 정리는 분자와 분모가 둘 다 무한히 커질 때도 성립합니다. 이때는 "누가 더 빨리 커지나"를 비교하는 셈입니다. $x \\to \\infty$ 에서 $\\frac{x^2}{e^x}$ 를 봅시다.</p>
-        ${expTable}
-        <p>정리를 두 번 쓰면 $\\dfrac{x^2}{e^x} \\to \\dfrac{2x}{e^x} \\to \\dfrac{2}{e^x} \\to 0$ 입니다. 거듭제곱의 지수가 아무리 커도 미분할 때마다 하나씩 줄어 결국 상수가 되지만, $e^x$ 는 미분해도 그대로입니다. 그래서 <b>지수함수는 어떤 거듭제곱보다 빨리 커지고</b>, 같은 방법으로 <b>거듭제곱은 로그보다 빨리 커집니다</b>.</p>`,
+        ${expTable}`,
       mount: el => createGraph(el, { x: [-0.5, 12], y: [-0.1, 0.8], width: 460, height: 230,
         draw: g => { g.fn(x => x * x / Math.exp(x), COL.sec, 2.5, null, 0, 12); g.dot(2, 4 / Math.exp(2), COL.sec, 5);
-          return `${c(COL.sec, '$y = \\frac{x^2}{e^x}$')}: $x = 2$ 에서 가장 크고 그 뒤로 0으로 떨어집니다.`; } }),
+          return `${c(COL.sec, '$y = \\frac{x^2}{e^x}$')}: $x = 2$ 에서 가장 크고 그 뒤로 0으로 떨어집니다.`; } }) },
+
+    { tag: '일반화', title: '지수 > 거듭제곱 > 로그',
+      html: `<p>앞 카드의 $\\frac{x^2}{e^x}$ 에 정리를 두 번 쓰면 $\\dfrac{x^2}{e^x} \\to \\dfrac{2x}{e^x} \\to \\dfrac{2}{e^x} \\to 0$ 입니다. 거듭제곱의 지수가 아무리 커도 미분할 때마다 하나씩 줄어 결국 상수가 되지만, $e^x$ 는 미분해도 그대로입니다. 그래서 <b>지수함수는 어떤 거듭제곱보다 빨리 커지고</b>, 같은 방법으로 <b>거듭제곱은 로그보다 빨리 커집니다</b>.</p>`,
       check: { kind: 'numeric', answer: 0, tol: 1e-6, expected: '0',
         prompt: '$\\displaystyle\\lim_{x\\to\\infty}\\frac{\\ln x}{x}$ 는?',
         hint: '$\\frac{\\infty}{\\infty}$ 꼴입니다. $\\ln x$ 와 $x$ 를 각각 미분하세요.',

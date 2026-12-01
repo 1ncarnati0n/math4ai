@@ -69,10 +69,8 @@ function secDraw(g, s) {
   g.segment(a + h, fa, a + h, fb, COL.df, 2.5);       // 세로 변화 f(a+h) − f(a)
   g.dot(a + h, fb, COL.sec, 6);
   g.text(a + h, fb, 'Q', COL.sec);
-  return `$a = ${fmt(a, 2)}$, &nbsp;$h = ${fmt(h, 4)}$<br>
-    ${c(COL.df, `세로 변화 $f(a+h) - f(a) = ${fmt(fb - fa, 4)}$`)}<br>
-    ${c(COL.sec, `할선 기울기 $= ${fmt(m, 4)}$`)}<br>
-    ${s.showTan ? c(COL.tan, `접선 기울기 $= ${fmt(F.df(a), 4)}$`) + `<br><span class="muted">둘의 차이: ${fmt(m - F.df(a), 4)}</span>` : '<span class="muted">"접선 보기"를 켜면 할선이 어디로 가는지 보입니다.</span>'}`;
+  return `$a = ${fmt(a, 2)}$, &nbsp;$h = ${fmt(h, 4)}$ · ${c(COL.df, `세로 변화 $f(a+h) - f(a) = ${fmt(fb - fa, 4)}$`)}<br>
+    ${c(COL.sec, `할선 기울기 $= ${fmt(m, 4)}$`)}${s.showTan ? ' · ' + c(COL.tan, `접선 기울기 $= ${fmt(F.df(a), 4)}$`) + `<br><span class="muted">둘의 차이: ${fmt(m - F.df(a), 4)}</span>` : '<br><span class="muted">"접선 보기"를 켜면 할선이 어디로 가는지 보입니다.</span>'}`;
 }
 
 // ---------- 연습 문제 ----------
@@ -219,8 +217,8 @@ export default {
 
     { tag: '직접 해 보기', title: '할선을 접선으로 접어 넣기',
       html: `<p>${c(COL.f, '<b>곡선</b>')} 위의 점 P를 끌어 기준점을 옮기고, $h$ 를 줄이거나 <b>h → 0</b> 을 눌러 보세요. ${c(COL.sec, '할선')}의 기울기는 ${c(COL.df, '세로 막대')} ÷ ${c(COL.gray, '가로 점선')} 입니다.</p>
-        <p>$h$ 가 작아지면 두 길이가 함께 0으로 줄지만, 그 <b>비율</b>은 0이 되지 않고 ${c(COL.tan, '접선')} 기울기에 다가갑니다. $\\frac{0}{0}$ 문제의 답이 이것입니다. 둘 다 0으로 가더라도 둘의 비는 특정한 값으로 모일 수 있습니다.</p>`,
-      mount: el => createGraph(el, { x: [-3, 3], y: [-2.5, 6], state: { which: 'sq', h: 1.5, showTan: false },
+        <p>$h$ 가 작아지면 두 길이는 함께 0으로 줄지만, 그 <b>비율</b>은 ${c(COL.tan, '접선')} 기울기에 다가갑니다. 이것이 $\\frac{0}{0}$ 문제의 답입니다. 둘 다 0으로 가도 둘의 비는 특정한 값으로 모일 수 있습니다.</p>`,
+      mount: el => createGraph(el, { x: [-3, 3], y: [-2.5, 6], height: 300, state: { which: 'sq', h: 1.5, showTan: false },
         points: [{ id: 'P', x: 0.8, on: () => 0, color: COL.f, label: 'P', draggable: true, min: -2.5, max: 2.5 }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>
           <label class="row">h <input type="range" min="-2" max="2" step="0.01" data-s="h"><b data-out="h"></b></label>

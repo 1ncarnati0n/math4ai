@@ -43,11 +43,8 @@ function rectDraw(g, s) {
   rectPic(g, U, V, U2, V2);
   g.text(U / 2 - 0.3, V / 2, 'u·v', COL.f, 15);
   g.text(U / 2, -0.05, `u = ${fmt(U, 2)}`, COL.ink, 11); g.text(-0.55, V / 2, `v = ${fmt(V, 2)}`, COL.ink, 11);
-  return `${c(COL.sec, `$v\\,\\Delta u = ${fmt(V * (U2 - U), 3)}$`)}<br>
-    ${c(COL.tan, `$u\\,\\Delta v = ${fmt(U * (V2 - V), 3)}$`)}<br>
-    ${c(COL.df, `$\\Delta u\\,\\Delta v = ${fmt((U2 - U) * (V2 - V), 4)}$`)}<br>
-    $\\dfrac{\\Delta(uv)}{dx} = ${d ? fmt((U2 * V2 - U * V) / d, 3) : fmt(du(x) * V + U * dv(x), 3)}$<br>
-    $u'v + uv' = ${fmt(du(x) * V + U * dv(x), 3)}$`;
+  return `${c(COL.sec, `$v\\,\\Delta u = ${fmt(V * (U2 - U), 3)}$`)} · ${c(COL.tan, `$u\\,\\Delta v = ${fmt(U * (V2 - V), 3)}$`)} · ${c(COL.df, `$\\Delta u\\,\\Delta v = ${fmt((U2 - U) * (V2 - V), 4)}$`)}<br>
+    $\\dfrac{\\Delta(uv)}{dx} = ${d ? fmt((U2 * V2 - U * V) / d, 3) : fmt(du(x) * V + U * dv(x), 3)}$ · $u'v + uv' = ${fmt(du(x) * V + U * dv(x), 3)}$`;
 }
 
 // ---------- 몫: x³/x = x² 에서 f'/g' 가 틀리는 모습 ----------
@@ -175,15 +172,26 @@ export default {
         why: '$2 \\cdot 3 = 6$. 틀린 공식의 1과는 크게 다릅니다. 한 변이 $x$ 인 정사각형으로 보면, 가로가 자라서 생긴 띠($x \\cdot 1 = 3$)와 세로가 자라서 생긴 띠($3$)를 더한 $3 + 3$ 입니다. 다음 카드의 직사각형이 이 그림을 보여 줍니다.' } },
 
     { tag: '숫자로 먼저', title: '가로 3, 세로 2인 직사각형',
-      html: `<p>가로 3, 세로 2인 직사각형에서 가로는 초당 0.5, 세로는 초당 0.4씩 자란다고 합시다. $\\Delta t$ 초 뒤의 넓이는 $(3 + 0.5\\Delta t)(2 + 0.4\\Delta t)$ 입니다. 처음 넓이 6과의 차이를 계산했습니다.</p>
-        ${rectTable}
-        <p>넓이의 증가 속도는 2.2에 다가갑니다. 틀린 공식 $u'v' = 0.5 \\times 0.4 = 0.2$ 와는 전혀 다릅니다. 2.2를 분해해 보면 $0.5 \\times 2 + 3 \\times 0.4 = 1 + 1.2$ 입니다. 마지막 줄의 귀퉁이 몫은 $\\Delta t$ 와 함께 0으로 사라집니다.</p>`,
+      html: `<p>가로 3, 세로 2인 직사각형에서 가로는 초당 0.5, 세로는 초당 0.4씩 자란다고 합시다.</p>
+        <p>$\\Delta t$ 초 뒤의 넓이는 $(3 + 0.5\\Delta t)(2 + 0.4\\Delta t)$ 입니다. 처음 넓이 6에서 얼마나 늘었는지를 $\\Delta t$ 로 나누면 넓이의 증가 속도가 나옵니다.</p>`,
       mount: el => createGraph(el, { width: 380, height: 260, x: [-0.5, 4.3], y: [-0.4, 2.9], draw: staticRect }) },
 
+    { tag: '숫자로 먼저', title: '넓이의 증가 속도는 2.2',
+      html: `<p>앞 카드의 직사각형에서 처음 넓이 6과의 차이를 계산했습니다.</p>
+        ${rectTable}
+        <p>넓이의 증가 속도는 2.2에 다가갑니다. 틀린 공식 $u'v' = 0.5 \\times 0.4 = 0.2$ 와는 전혀 다릅니다. 2.2를 분해해 보면 $0.5 \\times 2 + 3 \\times 0.4 = 1 + 1.2$ 입니다. 마지막 줄의 귀퉁이 몫은 $\\Delta t$ 와 함께 0으로 사라집니다.</p>` },
+
     { tag: '직접 해 보기', title: '자라는 직사각형',
-      html: `<p>이번에는 가로 $u(x) = 1 + 0.6x$, 세로 $v(x) = 0.8 + 0.3x^2$ 인 직사각형입니다. $x$ 가 $dx$ 만큼 늘면 넓이는 세 조각만큼 늘어납니다. 가로가 자라서 생긴 ${c(COL.sec, '오른쪽 띠 $v\\,\\Delta u$')}, 세로가 자라서 생긴 ${c(COL.tan, '위쪽 띠 $u\\,\\Delta v$')}, 둘 다 자라서 생긴 ${c(COL.df, '귀퉁이 $\\Delta u\\,\\Delta v$')} 입니다.</p>
-        <p>$dx$ 를 줄여 보세요. 귀퉁이는 가로와 세로가 모두 작아서 훨씬 빨리 사라지고, 넓이 변화율이 $u'v + uv'$ 에 다가갑니다.</p>`,
+      html: `<p>이번에는 가로 $u(x) = 1 + 0.6x$, 세로 $v(x) = 0.8 + 0.3x^2$ 인 직사각형입니다. $x$ 와 $dx$ 를 바꿔 보세요.</p>
+        <p>$x$ 가 $dx$ 만큼 늘면 넓이는 세 조각만큼 늘어납니다. 가로가 자라서 생긴 ${c(COL.sec, '오른쪽 띠 $v\\,\\Delta u$')}, 세로가 자라서 생긴 ${c(COL.tan, '위쪽 띠 $u\\,\\Delta v$')}, 둘 다 자라서 생긴 ${c(COL.df, '귀퉁이 $\\Delta u\\,\\Delta v$')} 입니다.</p>`,
       mount: el => createGraph(el, { width: 380, height: 380, x: [-1, 4.8], y: [-0.6, 5.2], state: { x: 2, dx: 0.5 },
+        controls: '<label class="row">x <input type="range" min="0" max="2.8" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="0.8" step="0.01" data-s="dx"></label>',
+        draw: rectDraw }) },
+
+    { tag: '직접 해 보기', title: '귀퉁이가 먼저 사라진다',
+      html: `<p>이번에는 $dx$ 를 0 쪽으로 줄여 보세요.</p>
+        <p>${c(COL.df, '귀퉁이')}는 가로와 세로가 모두 작아서 훨씬 빨리 사라지고, 넓이 변화율이 $u'v + uv'$ 에 다가갑니다.</p>`,
+      mount: el => createGraph(el, { width: 380, height: 380, x: [-1, 4.8], y: [-0.6, 5.2], state: { x: 2, dx: 0.25 },
         controls: '<label class="row">x <input type="range" min="0" max="2.8" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="0.8" step="0.01" data-s="dx"></label>',
         draw: rectDraw }) },
 

@@ -35,10 +35,8 @@ function ftcDraw(g, s) {
   g.segment(x, 0, x, f(x), COL.f, 2, [4, 3]);
   g.dot(x, f(x), COL.f, 5);
   g.text(5.3, f(5.3) + 0.4, 'f', COL.f); g.text(5.6, A(5.6) + 0.4, 'A', COL.ddf);
-  return `$x = ${fmt(x, 2)}$<br>
-    ${c(COL.ddf, `$A(x) = \\int_0^x f(t)\\,dt = ${fmt(A(x), 3)}$`)}<br>
-    ${c(COL.tan, `$A$ 의 접선 기울기 $= ${fmt(g.dfdx(A, x), 3)}$`)}<br>
-    ${c(COL.f, `$f(x) = ${fmt(f(x), 3)}$`)}<br>
+  return `$x = ${fmt(x, 2)}$ &nbsp;·&nbsp; ${c(COL.ddf, `$A(x) = \\int_0^x f(t)\\,dt = ${fmt(A(x), 3)}$`)}<br>
+    ${c(COL.tan, `$A$ 의 접선 기울기 $= ${fmt(g.dfdx(A, x), 3)}$`)} &nbsp;·&nbsp; ${c(COL.f, `$f(x) = ${fmt(f(x), 3)}$`)}<br>
     <span class="muted">A 곡선의 기울기가 f 곡선의 높이와 늘 같습니다.</span>`;
 }
 
@@ -182,7 +180,11 @@ export default {
     { tag: '숫자로 먼저', title: '넓이를 함수로 보기',
       html: `<p>핵심 발상은 위끝을 움직이는 것입니다. 위끝을 $x$ 로 두면 넓이는 $x$ 에 따라 바뀌는 <b>함수</b>가 됩니다. 이것을 ${term('누적 함수', 'accumulation function')}라고 부릅니다.</p>
         <p>$$A(x) = \\int_0^x f(t)\\,dt$$</p>
-        <p>적분 변수를 $t$ 로 바꾼 것은 위끝의 $x$ 와 헷갈리지 않게 하려는 것입니다(지난 레슨: 적분 변수는 이름일 뿐). 가장 쉬운 $f(t) = t$ 로 해 봅시다. 넓이가 삼각형이라 $A(x) = \\frac12x^2$ 입니다. 슬라이더로 $x$ 를 움직여 보세요.</p>`,
+        <p>적분 변수를 $t$ 로 바꾼 것은 위끝의 $x$ 와 헷갈리지 않게 하려는 것입니다(지난 레슨: 적분 변수는 이름일 뿐).</p>` },
+
+    { tag: '숫자로 먼저', title: '가장 쉬운 예: f(t) = t',
+      html: `<p>가장 쉬운 $f(t) = t$ 로 해 봅시다. 넓이가 삼각형이라 $A(x) = \\frac12x^2$ 입니다.</p>
+        <p>슬라이더로 $x$ 를 움직여 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.5], y: [-0.4, 8.5], width: 420, height: 280, state: { x: 2 },
         controls: '<label class="row">x <input type="range" min="0" max="4" step="0.05" data-s="x"> <span data-out="x"></span></label>', draw: triDraw }) },
 
@@ -280,7 +282,11 @@ export default {
     { tag: '일반화', title: '변화율을 적분하면 변화량',
       html: `<p>2부를 거꾸로 읽으면 실용적인 문장이 됩니다. $F'$ 가 $F$ 의 변화율이므로</p>
         <p>$$\\int_a^b F'(t)\\,dt = F(b) - F(a)$$</p>
-        <p>"변화율을 적분하면 전체 변화량"입니다. 속도를 적분하면 위치의 변화, 물이 들어오는 속도를 적분하면 늘어난 물의 양입니다. 예를 들어 물이 $r(t) = 2t + 1$ L/분으로 들어오면 처음 3분 동안 $\\big[t^2 + t\\big]_0^3 = 12$ L가 들어옵니다. 그림의 사다리꼴 넓이 $\\frac{(1 + 7)}{2}\\times 3 = 12$ 와 같습니다.</p>`,
+        <p>"변화율을 적분하면 전체 변화량"입니다. 속도를 적분하면 위치의 변화, 물이 들어오는 속도를 적분하면 늘어난 물의 양입니다.</p>` },
+
+    { tag: '일반화', title: '예: 3분 동안 들어온 물',
+      html: `<p>물이 $r(t) = 2t + 1$ L/분으로 들어오면 처음 3분 동안 $\\big[t^2 + t\\big]_0^3 = 12$ L가 들어옵니다.</p>
+        <p>그림의 사다리꼴 넓이 $\\frac{(1 + 7)}{2}\\times 3 = 12$ 와 같습니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 3.6], y: [-0.5, 8], width: 400, height: 260,
         draw: g => { g.fillBetween(rate, () => 0, 0, 3, COL.area); g.fn(rate, COL.f, 2.5, null, 0, 3.4); return `$\\int_0^3 (2t + 1)\\,dt = 12$`; } }) },
 

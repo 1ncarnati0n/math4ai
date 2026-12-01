@@ -41,6 +41,14 @@ const speedTable = `<table class="numtab">
   <tr><th>속력 $|v|$, 0.1초 뒤</th>${TQ.map(t => `<td>${num(Math.abs(V(t)))} → ${num(Math.abs(V(t + 0.1)))}</td>`).join('')}</tr>
   <tr><th>판정</th>${TQ.map(t => `<td>${word(t)}</td>`).join('')}</tr></table>`;
 
+// '직접 해 보기' 두 카드가 같은 그림을 쓴다. showA: 가속도 그래프를 켠 채로 시작
+const motionGraph = (el, showA) => createGraph(el, { x: [-1.2, 4.4], y: [-6, 12], state: { t: 0.4, showV: true, showA },
+  controls: `<label class="row">t <input type="range" min="0" max="${TMAX}" step="0.01" data-s="t"></label>
+    <label class="row"><input type="checkbox" data-s="showV"> 속도 v(t) 그래프</label>
+    <label class="row"><input type="checkbox" data-s="showA"> 가속도 a(t) 그래프</label>
+    <div class="row"><button class="primary" data-act="play">재생</button></div>`,
+  actions: { play: api => { const my = ++gen; api.animate(u => { if (my === gen) api.state.t = +(u * TMAX).toFixed(3); }, 7000); } },
+  draw: motionDraw });
 function motionDraw(g, s) {
   const t = s.t;
   g.fn(S, COL.f, 2.5, null, 0, TMAX);
@@ -222,12 +230,15 @@ export default {
         <p>이번 레슨 내내 같은 예를 씁니다: $s(t) = t^3 - 6t^2 + 9t$ ($0 \\le t \\le 4$, 단위는 초와 미터). 다음 카드에서 이 입자가 실제로 어떻게 움직이는지 숫자로 먼저 봅니다.</p>` },
 
     { tag: '숫자로 먼저', title: '0.5초마다 위치를 찍어 보면',
-      html: `<p>$s(t) = t^3 - 6t^2 + 9t$ 에 시각을 넣어 위치를 계산했습니다.</p>
-        ${posTable}
-        <p>위치가 0에서 4까지 올라갔다가($t = 1$), 다시 0까지 내려오고($t = 3$), 또 4로 올라갑니다. 입자는 직선 위에서 <b>두 번 방향을 바꿨습니다</b>.</p>
-        <p>위 그래프는 이 위치를 시간에 따라 펼친 것입니다. 주의할 점은 그래프의 곡선 모양이 입자가 지나간 길이 아니라는 것입니다. 입자는 한 직선 위만 오가고, 곡선은 "언제 어디에 있었나"를 기록한 것입니다.</p>`,
+      html: `<p>$s(t) = t^3 - 6t^2 + 9t$ 에 0.5초마다 시각을 넣어 위치를 계산하고, 시간에 따라 펼쳐 찍었습니다.</p>
+        <p>주의할 점은 그래프의 곡선 모양이 입자가 지나간 길이 아니라는 것입니다. 입자는 한 직선 위만 오가고, 곡선은 "언제 어디에 있었나"를 기록한 것입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.4], y: [-1, 5.5], width: 480, height: 300,
-        draw: g => { g.fn(S, COL.f, 2.5, null, 0, 4); for (const t of TS) g.dot(t, S(t), COL.f, 4); return `${c(COL.f, '위치 그래프 $s(t)$')}: 점은 표의 값입니다.`; } }) },
+        draw: g => { g.fn(S, COL.f, 2.5, null, 0, 4); for (const t of TS) g.dot(t, S(t), COL.f, 4); return `${c(COL.f, '위치 그래프 $s(t)$')}: 점은 다음 카드 표의 값입니다.`; } }) },
+
+    { tag: '숫자로 먼저', title: '위치 표로 읽기',
+      html: `<p>앞 카드의 점들을 표로 정리했습니다.</p>
+        ${posTable}
+        <p>위치가 0에서 4까지 올라갔다가($t = 1$), 다시 0까지 내려오고($t = 3$), 또 4로 올라갑니다. 입자는 직선 위에서 <b>두 번 방향을 바꿨습니다</b>.</p>` },
 
     { tag: '숫자로 먼저', title: 't = 2에서의 순간속도',
       html: `<p>$t = 2$ 에서 입자는 위치 2에 있고 내려가는 중입니다. 얼마나 빨리 내려갈까요? 도함수를 처음 배울 때와 같은 우회로를 씁니다. 짧은 간격 $h$ 동안의 <b>평균속도</b> $\\frac{s(2+h) - s(2)}{h}$ 를 계산하고 $h$ 를 줄여 봅니다.</p>
@@ -239,15 +250,13 @@ export default {
         why: '평균속도는 $-2, -2.99, -2.9999, \\ldots$ 로 $-3$ 에 다가갑니다. 실제로 전개하면 $\\frac{s(2+h) - s(2)}{h} = -3 + h^2$ 이라 극한은 정확히 $-3$ 입니다. $s\'(t) = 3t^2 - 12t + 9$ 에 $t = 2$ 를 넣어도 $12 - 24 + 9 = -3$ 입니다.' } },
 
     { tag: '직접 해 보기', title: '움직이는 입자와 세 그래프',
-      html: `<p>왼쪽 세로 직선 위의 ${c(COL.f, '점')}이 실제 입자이고, 오른쪽은 그 ${c(COL.f, '위치 $s(t)$')}를 시간에 따라 펼친 그래프입니다. ${c(COL.df, '화살표')}는 그 순간의 속도입니다. "재생"을 누르거나 $t$ 슬라이더를 움직여 보세요.</p>
-        <p>두 가지를 관찰해 보세요. 입자가 방향을 바꾸는 순간 위치 그래프의 접선은 어떤 모양인가요? 그리고 ${c(COL.df, '속도')}와 ${c(COL.ddf, '가속도')} 그래프를 켜고, 두 값의 부호가 같을 때와 다를 때 입자가 빨라지는지 느려지는지 비교해 보세요.</p>`,
-      mount: el => createGraph(el, { x: [-1.2, 4.4], y: [-6, 12], state: { t: 0.4, showV: true, showA: false },
-        controls: `<label class="row">t <input type="range" min="0" max="${TMAX}" step="0.01" data-s="t"></label>
-          <label class="row"><input type="checkbox" data-s="showV"> 속도 v(t) 그래프</label>
-          <label class="row"><input type="checkbox" data-s="showA"> 가속도 a(t) 그래프</label>
-          <div class="row"><button class="primary" data-act="play">재생</button></div>`,
-        actions: { play: api => { const my = ++gen; api.animate(u => { if (my === gen) api.state.t = +(u * TMAX).toFixed(3); }, 7000); } },
-        draw: motionDraw }) },
+      html: `<p>왼쪽 세로 직선 위의 ${c(COL.f, '점')}이 실제 입자이고, 오른쪽은 그 ${c(COL.f, '위치 $s(t)$')}를 시간에 따라 펼친 그래프입니다. ${c(COL.df, '화살표')}는 그 순간의 속도입니다. "재생"을 누르거나 $t$ 슬라이더를 움직여 보세요. 입자가 방향을 바꾸는 순간 위치 그래프의 접선은 어떤 모양인가요?</p>`,
+      mount: el => motionGraph(el, false) },
+
+    { tag: '직접 해 보기', title: '속도와 가속도의 부호 비교하기',
+      html: `<p>이번에는 ${c(COL.df, '속도')}와 ${c(COL.ddf, '가속도')} 그래프를 함께 켰습니다.</p>
+        <p>$t$ 를 움직이며 두 값의 부호가 같을 때와 다를 때 입자가 빨라지는지 느려지는지 비교해 보세요.</p>`,
+      mount: el => motionGraph(el, true) },
 
     { tag: '일반화', title: '속도는 위치의 도함수',
       html: `<p>$t = 2$ 에서 한 일을 아무 시각 $t$ 에서나 할 수 있도록 기호로 적습니다. 그 결과가 ${term('속도', 'velocity')}이고, 정의는 앞에서 배운 도함수의 정의와 똑같습니다.</p>
@@ -270,9 +279,11 @@ export default {
 
     { tag: '일반화', title: '속도의 부호가 방향을 정한다',
       html: `<p>속도를 인수분해하면 $v(t) = 3(t-1)(t-3)$ 입니다. 두 인수의 부호만 보면 속도의 부호를 구간별로 알 수 있습니다.</p>
-        <p>$0 \\le t \\lt 1$ 에서는 두 인수가 모두 음수라 ${c(COL.tan, '$v > 0$')}(위로), $1 \\lt t \\lt 3$ 에서는 한 인수만 음수라 ${c(COL.df, '$v \\lt 0$')}(아래로), $t > 3$ 에서는 다시 ${c(COL.tan, '$v > 0$')} 입니다. 위 그림에서 칠한 영역이 이 부호를 보여 줍니다.</p>
-        <p>입자가 방향을 바꾸는 순간은 속도의 부호가 바뀌는 순간이고, 속도가 연속이므로 그때 반드시 $v = 0$ 을 지납니다. 위치 그래프에서는 접선이 수평인 봉우리와 골짜기입니다.</p>`,
-      mount: el => createGraph(el, { x: [-0.3, 4.4], y: [-5, 12], width: 480, height: 300, draw: signDraw }),
+        <p>$0 \\le t \\lt 1$ 에서는 두 인수가 모두 음수라 ${c(COL.tan, '$v > 0$')}(위로), $1 \\lt t \\lt 3$ 에서는 한 인수만 음수라 ${c(COL.df, '$v \\lt 0$')}(아래로), $t > 3$ 에서는 다시 ${c(COL.tan, '$v > 0$')} 입니다. 위 그림에서 칠한 영역이 이 부호를 보여 줍니다.</p>`,
+      mount: el => createGraph(el, { x: [-0.3, 4.4], y: [-5, 12], width: 480, height: 300, draw: signDraw }) },
+
+    { tag: '일반화', title: '방향을 바꾸는 순간',
+      html: `<p>입자가 방향을 바꾸는 순간은 속도의 부호가 바뀌는 순간이고, 속도가 연속이므로 그때 반드시 $v = 0$ 을 지납니다. 위치 그래프에서는 접선이 수평인 봉우리와 골짜기입니다.</p>`,
       check: { kind: 'choice', answer: 1, expected: '1',
         choices: ['$0 \\lt t \\lt 1$', '$1 \\lt t \\lt 3$', '$3 \\lt t \\lt 4$', '$0 \\lt t \\lt 4$ 내내'],
         prompt: '입자가 <b>아래로</b>(음의 방향으로) 움직이는 시간 구간은?',
@@ -281,11 +292,14 @@ export default {
 
     { tag: '일반화', title: '속도와 속력은 다르다',
       html: `<p>일상에서는 "속도"와 "속력"을 섞어 쓰지만 여기서는 구분합니다. ${term('속력', 'speed')}은 방향을 뺀 빠르기, 곧 속도의 절댓값 $|v(t)|$ 입니다. 속도계에 찍히는 숫자가 속력입니다.</p>
-        <p>그림에서 ${c(COL.df, '점선')}이 속도, ${c(COL.sec, '실선')}이 속력입니다. 속도가 음수인 부분을 가로축 위로 뒤집으면 속력 그래프가 됩니다. $t = 2$ 에서 속도는 $-3$ 으로 가장 작지만, 속력은 3으로 그 구간에서 가장 큽니다.</p>
-        <p>그래서 "속도가 작아진다"와 "느려진다"는 다른 말입니다. $1 \\lt t \\lt 2$ 에서 속도는 $0 \\to -3$ 으로 작아지지만 속력은 $0 \\to 3$ 으로 커집니다. 입자는 빨라지고 있습니다.</p>`,
+        <p>그림에서 ${c(COL.df, '점선')}이 속도, ${c(COL.sec, '실선')}이 속력입니다. 속도가 음수인 부분을 가로축 위로 뒤집으면 속력 그래프가 됩니다. $t = 2$ 에서 속도는 $-3$ 으로 가장 작지만, 속력은 3으로 그 구간에서 가장 큽니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.4], y: [-5, 12], width: 480, height: 300, state: { t: 2 },
         controls: '<label class="row">t <input type="range" min="0" max="4.2" step="0.01" data-s="t"></label>',
         draw: speedDraw }) },
+
+    { tag: '일반화', title: '작아지는 속도, 빨라지는 입자',
+      html: `<p>그래서 "속도가 작아진다"와 "느려진다"는 다른 말입니다. $1 \\lt t \\lt 2$ 에서 속도는 $0 \\to -3$ 으로 작아지지만 속력은 $0 \\to 3$ 으로 커집니다. 입자는 빨라지고 있습니다.</p>
+        <p>앞 카드의 그림에서 $t$ 를 1에서 2로 움직이며 점선은 내려가고 실선은 올라가는 것을 확인해 보세요.</p>` },
 
     { tag: '유도', title: '언제 빨라지고 언제 느려지나',
       html: `<p>속력 $|v|$ 이 커지는지 줄어드는지 판정하는 규칙을 직접 유도해 봅시다. 절댓값은 미분하기 불편하므로, 같은 정보를 담은 $v^2$ 을 대신 봅니다. $|v|$ 가 커지는 것과 $v^2$ 이 커지는 것은 같은 말입니다.</p>`,
@@ -300,7 +314,10 @@ export default {
     { tag: '숫자로 먼저', title: '판정을 숫자로 확인하기',
       html: `<p>네 시각에서 속도와 가속도를 계산하고, 실제로 0.1초 뒤 속력이 어떻게 바뀌는지 나란히 놓았습니다.</p>
         ${speedTable}
-        <p>규칙대로 부호가 같은 곳($t = 1.5, 3.5$)에서는 속력이 커지고, 다른 곳($t = 0.5, 2.5$)에서는 작아집니다.</p>`,
+        <p>규칙대로 부호가 같은 곳($t = 1.5, 3.5$)에서는 속력이 커지고, 다른 곳($t = 0.5, 2.5$)에서는 작아집니다.</p>` },
+
+    { tag: '숫자로 먼저', title: '이유까지 판정하기',
+      html: `<p>표의 첫 줄 $t = 0.5$ 를 골라, 빨라지는지 느려지는지와 그 이유를 함께 따져 봅시다.</p>`,
       check: { kind: 'choice', answer: 1, expected: '1',
         choices: ['$v > 0$ 이고 가속도도 양수라서 빨라진다', '$v > 0$ 인데 $a \\lt 0$ 이라서 느려진다', '$v \\lt 0$ 이라서 느려진다', '$a \\lt 0$ 이면 항상 느려지므로 느려진다'],
         prompt: '$t = 0.5$ 에서 입자는 위로 가고 있습니다. 빨라지는 중인가요, 느려지는 중인가요? 이유까지 맞는 것을 고르세요.',
@@ -309,11 +326,13 @@ export default {
 
     { tag: '일반화', title: '변위와 이동 거리',
       html: `<p>두 시각 사이의 ${term('변위', 'displacement')}는 위치의 변화 $s(t_2) - s(t_1)$ 입니다. 처음과 끝만 봅니다. 반면 <b>이동 거리</b>는 실제로 지나온 길의 길이라서, 갔다가 되돌아온 길도 모두 셉니다.</p>
-        <p>그림은 입자의 경로를 옆으로 펼친 것입니다. 가로가 위치, 세로가 시간(아래로 흐름)이고, ${c(COL.df, '점')}은 방향을 바꾼 곳입니다. 슬라이더로 끝 시각을 바꿔 보세요.</p>
-        <p>이동 거리를 구하는 방법은 이렇습니다. 방향을 바꾸는 시각($v$ 의 부호가 바뀌는 시각)으로 구간을 나누면, 각 구간 안에서는 한 방향으로만 움직이므로 그 구간의 변위의 절댓값이 곧 지나온 길입니다. 이것들을 더합니다.</p>`,
+        <p>그림은 입자의 경로를 옆으로 펼친 것입니다. 가로가 위치, 세로가 시간(아래로 흐름)이고, ${c(COL.df, '점')}은 방향을 바꾼 곳입니다. 슬라이더로 끝 시각을 바꿔 보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.8, 6], y: [-4.4, 0.8], width: 480, height: 300, state: { T: 4 },
         controls: '<label class="row">끝 시각 T <input type="range" min="0.1" max="4" step="0.05" data-s="T"><b data-out="T"></b></label>',
-        draw: pathDraw }),
+        draw: pathDraw }) },
+
+    { tag: '일반화', title: '이동 거리 구하기',
+      html: `<p>이동 거리를 구하는 방법은 이렇습니다. 방향을 바꾸는 시각($v$ 의 부호가 바뀌는 시각)으로 구간을 나누면, 각 구간 안에서는 한 방향으로만 움직이므로 그 구간의 변위의 절댓값이 곧 지나온 길입니다. 이것들을 더합니다.</p>`,
       check: { kind: 'numeric', answer: 12, expected: '12',
         prompt: '$t = 0$ 부터 $t = 4$ 까지의 이동 거리(m)는? 위치 표의 $s(0) = 0$, $s(1) = 4$, $s(3) = 0$, $s(4) = 4$ 를 쓰세요.',
         hint: '구간 $[0, 1]$, $[1, 3]$, $[3, 4]$ 에서 각각 얼마나 움직였는지 절댓값으로 구해 더하세요.',

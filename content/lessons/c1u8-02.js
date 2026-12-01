@@ -223,7 +223,10 @@ export default {
       mount: el => createGraph(el, { x: [-0.5, 3], y: [-0.5, 5.5], width: 460, height: 300, state: { under: true, under2: true },
         controls: `<label class="row"><input type="checkbox" data-s="under"> 직선 아래</label>
           <label class="row"><input type="checkbox" data-s="under2"> 포물선 아래</label>`,
-        draw: bigSmallDraw }),
+        draw: bigSmallDraw }) },
+
+    { tag: '왜 필요한가', title: '빼기로 넓이 구하기',
+      html: '<p>앞 카드의 빼기 방법으로 실제 넓이를 구해 봅시다.</p>',
       check: { kind: 'numeric', answer: 10 / 3, expected: '10/3', tol: 1e-4,
         prompt: '$0 \\le x \\le 2$ 에서 직선 $y = x + 2$ 와 포물선 $y = x^2$ 사이의 넓이는? <span class="muted">(분수 가능)</span>',
         hint: '큰 넓이 6에서 작은 넓이 $\\frac83$ 을 빼세요.',
@@ -236,12 +239,15 @@ export default {
         <p>$x = -0.5$ 에서는 아래 곡선의 높이가 0.25, 위 곡선이 1.5 로 둘 다 양수지만, 계산은 언제나 "위 − 아래" 하나로 충분합니다.</p>` },
 
     { tag: '숫자로 먼저', title: '띠를 쌓으면 넓이',
-      html: `<p>띠 하나의 넓이는 (높이) × (폭)입니다. 렌즈를 $n$ 개의 띠로 나누고, 각 띠의 가운데에서 높이를 재서 넓이를 더했습니다. 슬라이더로 $n$ 을 키워 보세요.</p>
-        ${sumTable}
-        <p>띠가 얇아질수록 합은 <b>4.5</b> 에 다가갑니다. 이 극한이 렌즈의 넓이입니다. 리만 합의 직사각형이 "곡선과 $x$축 사이"에서 "두 곡선 사이"로 옮겨 왔을 뿐, 생각은 정적분과 똑같습니다.</p>`,
+      html: `<p>띠 하나의 넓이는 (높이) × (폭)입니다. 렌즈를 $n$ 개의 띠로 나누고, 각 띠의 가운데에서 높이를 재서 넓이를 더합니다. 슬라이더로 $n$ 을 키워 보세요.</p>`,
       mount: el => createGraph(el, { x: [-1.5, 2.5], y: [-0.5, 4.8], width: 460, height: 300, state: { n: 6 },
         controls: '<label class="row">띠 개수 n <input type="range" min="1" max="60" step="1" data-s="n"><b data-out="n"></b></label>',
         draw: stripsDraw }) },
+
+    { tag: '숫자로 먼저', title: '띠가 얇아질수록 4.5로',
+      html: `<p>앞 카드의 띠 넓이 합을 띠 개수 $n$ 마다 계산했습니다(코드로 계산한 값).</p>
+        ${sumTable}
+        <p>띠가 얇아질수록 합은 <b>4.5</b> 에 다가갑니다. 이 극한이 렌즈의 넓이입니다. 리만 합의 직사각형이 "곡선과 $x$축 사이"에서 "두 곡선 사이"로 옮겨 왔을 뿐, 생각은 정적분과 똑같습니다.</p>` },
 
     { tag: '일반화', title: '곡선 사이 넓이의 공식',
       html: `<p>띠 높이를 적분하면 넓이입니다. 구간 $[a, b]$ 에서 늘 $f(x) \\ge g(x)$ 이면</p>
@@ -287,9 +293,11 @@ export default {
 
     { tag: '일반화', title: '위아래가 바뀌면 나눠서 더한다',
       html: `<p>$y = x$ 와 $y = x^3$ 은 $x = -1, 0, 1$ 에서 만납니다. $0 \\lt x \\lt 1$ 에서는 ${c(COL.f, '직선')}이 위지만, $-1 \\lt x \\lt 0$ 에서는 ${c(COL.ddf, '삼차곡선')}이 위입니다.</p>
-        <p>$\\int_{-1}^{1} (x - x^3)\\,dx$ 를 그대로 계산하면 ${c(COL.df, '왼쪽 조각')}이 음수로 들어가 ${c(COL.tan, '오른쪽 조각')}과 상쇄되고, 결과가 0이 됩니다. 넓이가 0일 리는 없습니다.</p>
-        <p>해결책은 교점에서 나누고, 조각마다 (위 − 아래)를 쓰는 것입니다. 한 식으로 쓰면 띠 높이에 절댓값을 붙인 $$A = \\int_a^b |f(x) - g(x)|\\,dx$$ 입니다.</p>`,
-      mount: el => createGraph(el, { x: [-1.5, 1.6], y: [-1.4, 1.4], width: 420, height: 300, draw: crossDraw }),
+        <p>$\\int_{-1}^{1} (x - x^3)\\,dx$ 를 그대로 계산하면 ${c(COL.df, '왼쪽 조각')}이 음수로 들어가 ${c(COL.tan, '오른쪽 조각')}과 상쇄되고, 결과가 0이 됩니다. 넓이가 0일 리는 없습니다.</p>`,
+      mount: el => createGraph(el, { x: [-1.5, 1.6], y: [-1.4, 1.4], width: 420, height: 300, draw: crossDraw }) },
+
+    { tag: '일반화', title: '교점에서 나누고 조각마다 위 − 아래',
+      html: `<p>해결책은 교점에서 나누고, 조각마다 (위 − 아래)를 쓰는 것입니다. 한 식으로 쓰면 띠 높이에 절댓값을 붙인 $$A = \\int_a^b |f(x) - g(x)|\\,dx$$ 입니다. 앞 카드의 두 조각을 각각 양수로 세어 더하는 것입니다.</p>`,
       check: { kind: 'numeric', answer: 0.5, expected: '0.5',
         prompt: '$y = x$ 와 $y = x^3$ 으로 둘러싸인 영역 전체의 넓이는?',
         hint: '$\\int_0^1 (x - x^3)\\,dx$ 를 구하고, 왼쪽 조각은 원점 대칭이라 넓이가 같다는 것을 이용하세요.',
@@ -297,12 +305,15 @@ export default {
 
     { tag: '일반화', title: '가로 띠로 자르기',
       html: `<p>${term('세로 띠', 'vertical strip')}만 쓸 수 있는 것은 아닙니다. 포물선 $x = y^2$ (옆으로 누운 포물선)과 직선 $y = x - 2$, 즉 $x = y + 2$ 로 둘러싸인 영역을 생각해 봅시다.</p>
-        <p>세로로 자르면 아래 경계가 $x = 1$ 에서 포물선에서 직선으로 바뀌어 두 번 적분해야 합니다. 대신 <b>가로 띠</b>로 자르면 왼쪽은 늘 포물선, 오른쪽은 늘 직선입니다. 슬라이더로 ${c(COL.sec, '가로 띠')}를 움직여 보세요.</p>
-        <p>$$A = \\int_c^d \\big(\\text{오른쪽} - \\text{왼쪽}\\big)\\,dy = \\int_{-1}^{2} \\big((y + 2) - y^2\\big)\\,dy = \\frac92$$</p>
-        <p>세로 띠에서 $x$ 와 $y$ 의 역할만 바꾼 것입니다. 교점은 $y^2 = y + 2$ 에서 $y = -1, 2$ 이고, 계산은 렌즈 예제와 똑같아서 넓이도 같습니다. 실제로 이 영역은 렌즈를 직선 $y = x$ 에 대해 뒤집은 모양입니다.</p>`,
+        <p>세로로 자르면 아래 경계가 $x = 1$ 에서 포물선에서 직선으로 바뀌어 두 번 적분해야 합니다. ${c(COL.sec, '<b>가로 띠</b>')}로 자르면 왼쪽은 늘 포물선, 오른쪽은 늘 직선입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.8, 4.8], y: [-1.8, 2.8], width: 440, height: 300, state: { y: 0.5 },
         controls: '<label class="row">띠 위치 y <input type="range" min="-1" max="2" step="0.05" data-s="y"><b data-out="y"></b></label>',
         draw: horizDraw }) },
+
+    { tag: '일반화', title: '가로 띠의 적분',
+      html: `<p>가로 띠의 길이는 (오른쪽 경계) − (왼쪽 경계)이고, 띠의 폭은 $dy$ 입니다. 띠를 $y$ 방향으로 쌓으면</p>
+        <p>$$A = \\int_c^d \\big(\\text{오른쪽} - \\text{왼쪽}\\big)\\,dy = \\int_{-1}^{2} \\big((y + 2) - y^2\\big)\\,dy = \\frac92$$</p>
+        <p>세로 띠에서 $x$ 와 $y$ 의 역할만 바꾼 것입니다. 교점은 $y^2 = y + 2$ 에서 $y = -1, 2$ 이고, 계산은 렌즈 예제와 똑같아서 넓이도 같습니다. 실제로 이 영역은 렌즈를 직선 $y = x$ 에 대해 뒤집은 모양입니다.</p>` },
 
     { tag: '흔한 오해', title: '곡선 사이 넓이에 대한 오해',
       html: `<div class="note warn"><b>오해 1. "아래 곡선이 $x$축 아래로 내려가면 그 부분을 따로 더해야 한다"</b>

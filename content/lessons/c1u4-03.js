@@ -33,6 +33,13 @@ function linDraw(g, s) {
     ${c(COL.df, `오차 = ${Math.abs(err) < 1e-12 ? '0' : err.toExponential(2)}`)}${Math.abs(h) > 1e-9 ? ` · 오차/h² = ${fmt(err / (h * h), 4)}` : ''}<br><span class="muted">${F.note}</span>`;
 }
 
+const zoomMount = el => createGraph(el, { state: { which: 'sqrt', z: 0, t: 0.7 },
+  controls: `<label class="row">함수 <select data-s="which">${Object.entries(FUNCS).map(([k, F]) => `<option value="${k}">${F.name}</option>`).join('')}</select></label>
+    <label class="row">확대 <input type="range" min="0" max="10" step="0.1" data-s="z"></label>
+    <label class="row">x 위치 <input type="range" min="-1" max="1" step="0.01" data-s="t"></label>`,
+  view: s => { const F = FUNCS[s.which], w = F.w0 / 2 ** s.z, cy = F.f(F.a); return { x: [F.a - w, F.a + w], y: [cy - w * ASPECT, cy + w * ASPECT] }; },
+  draw: linDraw });
+
 // ---------- 숫자로 먼저: √x, a = 4 ----------
 const Lsq = x => 2 + (x - 4) / 4;
 const XS = [4.1, 4.5, 5, 6, 9];
@@ -181,14 +188,12 @@ export default {
         <p>이 전략은 계산을 넘어 생각하는 방식이기도 합니다. "입력을 조금 바꾸면 출력은 얼마나 바뀌나?"라는 질문에, 접선은 "대략 기울기 배만큼"이라고 답해 줍니다.</p>` },
 
     { tag: '직접 해 보기', title: '확대하면 곡선은 직선이 된다',
-      html: `<p>"확대"를 올리면 점 $a$ 주변을 점점 크게 봅니다. ${c(COL.f, '곡선')}과 ${c(COL.tan, '접선')}이 어떻게 되나요? ${c(COL.df, '세로 막대')}는 접선으로 어림했을 때의 <b>오차</b>입니다.</p>
-        <p>"x 위치"를 움직여 $a$ 에 가까이 가 보세요. 오차가 줄어드는 것은 당연하지만, <b>얼마나 빨리</b> 줄어드는지가 중요합니다. 아래 "오차/h²" 값이 거의 일정하게 유지되는 것을 확인하세요. 함수를 바꿔도 마찬가지입니다.</p>`,
-      mount: el => createGraph(el, { state: { which: 'sqrt', z: 0, t: 0.7 },
-        controls: `<label class="row">함수 <select data-s="which">${Object.entries(FUNCS).map(([k, F]) => `<option value="${k}">${F.name}</option>`).join('')}</select></label>
-          <label class="row">확대 <input type="range" min="0" max="10" step="0.1" data-s="z"></label>
-          <label class="row">x 위치 <input type="range" min="-1" max="1" step="0.01" data-s="t"></label>`,
-        view: s => { const F = FUNCS[s.which], w = F.w0 / 2 ** s.z, cy = F.f(F.a); return { x: [F.a - w, F.a + w], y: [cy - w * ASPECT, cy + w * ASPECT] }; },
-        draw: linDraw }) },
+      html: `<p>"확대"를 올리면 점 $a$ 주변을 점점 크게 봅니다. ${c(COL.f, '곡선')}과 ${c(COL.tan, '접선')}이 어떻게 되나요? ${c(COL.df, '세로 막대')}는 접선으로 어림했을 때의 <b>오차</b>입니다.</p>`,
+      mount: zoomMount },
+
+    { tag: '직접 해 보기', title: 'a에 다가가며 오차 재기',
+      html: `<p>"x 위치"를 움직여 $a$ 에 가까이 가 보세요. 오차가 줄어드는 것은 당연하지만, <b>얼마나 빨리</b> 줄어드는지가 중요합니다. 아래 "오차/h²" 값이 거의 일정하게 유지되는 것을 확인하세요. 함수를 바꿔도 마찬가지입니다.</p>`,
+      mount: zoomMount },
 
     { tag: '일반화', title: '접선의 식이 곧 근사식',
       html: `<p>점 $(a, f(a))$ 를 지나고 기울기가 $f'(a)$ 인 직선을 $L(x)$ 라고 쓰면, $a$ 근처의 $x$ 에서 $f(x)$ 를 이 직선의 값으로 어림할 수 있습니다. 이것을 ${term('국소 선형 근사', 'local linear approximation')} 또는 ${term('선형화', 'linearization')}라고 합니다.</p>
@@ -204,13 +209,15 @@ export default {
 
     { tag: '숫자로 먼저', title: '√x를 4 근처에서 어림하기',
       html: `<p>$f(x) = \\sqrt{x}$, $a = 4$ 로 해 봅시다. $f(4) = 2$, $f'(x) = \\frac{1}{2\\sqrt x}$ 이므로 $f'(4) = \\frac14$, 따라서 $L(x) = 2 + \\frac14(x - 4)$ 입니다. 여러 $x$ 에서 근삿값과 실제값을 비교했습니다.</p>
-        ${sqTable}
-        <p>4.1에서는 오차가 0.0002도 안 되지만, 9까지 가면 0.25나 됩니다. 선형 근사는 <b>$a$ 근처에서만</b> 좋은 근사입니다. 또 오차가 모두 양수, 곧 근삿값이 늘 조금 크다는 것도 눈여겨 두세요. 이유는 뒤에서 봅니다.</p>`,
+        ${sqTable}`,
       mount: el => createGraph(el, { x: [-0.5, 10], y: [-0.3, 3.8], width: 480, height: 260,
         draw: g => { g.fn(Math.sqrt, COL.f, 2.5, null, 0, 10); g.fn(Lsq, COL.tan, 2);
           for (const x of XS) { g.segment(x, Math.sqrt(x), x, Lsq(x), COL.df, 3); }
           g.dot(4, 2, COL.f, 5); g.text(4, 2, 'a = 4', COL.f);
-          return `${c(COL.f, '$\\sqrt{x}$')} · ${c(COL.tan, '$L(x)$')} · ${c(COL.df, '세로 막대: 표의 오차')}`; } }),
+          return `${c(COL.f, '$\\sqrt{x}$')} · ${c(COL.tan, '$L(x)$')} · ${c(COL.df, '세로 막대: 표의 오차')}`; } }) },
+
+    { tag: '숫자로 먼저', title: '가까울수록 정확하다',
+      html: `<p>앞 카드의 표에서 4.1에서는 오차가 0.0002도 안 되지만, 9까지 가면 0.25나 됩니다. 선형 근사는 <b>$a$ 근처에서만</b> 좋은 근사입니다. 또 오차가 모두 양수, 곧 근삿값이 늘 조금 크다는 것도 눈여겨 두세요. 이유는 뒤에서 봅니다.</p>`,
       check: { kind: 'numeric', answer: 2.0125, tol: 1e-4, expected: '2.0125',
         prompt: '같은 $L(x)$ 로 $\\sqrt{4.05}$ 를 어림하면?',
         hint: '$L(4.05) = 2 + \\frac14 \\times 0.05$ 입니다.',
@@ -238,35 +245,43 @@ export default {
     { tag: '일반화', title: '미분 표기: dy와 Δy',
       html: `<p>선형 근사를 변화량으로 쓰는 표기도 자주 씁니다. 입력의 작은 변화를 $dx$, 접선을 따라 잰 출력의 변화를 $dy$ 라고 쓰고, 이 둘을 ${term('미분', 'differential')}이라고 부릅니다.</p>
         <p class="big-idea">$$dy = f'(a)\\,dx, \\qquad \\Delta y \\approx dy$$</p>
-        <p>그림은 $f(x) = x^2$, $a = 1$ 입니다. ${c(COL.tan, '$dy$')} 는 접선이 오른 높이, ${c(COL.df, '$\\Delta y$')} 는 곡선이 실제로 오른 높이입니다. $\\Delta y = (1 + dx)^2 - 1 = 2\\,dx + (dx)^2$ 이고 $dy = 2\\,dx$ 이므로, 둘의 차이는 정확히 $(dx)^2$ 입니다. $dx$ 를 줄여 보세요.</p>`,
+        <p>예를 들어 $f(x) = x^2$, $a = 1$ 이면 $\\Delta y = (1 + dx)^2 - 1 = 2\\,dx + (dx)^2$ 이고 $dy = 2\\,dx$ 이므로, 둘의 차이는 정확히 $(dx)^2$ 입니다.</p>` },
+
+    { tag: '일반화', title: '그림으로 보는 dy와 Δy',
+      html: `<p>그림은 $f(x) = x^2$, $a = 1$ 에서 접선이 오른 높이 ${c(COL.tan, '$dy$')} 와 곡선이 실제로 오른 높이 ${c(COL.df, '$\\Delta y$')} 를 비교합니다.</p>
+        <p>$dx$ 를 줄여 보세요. 둘의 차이 $(dx)^2$ 이 빠르게 사라집니다.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 3], y: [-0.5, 7], width: 460, height: 300, state: { dx: 0.8 },
         controls: '<label class="row">dx <input type="range" min="0.05" max="1.5" step="0.05" data-s="dx"><b data-out="dx"></b></label>',
         draw: dyDraw }) },
 
     { tag: '일반화', title: '과대추정과 과소추정',
-      html: `<p>$\\sqrt x$ 의 표에서 근삿값은 늘 실제보다 컸습니다. 그 이유는 곡선이 휘는 방향에 있습니다. 함수를 바꿔 가며 ${c(COL.tan, '접선')}과 ${c(COL.f, '곡선')} 중 어느 쪽이 위에 있는지 보세요. ${c(COL.df, '칠한 부분')}이 둘 사이의 틈입니다.</p>
-        <p>$\\sqrt x$ 처럼 기울기가 점점 줄어드는 곡선($f'' \\lt 0$, ${term('위로 볼록', 'concave down')})은 접선 아래로 처지므로 근삿값이 큽니다(과대추정). $e^x$ 처럼 기울기가 점점 커지는 곡선($f'' > 0$, ${term('아래로 볼록', 'concave up')})은 접선 위로 휘므로 근삿값이 작습니다(과소추정). 휘는 방향과 이계도함수의 관계는 다음 단원에서 자세히 다룹니다.</p>`,
+      html: `<p>$\\sqrt x$ 의 표에서 근삿값은 늘 실제보다 컸습니다. 그 이유는 곡선이 휘는 방향에 있습니다. 함수를 바꿔 가며 ${c(COL.tan, '접선')}과 ${c(COL.f, '곡선')} 중 어느 쪽이 위에 있는지 보세요. ${c(COL.df, '칠한 부분')}이 둘 사이의 틈입니다.</p>`,
       mount: el => { bendKey = 'sqrt'; return createGraph(el, { width: 460, height: 300, state: { which: 'sqrt' },
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(BEND).map(([k, B]) => `<option value="${k}">${B.name}</option>`).join('')}</select></label>`,
         view: s => { bendKey = s.which; return { x: BEND[bendKey].x, y: BEND[bendKey].y }; },
-        draw: bendDraw }); },
+        draw: bendDraw }); } },
+
+    { tag: '일반화', title: '휘는 방향이 근사의 방향을 정한다',
+      html: `<p>$\\sqrt x$ 처럼 기울기가 점점 줄어드는 곡선($f'' \\lt 0$, ${term('위로 볼록', 'concave down')})은 접선 아래로 처지므로 근삿값이 큽니다(과대추정). $e^x$ 처럼 기울기가 점점 커지는 곡선($f'' > 0$, ${term('아래로 볼록', 'concave up')})은 접선 위로 휘므로 근삿값이 작습니다(과소추정). 휘는 방향과 이계도함수의 관계는 다음 단원에서 자세히 다룹니다.</p>`,
       check: { kind: 'choice', answer: 0, expected: '0',
         choices: ['과대추정: $\\ln x$ 는 기울기 $\\frac1x$ 가 점점 줄어 접선 아래로 처진다', '과소추정: $\\ln x$ 는 증가함수라 접선 위에 있다', '과소추정: $f\'(1) = 1$ 이 양수이기 때문', '정확히 같다: $\\ln 1 = 0$ 이기 때문'],
         prompt: '$\\ln x$ 를 $a = 1$ 에서의 접선 $L(x) = x - 1$ 로 어림하면, $\\ln 1.2$ 의 근삿값 0.2는 실제보다 클까요, 작을까요?',
-        hint: '그림에서 "ln x, a = 1"을 골라 보세요. 기울기 $\\frac1x$ 는 $x$ 가 커질 때 어떻게 되나요?',
+        hint: '앞 카드의 그림에서 "ln x, a = 1"을 골라 보세요. 기울기 $\\frac1x$ 는 $x$ 가 커질 때 어떻게 되나요?',
         why: '기울기 $\\frac1x$ 가 줄어들므로($f\'\' = -\\frac1{x^2} \\lt 0$) 곡선은 접선 아래로 처지고, 근삿값 0.2는 실제 $\\ln 1.2 = 0.18232\\ldots$ 보다 큽니다. 증가함수인지, 기울기가 양수인지는 과대·과소와 관계가 없습니다.' } },
 
     { tag: '일반화', title: '측정 오차가 퍼지는 정도',
-      html: `<p>미분 표기는 "입력의 작은 오차가 출력에서 얼마나 커지나"를 어림할 때 특히 쓸모 있습니다. 정육면체의 한 변을 $s = 10$ cm 로 쟀는데 자의 오차가 $\\pm 0.1$ cm 라면, 부피 $V = s^3$ 의 오차는 얼마일까요?</p>
-        <p>$dV = V'(s)\\,ds = 3s^2\\,ds = 3 \\cdot 100 \\cdot 0.1 = 30$ cm³ 입니다. 실제로 $10.1^3 - 10^3 = 30.301$ 이라 어림이 잘 맞습니다. 차이 0.301은 $ds$ 의 제곱 이상 항에서 나옵니다.</p>
-        <p>비율로 보면 더 잘 보입니다. $\\frac{dV}{V} = \\frac{3s^2\\,ds}{s^3} = 3\\,\\frac{ds}{s}$. 길이를 1% 틀리면 부피는 약 3% 틀립니다. 세제곱이 상대 오차를 세 배로 키웁니다.</p>`,
+      html: `<p>미분 표기는 "입력의 작은 오차가 출력에서 얼마나 커지나"를 어림할 때 특히 쓸모 있습니다. 정육면체의 한 변을 $s = 10$ cm 로 쟀는데 자의 오차가 $\\pm 0.1$ cm 라면, 부피 $V = s^3$ 의 오차는 얼마일까요?</p>`,
       mount: el => createGraph(el, { x: [8.5, 11.5], y: [600, 1500], width: 460, height: 280, state: { ds: 0.5 },
         controls: '<label class="row">ds <input type="range" min="0.05" max="1.2" step="0.05" data-s="ds"><b data-out="ds"></b></label>',
         draw: (g, st) => { const cube = x => x ** 3, ds = st.ds, dV = 300 * ds, DV = cube(10 + ds) - 1000;
           g.fn(cube, COL.f, 2.5); g.line(10, 1000, 300, COL.tan, 2);
           g.segment(10 + ds, 1000, 10 + ds, 1000 + dV, COL.tan, 4); g.segment(10 + ds + 0.03, 1000, 10 + ds + 0.03, 1000 + DV, COL.df, 4);
           g.segment(10, 1000, 10 + ds, 1000, COL.gray, 2, [3, 3]); g.dot(10, 1000, COL.f, 5);
-          return `${c(COL.f, '$V = s^3$')}, $s = 10$<br>${c(COL.tan, `$dV = 300\\,ds = ${fmt(dV, 3)}$`)} · ${c(COL.df, `$\\Delta V = ${fmt(DV, 3)}$`)}`; } }),
+          return `${c(COL.f, '$V = s^3$')}, $s = 10$<br>${c(COL.tan, `$dV = 300\\,ds = ${fmt(dV, 3)}$`)} · ${c(COL.df, `$\\Delta V = ${fmt(DV, 3)}$`)}`; } }) },
+
+    { tag: '일반화', title: '부피 오차와 상대 오차',
+      html: `<p>앞 카드의 정육면체에서 $dV = V'(s)\\,ds = 3s^2\\,ds = 3 \\cdot 100 \\cdot 0.1 = 30$ cm³ 입니다. 실제로 $10.1^3 - 10^3 = 30.301$ 이라 어림이 잘 맞습니다. 차이 0.301은 $ds$ 의 제곱 이상 항에서 나옵니다.</p>
+        <p>비율로 보면 더 잘 보입니다. $\\frac{dV}{V} = \\frac{3s^2\\,ds}{s^3} = 3\\,\\frac{ds}{s}$. 길이를 1% 틀리면 부피는 약 3% 틀립니다. 세제곱이 상대 오차를 세 배로 키웁니다.</p>`,
       check: { kind: 'numeric', answer: 1.5, tol: 1e-6, expected: '1.5',
         prompt: '정육면체의 한 변을 5 cm 로 재었고 오차가 최대 0.02 cm 입니다. $dV$ 로 어림한 부피의 최대 오차(cm³)는?',
         hint: '$dV = 3s^2\\,ds$ 에 $s = 5$, $ds = 0.02$ 를 넣으세요.',

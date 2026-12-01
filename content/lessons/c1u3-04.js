@@ -240,9 +240,16 @@ export default {
         why: '$\\frac{1}{4} = 0.25$. $x^3 + x$ 의 역함수는 식으로 쓰기 어렵지만, 기울기는 원래 함수만으로 바로 구했습니다.' } },
 
     { tag: '직접 해 보기', title: '거울에 비친 기울기 삼각형',
-      html: `<p>${c(COL.f, '원래 곡선')} 위의 점 P를 끌어 보세요. ${c(COL.df, '역함수 곡선')} 위의 점은 P를 대각선에 대해 뒤집은 짝입니다. 두 점의 작은 삼각형에서 ${c(COL.sec, '가로')}와 ${c(COL.tan, '세로')}가 자리를 바꾸는 것을 보세요. 두 기울기의 곱은 언제나 1입니다.</p>
-        <p>메뉴에서 $x^3$ 을 고르고 P를 원점에 놓아 보세요. 원래 곡선의 접선이 수평이 되면, 역함수 쪽에서는 무슨 일이 생기나요?</p>`,
+      html: `<p>${c(COL.f, '원래 곡선')} 위의 점 P를 끌어 보세요. ${c(COL.df, '역함수 곡선')} 위의 점은 P를 대각선에 대해 뒤집은 짝입니다. 두 점의 작은 삼각형에서 ${c(COL.sec, '가로')}와 ${c(COL.tan, '세로')}가 자리를 바꾸는 것을 보세요. 두 기울기의 곱은 언제나 1입니다.</p>`,
       mount: el => createGraph(el, { width: 440, height: 440, x: [-3, 4], y: [-3, 4], state: { which: 'exp' },
+        points: [{ id: 'P', x: 0.3, on: () => 0, color: COL.f, label: 'P', draggable: true }],
+        controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>`,
+        draw: mirrorDraw }) },
+
+    { tag: '직접 해 보기', title: '수평 접선을 거울에 비추면',
+      html: `<p>이번에는 메뉴에서 $x^3$ 을 고른 그림입니다. P를 원점에 놓아 보세요.</p>
+        <p>원래 곡선의 접선이 수평이 되면, 역함수 쪽에서는 무슨 일이 생기나요?</p>`,
+      mount: el => createGraph(el, { width: 440, height: 440, x: [-3, 4], y: [-3, 4], state: { which: 'cube' },
         points: [{ id: 'P', x: 0.3, on: () => 0, color: COL.f, label: 'P', draggable: true }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>`,
         draw: mirrorDraw }) },
@@ -277,12 +284,14 @@ export default {
         hint: '$f^{-1}(3)$ 은 얼마인가요? 그 점에서 $f\'$ 을 구해 뒤집으세요.',
         why: '$f(1) = 3$ 이므로 $f^{-1}(3) = 1$ 이고, $(f^{-1})\'(3) = \\dfrac{1}{f\'(1)} = \\dfrac12$. $f\'(3) = 5$ 는 원래 그래프에서 $x = 3$ 인 점, 즉 짝이 아닌 점의 기울기라서 쓰면 안 됩니다.' } },
 
-    { tag: '일반화', title: '수평 접선은 수직 접선이 된다',
-      html: `<p>$f'(a) = 0$ 이면 공식의 분모가 0이 됩니다. 그림으로 보면 이유가 분명합니다. ${c(COL.f, '$x^3$')} 은 원점에서 접선이 수평인데, 수평선을 대각선에 대해 뒤집으면 수직선이 됩니다. 그래서 ${c(COL.df, '$\\sqrt[3]{x}$')} 는 원점에서 접선이 수직이고, 기울기가 정의되지 않아 미분가능하지 않습니다.</p>
-        <p>슬라이더로 $a$ 를 0에 가깝게 해 보세요. 원래 기울기 $3a^2$ 이 0으로 갈 때 역함수 기울기 $\\frac{1}{3a^2}$ 은 끝없이 커집니다.</p>`,
+    { tag: '일반화', title: '분모가 0에 가까워지면',
+      html: `<p>$f'(a) = 0$ 이면 공식의 분모가 0이 됩니다. 슬라이더로 $a$ 를 0에 가깝게 해 보세요. 원래 기울기 $3a^2$ 이 0으로 갈 때 역함수 기울기 $\\frac{1}{3a^2}$ 은 끝없이 커집니다.</p>`,
       mount: el => createGraph(el, { x: [-2, 2], y: [-2, 2], width: 380, height: 380, state: { a: 0.6 },
         controls: '<label class="row">a <input type="range" min="-1.2" max="1.2" step="0.05" data-s="a"><b data-out="a"></b></label>',
         draw: flatDraw }) },
+
+    { tag: '일반화', title: '수평 접선은 수직 접선이 된다',
+      html: `<p>앞 카드의 그림으로 보면 이유가 분명합니다. ${c(COL.f, '$x^3$')} 은 원점에서 접선이 수평인데, 수평선을 대각선에 대해 뒤집으면 수직선이 됩니다. 그래서 ${c(COL.df, '$\\sqrt[3]{x}$')} 는 원점에서 접선이 수직이고, 기울기가 정의되지 않아 미분가능하지 않습니다.</p>` },
 
     { tag: '유도', title: '(ln x)′ = 1/x 다시 보기',
       html: '<p>앞 단원에서는 $(\\ln x)\' = \\frac1x$ 를 로그 법칙과 극한으로 유도했습니다. 이번에는 $e^x$ 의 도함수만으로 다시 유도해 봅니다.</p>',
@@ -341,22 +350,33 @@ export default {
 
     { tag: 'AI 연결', title: '시그모이드와 로짓',
       html: `<p>이진 분류기는 마지막에 점수 $z$ 를 ${c(COL.f, '시그모이드')} $p = \\sigma(z) = \\frac{1}{1 + e^{-z}}$ 로 확률로 바꿉니다. 거꾸로 확률을 점수로 되돌리는 역함수가 ${c(COL.df, term('로짓', 'logit'))} $z = \\ln\\frac{p}{1 - p}$ 입니다.</p>
-        <p>시그모이드의 도함수는 $\\sigma'(z) = p(1 - p)$ 로 알려져 있습니다(이 단원의 마지막 레슨에서 유도합니다). 그러면 역함수 공식으로 계산 없이 $\\frac{dz}{dp} = \\frac{1}{p(1 - p)}$ 를 얻습니다. 아래 표와 위 그림처럼 확률이 1에 가까워질수록 로짓이 급격히 민감해집니다. 확률 0.99와 0.999는 겨우 0.009 차이지만 로짓으로는 2 이상 차이 납니다. 모델이 "거의 확실하다"는 예측을 더 확실하게 만들려면 점수를 아주 크게 바꿔야 한다는 뜻입니다.</p>
-        ${logitTable}`,
+        <p>슬라이더로 $p$ 를 1 쪽으로 움직이며 두 곡선의 기울기를 비교해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-4, 4], y: [-4, 4], width: 360, height: 360, state: { p: 0.8 },
         controls: '<label class="row">p <input type="range" min="0.05" max="0.95" step="0.01" data-s="p"><b data-out="p"></b></label>',
-        draw: logitDraw }),
+        draw: logitDraw }) },
+
+    { tag: 'AI 연결', title: '로짓의 기울기는 역수',
+      html: `<p>시그모이드의 도함수는 $\\sigma'(z) = p(1 - p)$ 로 알려져 있습니다(이 단원의 마지막 레슨에서 유도합니다). 그러면 역함수 공식으로 계산 없이 $$\\frac{dz}{dp} = \\frac{1}{p(1 - p)}$$ 를 얻습니다.</p>`,
       check: { kind: 'numeric', answer: 6.25, expected: '6.25',
         prompt: '확률 $p = 0.8$ 에서 로짓의 기울기 $\\dfrac{dz}{dp}$ 는?',
         hint: '$p(1 - p) = 0.8 \\times 0.2$ 의 역수를 구하세요.',
         why: '$p(1 - p) = 0.16$ 이므로 $\\frac{1}{0.16} = 6.25$. 시그모이드 쪽에서는 같은 점의 기울기가 0.16이고, 거울 건너편이라 역수가 됩니다.' } },
 
+    { tag: 'AI 연결', title: '확실할수록 로짓은 민감하다',
+      html: `<p>아래 표와 앞에서 본 그림처럼 확률이 1에 가까워질수록 로짓이 급격히 민감해집니다.</p>
+        ${logitTable}
+        <p>확률 0.99와 0.999는 겨우 0.009 차이지만 로짓으로는 2 이상 차이 납니다. 모델이 "거의 확실하다"는 예측을 더 확실하게 만들려면 점수를 아주 크게 바꿔야 한다는 뜻입니다.</p>` },
+
     { tag: 'AI 연결', title: '정규화 흐름: 밀도는 기울기로 나뉜다',
       html: `<p>${term('정규화 흐름', 'normalizing flow')}은 다루기 쉬운 분포(예: 정규분포)에서 뽑은 $z$ 를 역함수가 있는 함수 $x = f(z)$ 로 변형해 복잡한 분포를 만드는 생성 모델입니다. 학습하려면 "$x$ 가 나올 확률 밀도"를 계산해야 합니다.</p>
-        <p>그림에서 ${c(COL.tan, '$z$ 의 작은 구간')}이 $f(z) = e^z$ 를 지나면 ${c(COL.df, '$x$ 의 구간')}으로 늘어납니다. 그 안에 담긴 확률은 그대로인데 구간 폭이 약 $f'(z)$ 배가 되므로, 밀도(확률 ÷ 폭)는 $f'(z)$ 로 나뉩니다. 역함수 공식으로 쓰면 $$p_X(x) = p_Z\\big(f^{-1}(x)\\big)\\cdot\\big(f^{-1}\\big)'(x) = \\frac{p_Z(z)}{f'(z)}$$ 입니다($f$ 가 증가함수일 때). 역함수의 도함수가 밀도를 바꾸는 배율인 셈입니다. 고차원에서는 이 배율이 야코비안 행렬식으로 바뀌며, 선형대수와 다변수 미적분 단원에서 다시 만납니다.</p>`,
+        <p>슬라이더로 $z$ 를 움직이며 두 구간의 폭을 비교해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-2.2, 2], y: [-0.5, 7], width: 420, height: 320, state: { z: 0.5 },
         controls: '<label class="row">z <input type="range" min="-1.5" max="1.6" step="0.05" data-s="z"><b data-out="z"></b></label>',
         draw: flowDraw }) },
+
+    { tag: 'AI 연결', title: '밀도를 바꾸는 배율',
+      html: `<p>앞 카드의 그림에서 ${c(COL.tan, '$z$ 의 작은 구간')}이 $f(z) = e^z$ 를 지나면 ${c(COL.df, '$x$ 의 구간')}으로 늘어납니다. 그 안에 담긴 확률은 그대로인데 구간 폭이 약 $f'(z)$ 배가 되므로, 밀도(확률 ÷ 폭)는 $f'(z)$ 로 나뉩니다.</p>
+        <p>역함수 공식으로 쓰면 $$p_X(x) = p_Z\\big(f^{-1}(x)\\big)\\cdot\\big(f^{-1}\\big)'(x) = \\frac{p_Z(z)}{f'(z)}$$ 입니다($f$ 가 증가함수일 때). 역함수의 도함수가 밀도를 바꾸는 배율인 셈입니다. 고차원에서는 이 배율이 야코비안 행렬식으로 바뀌며, 선형대수와 다변수 미적분 단원에서 다시 만납니다.</p>` },
   ],
   extras: [
     { kind: 'rigor', title: '역함수 정리 (1변수)',

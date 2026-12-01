@@ -362,3 +362,11 @@ h1, h2, h3, .hero h1, .card > h2, .course-card .t, header.top, button, input, se
 .badge, .lvl, .tabs, .progress, .card-bar, .viz-controls, .readout, .node-label, .crumbs, .continue .title, .sec-title,
 .filters, .dash-foot, .unit-head h3, .q-num, .tiles .choice { font-family: var(--sans); }
 .card-bar .why, .card-bar .why-open { font-family: var(--serif); }
+/* 한 화면 원칙을 돕는 여백 조정 */
+main.card-stage { padding-top: 2.2rem; }
+.card > h2 { margin-bottom: .9rem; }
+.card p { margin: 0 auto .75em; }
+.card-fig { margin: 1rem auto; }
+.card-fig.viz canvas, .card-q .q-viz.viz canvas { max-height: 44vh; }
+.card-fig.viz { gap: .6rem; }
+.card-fig .viz-controls { gap: .4rem 1rem; }

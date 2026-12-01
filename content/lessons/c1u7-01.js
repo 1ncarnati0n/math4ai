@@ -241,8 +241,14 @@ export default {
       ] },
 
     { tag: '직접 해 보기', title: '흐름을 따라 해 곡선 그리기',
-      html: `<p>${c(PAL.field, '회색 선분')}이 기울기장입니다. ${c(COL.df, '주황 점')}을 끌거나 빈 곳을 클릭하면, 그 점을 지나는 ${c(COL.tan, '해 곡선')}을 컴퓨터가 선분의 흐름을 따라 그려 줍니다.</p>
-        <p>첫 카드의 예측을 확인해 보세요. $y\' = y$ 에서 $y(0) = 1$ 이면 점점 가파르게 올라가고, $y(0) = -1$ 이면 거울에 비친 듯 아래로 떨어지며, $y(0) = 0$ 이면 $x$축을 따라 그대로 머뭅니다. 다른 방정식도 골라 해들의 모양을 비교해 보세요.</p>`,
+      html: `<p>$y\' = y$ 의 기울기장입니다. ${c(COL.df, '주황 점')}을 끌거나 빈 곳을 클릭하면 그 점을 지나는 ${c(COL.tan, '해 곡선')}이 선분을 따라 그려집니다.</p>
+        <p>첫 카드의 예측을 확인해 보세요. $y(0) = 1$ 이면 점점 가파르게 올라가고, $y(0) = -1$ 이면 거울에 비친 듯 아래로 떨어지며, $y(0) = 0$ 이면 $x$축을 따라 그대로 머뭅니다.</p>`,
+      mount: el => createSlopeField(el, { x: [-4, 4], y: [-3, 3], state: { which: 'grow' }, F: (x, y, s) => EQS[s.which].F(x, y),
+        start: { x: 0, y: 1 }, draw: fieldInfo }) },
+
+    { tag: '직접 해 보기', title: '다른 방정식의 해 곡선',
+      html: `<p>방정식을 바꾸면 ${c(PAL.field, '회색 선분')}의 무늬와 ${c(COL.tan, '해 곡선')}의 모양이 함께 바뀝니다.</p>
+        <p>여러 방정식을 골라 초기점을 옮겨 가며 해들의 모양을 비교해 보세요.</p>`,
       mount: el => createSlopeField(el, { x: [-4, 4], y: [-3, 3], state: { which: 'grow' }, F: (x, y, s) => EQS[s.which].F(x, y),
         start: { x: 0, y: 1 },
         controls: `<label class="row">방정식 <select data-s="which">${Object.entries(EQS).map(([k, E]) => `<option value="${k}">${E.tex.replace('y(2 - y)', 'y(2−y)')}</option>`).join('')}</select></label>`,
@@ -261,22 +267,27 @@ export default {
 
     { tag: '일반화', title: '해는 하나가 아니라 가족',
       html: `<p>$y\' = x$ 는 우변에 $y$ 가 없어 그냥 적분하면 됩니다: $y = \\tfrac12x^2 + C$. 상수 $C$ 가 무엇이든 해이므로, 해는 위아래로 평행이동한 곡선들의 <b>가족</b>입니다.</p>
-        <p>가족 가운데 하나를 고르려면 한 점의 값이 필요합니다. 이것을 ${term('초기조건', 'initial condition')} $y(x_0) = y_0$ 이라 하고, 방정식과 초기조건을 함께 준 문제를 ${term('초기값 문제', 'initial value problem')}라고 합니다. 슬라이더로 $y(0)$ 를 바꿔 보세요.</p>`,
+        <p>슬라이더로 $y(0)$ 를 바꾸면 가족 가운데 한 곡선이 골라집니다.</p>`,
       mount: el => createGraph(el, { x: [-3, 3], y: [-3.5, 4], width: 460, height: 320, state: { C: 1 },
         controls: '<label class="row">y(0) <input type="range" min="-3" max="3" step="0.5" data-s="C"> <b data-out="C"></b></label>',
-        draw: familyDraw }),
+        draw: familyDraw }) },
+
+    { tag: '일반화', title: '초기조건으로 하나 고르기',
+      html: `<p>가족 가운데 하나를 고르려면 한 점의 값이 필요합니다. 이것을 ${term('초기조건', 'initial condition')} $y(x_0) = y_0$ 이라 하고, 방정식과 초기조건을 함께 준 문제를 ${term('초기값 문제', 'initial value problem')}라고 합니다. 앞 카드에서 슬라이더로 $y(0)$ 를 정한 것이 바로 초기조건을 준 것입니다.</p>`,
       check: { kind: 'numeric', answer: 3, expected: '3',
         prompt: '초기값 문제 $y\' = x$, $y(0) = 1$ 의 해에서 $y(2)$ 는?',
         hint: '해는 $y = \\tfrac12x^2 + C$ 꼴이고 $y(0) = C$ 입니다.',
-        why: '$y(0) = C = 1$ 이므로 $y = \\tfrac12x^2 + 1$, 따라서 $y(2) = 2 + 1 = 3$. 위 그림에서 $y(0) = 1$ 로 두고 $x = 2$ 의 높이를 읽어도 3입니다.' } },
+        why: '$y(0) = C = 1$ 이므로 $y = \\tfrac12x^2 + 1$, 따라서 $y(2) = 2 + 1 = 3$. 앞 카드의 그림에서 $y(0) = 1$ 로 두고 $x = 2$ 의 높이를 읽어도 3입니다.' } },
 
-    { tag: '일반화', title: '세로줄이 같은 장, 가로줄이 같은 장',
+    { tag: '일반화', title: '세로줄이 같은 장',
       html: `<p>우변 $F(x, y)$ 에 어떤 변수가 들어 있는지에 따라 기울기장에 뚜렷한 무늬가 생깁니다.</p>
-        <p>$F$ 가 $x$ 에만 의존하면($y\' = f(x)$) 같은 세로줄의 선분이 모두 평행합니다. 이 경우는 그냥 적분 문제이고, 해 곡선들은 서로 위아래로 평행이동한 모양입니다.</p>
-        <p>$F$ 가 $y$ 에만 의존하면($y\' = g(y)$) 같은 가로줄의 선분이 모두 평행합니다. 이런 방정식을 ${term('자율 방정식', 'autonomous equation')}이라고 부릅니다. 규칙이 "시각"과 관계없이 "현재 상태"로만 정해진다는 뜻이고, 해 곡선들은 서로 좌우로 평행이동한 모양입니다.</p>`,
-      mount: el => createGraph(el, { x: [-3, 3], y: [-2.5, 2.5], width: 460, height: 300, state: { which: 'x' },
-        controls: `<label class="row">방정식 <select data-s="which"><option value="x">y' = x</option><option value="y">y' = y</option></select></label>`,
-        draw: rowColDraw }) },
+        <p>$F$ 가 $x$ 에만 의존하면($y\' = f(x)$) 같은 세로줄의 선분이 모두 평행합니다. 이 경우는 그냥 적분 문제이고, 해 곡선들은 서로 위아래로 평행이동한 모양입니다.</p>`,
+      mount: el => createGraph(el, { x: [-3, 3], y: [-2.5, 2.5], width: 460, height: 300, state: { which: 'x' }, draw: rowColDraw }) },
+
+    { tag: '일반화', title: '가로줄이 같은 장: 자율 방정식',
+      html: `<p>이번에는 $F$ 가 $y$ 에만 의존하는 경우($y\' = g(y)$)입니다. 같은 가로줄의 선분이 모두 평행합니다.</p>
+        <p>이런 방정식을 ${term('자율 방정식', 'autonomous equation')}이라고 부릅니다. 규칙이 "시각"과 관계없이 "현재 상태"로만 정해진다는 뜻이고, 해 곡선들은 서로 좌우로 평행이동한 모양입니다.</p>`,
+      mount: el => createGraph(el, { x: [-3, 3], y: [-2.5, 2.5], width: 460, height: 300, state: { which: 'y' }, draw: rowColDraw }) },
 
     { tag: '일반화', title: '움직이지 않는 해: 평형해',
       html: `<p>자율 방정식 $y\' = y(2 - y)$ 를 봅시다. 높이 $y = 0$ 과 $y = 2$ 에서는 우변이 0이라 선분이 수평입니다. 그러면 그 높이에서 출발한 해는 영원히 그 높이에 머뭅니다. 상수함수 $y = 0$, $y = 2$ 가 해인 것이고, 이런 해를 ${term('평형해', 'equilibrium solution')}라고 합니다.</p>
@@ -284,7 +295,10 @@ export default {
       mount: el => createSlopeField(el, { x: [-3, 4], y: [-1.5, 3.5], height: 320, F: (x, y) => y * (2 - y),
         start: { x: -2, y: 0.2 },
         draw: (g, s, info) => { g.hline(0, COL.ddf, 2, []); g.hline(2, COL.ddf, 2, []);
-          return `초기점 높이 $y = ${fmt(info.y0, 2)}$, 그 점의 기울기 $= ${fmt(info.slope, 3)}$`; } }),
+          return `초기점 높이 $y = ${fmt(info.y0, 2)}$, 그 점의 기울기 $= ${fmt(info.slope, 3)}$`; } }) },
+
+    { tag: '일반화', title: '평형해 찾기',
+      html: '<p>평형해는 방정식만 보고도 찾을 수 있습니다. 다른 자율 방정식에서 직접 찾아봅시다.</p>',
       check: { kind: 'numeric', answer: 3, expected: '3',
         prompt: '$y\' = y(3 - y)$ 의 평형해는 $y = 0$ 과 $y = c$ 입니다. $c$ 는?',
         hint: '평형해는 우변이 0이 되는 높이입니다.',

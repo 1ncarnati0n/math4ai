@@ -245,7 +245,7 @@ export default {
         why: '$0.5 \\times 0.1 = 0.05$. 확률은 "폭 × 단위 길이당 확률"이고, 그림으로는 직사각형의 넓이입니다.' } },
 
     { tag: '숫자로 먼저', title: '히스토그램을 잘게 쪼개면',
-      html: `<p>밀도가 일정하지 않은 경우도 봅시다. 어떤 값 $X$ 가 0과 4 사이에 있고 큰 값일수록 잘 나온다고 합시다. 구간을 칸으로 나누고 칸마다 확률을 구한 뒤, ${c(COL.df, '막대의 높이를 "확률 ÷ 칸 폭"')}으로 그렸습니다. 이렇게 그리면 막대의 <b>넓이</b>가 그 칸의 확률이 됩니다.</p>
+      html: `<p>이번에는 값 $X$ 가 0과 4 사이에 있고 큰 값일수록 잘 나오는 경우입니다. 칸마다 확률을 구해 ${c(COL.df, '막대 높이를 "확률 ÷ 칸 폭"')}으로 그리면, 막대의 <b>넓이</b>가 그 칸의 확률이 됩니다.</p>
         <p>칸을 잘게 쪼개 보세요. 칸 하나의 확률은 0으로 줄어들지만, 막대 꼭대기는 사라지지 않고 하나의 곡선 $p(x) = \\frac{x}{8}$ 로 모입니다. 그 곡선이 이 분포의 밀도입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 4.5], y: [-0.05, 0.6], width: 480, height: 280, state: { n: 4, curve: false },
         controls: `<label class="row">칸 수 <input type="range" min="1" max="40" step="1" data-s="n"><b data-out="n"></b></label>
@@ -253,12 +253,16 @@ export default {
         draw: histDraw }) },
 
     { tag: '직접 해 보기', title: '넓이가 곧 확률',
-      html: `<p>여러 분포를 골라 보세요. ${c(COL.sec, '점 a')}와 ${c(COL.tan, '점 b')}를 끌면 ${c(COL.tan, '색칠한 넓이')}가 $P(a \\le X \\le b)$ 로 계산됩니다. 어떤 분포든 "전체 넓이"는 1입니다.</p>
-        <p>${c(COL.sec, '▲')}는 뒤에서 다룰 기댓값입니다. 지금은 위치만 눈여겨보세요. 지수분포에서는 곡선의 꼭대기($x = 0$)가 아니라 그보다 오른쪽에 있습니다. 이유는 몇 장 뒤에 나옵니다.</p>`,
+      html: `<p>분포를 고르고 ${c(COL.sec, '점 a')}와 ${c(COL.tan, '점 b')}를 끌면 ${c(COL.tan, '색칠한 넓이')}가 $P(a \\le X \\le b)$ 로 계산됩니다. 어떤 분포든 "전체 넓이"는 1입니다.</p>
+`,
       mount: el => createGraph(el, { x: [-0.5, 6.5], y: [-0.15, 0.9], state: { which: 'tri' },
         points: [{ id: 'a', x: 1, on: () => 0, color: COL.sec, draggable: true, label: 'a' }, { id: 'b', x: 3, on: () => 0, color: COL.tan, draggable: true, label: 'b' }],
         controls: `<label class="row">분포 <select data-s="which">${Object.entries(DENS).map(([k, D]) => `<option value="${k}">${D.name}</option>`).join('')}</select></label>`,
         draw: pdfDraw }) },
+
+    { tag: '직접 해 보기', title: '▲는 기댓값',
+      html: `<p>앞 카드 그림의 ${c(COL.sec, '▲')}는 뒤에서 다룰 기댓값입니다. 지금은 위치만 눈여겨보세요.</p>
+        <p>지수분포를 고르면 ▲가 곡선의 꼭대기($x = 0$)가 아니라 그보다 오른쪽에 있습니다. 이유는 몇 장 뒤에 나옵니다.</p>` },
 
     { tag: '일반화', title: '확률밀도함수의 식 읽기',
       html: `<p>연속적인 값을 갖는 ${term('확률변수', 'random variable')} $X$ 에 대해, 다음을 만족하는 함수 $p(x)$ 를 ${term('확률밀도함수', 'probability density function')}(줄여서 밀도)라고 합니다.</p>
@@ -302,12 +306,16 @@ export default {
       ] },
 
     { tag: '직접 해 보기', title: '기댓값은 받침점',
-      html: `<p>밀도 그래프 모양으로 자른 얇은 판을 떠올려 보세요. 넓이가 넓은 곳일수록 무겁습니다. 받침점 $c$ 위에 올려놓으면, $c$ 오른쪽의 질량은 판을 오른쪽으로, 왼쪽의 질량은 왼쪽으로 돌립니다. 그 총합(돌림힘)이 $\\int (x - c)\\,p(x)\\,dx$ 입니다.</p>
-        <p>이 값이 0이 되는 곳은 $\\int x\\,p\\,dx = c\\int p\\,dx = c$, 즉 $c = \\mathbb E[X]$ 입니다. ${c(COL.sec, '받침점 ▲')}을 끌어 판이 수평이 되는 곳을 찾고, 지수분포에서 그곳이 꼭대기보다 오른쪽인 이유(길게 뻗은 오른쪽 꼬리가 지렛대처럼 무겁게 작용함)를 확인해 보세요.</p>`,
+      html: `<p>밀도 그래프 모양으로 자른 얇은 판을 받침점 $c$ 위에 올립니다. 넓이가 넓은 곳일수록 무겁습니다.</p>
+        <p>${c(COL.sec, '받침점 ▲')}을 끌어 판이 수평이 되는 곳을 찾아보세요.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 6.5], y: [-0.2, 0.9], width: 480, height: 300, state: { which: 'tri' },
         points: [{ id: 'c', x: 1.5, on: () => -0.03, color: COL.sec, label: 'c', draggable: true, min: 0, max: 6 }],
         controls: `<label class="row">분포 <select data-s="which">${['unif', 'tri', 'expo'].map(k => `<option value="${k}">${DENS[k].name}</option>`).join('')}</select></label>`,
         draw: balanceDraw }) },
+
+    { tag: '직접 해 보기', title: '수평이 되는 곳이 기댓값',
+      html: `<p>받침점 $c$ 오른쪽의 질량은 판을 오른쪽으로, 왼쪽의 질량은 왼쪽으로 돌립니다. 그 총합(돌림힘)이 $\\int (x - c)\\,p(x)\\,dx$ 입니다. 판이 수평이 되는 곳은 이 값이 0이 되는 곳이고, 그곳은 $\\int x\\,p\\,dx = c\\int p\\,dx = c$, 즉 $c = \\mathbb E[X]$ 입니다.</p>
+        <p>앞 카드에서 지수분포를 고르면 받침점이 꼭대기보다 오른쪽에 옵니다. 길게 뻗은 오른쪽 꼬리가 지렛대처럼 무겁게 작용하기 때문입니다.</p>` },
 
     { tag: '유도', title: '삼각형 분포의 기댓값',
       html: `<p>히스토그램 카드의 밀도 $p(x) = \\frac{x}{8}$ ($0 \\le x \\le 4$)의 기댓값을 계산해 봅시다. 먼저 밀도가 맞는지 확인합니다: $\\int_0^4 \\frac{x}{8}\\,dx = \\frac{16}{16} = 1$.</p>
@@ -321,8 +329,11 @@ export default {
 
     { tag: '일반화', title: '꼬리 확률과 지수분포',
       html: `<p>밀도가 $x \\ge 0$ 에서 $p(x) = \\lambda e^{-\\lambda x}$ 인 분포를 ${term('지수분포', 'exponential distribution')}라고 합니다. 전화가 걸려 올 때까지 기다리는 시간처럼 "언제 일어날지 모르는 사건까지의 대기 시간"에 자주 쓰입니다.</p>
-        <p>"$t$ 보다 오래 기다릴 확률"은 $t$ 오른쪽 꼬리의 넓이입니다. $-e^{-\\lambda x}$ 를 미분하면 $\\lambda e^{-\\lambda x}$ 이므로, 기본정리로 $$P(X > t) = \\int_t^{\\infty} \\lambda e^{-\\lambda x}\\,dx = \\Big[-e^{-\\lambda x}\\Big]_t^{\\infty} = e^{-\\lambda t}.$$ ($x \\to \\infty$ 이면 $e^{-\\lambda x} \\to 0$.) 같은 계산에서 $t = 0$ 을 넣으면 전체 넓이가 1임도 확인됩니다.</p>
-        <p>그림은 $\\lambda = 1$ 일 때입니다. ${c(COL.df, '꼬리 넓이')}가 공식과 수치 적분 모두에서 $e^{-t}$ 와 같은지 보세요. 지수분포의 평균은 $\\frac{1}{\\lambda}$ 로 알려져 있는데, $x e^{-\\lambda x}$ 의 적분이 필요해서 계산은 완료 화면의 "더 엄밀하게"에 두었습니다.</p>`,
+        <p>"$t$ 보다 오래 기다릴 확률"은 $t$ 오른쪽 꼬리의 넓이입니다. $-e^{-\\lambda x}$ 를 미분하면 $\\lambda e^{-\\lambda x}$ 이므로, 기본정리로 $$P(X > t) = \\int_t^{\\infty} \\lambda e^{-\\lambda x}\\,dx = \\Big[-e^{-\\lambda x}\\Big]_t^{\\infty} = e^{-\\lambda t}.$$ ($x \\to \\infty$ 이면 $e^{-\\lambda x} \\to 0$.) 같은 계산에서 $t = 0$ 을 넣으면 전체 넓이가 1임도 확인됩니다.</p>` },
+
+    { tag: '일반화', title: '꼬리 넓이 확인하기',
+      html: `<p>그림은 $\\lambda = 1$ 일 때입니다. ${c(COL.df, '꼬리 넓이')}가 공식과 수치 적분 모두에서 $e^{-t}$ 와 같은지 보세요.</p>
+        <p>지수분포의 평균은 $\\frac{1}{\\lambda}$ 로 알려져 있는데, $x e^{-\\lambda x}$ 의 적분이 필요해서 계산은 완료 화면의 "더 엄밀하게"에 두었습니다.</p>`,
       mount: el => createGraph(el, { x: [-0.3, 5], y: [-0.08, 1.1], width: 480, height: 260, state: { t: 1 },
         controls: '<label class="row">t <input type="range" min="0" max="4" step="0.1" data-s="t"><b data-out="t"></b></label>',
         draw: tailDraw }) },

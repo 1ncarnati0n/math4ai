@@ -44,9 +44,7 @@ function dqDraw(g, s) {
   g.fn(x => dq(cub, x, h), COL.df, 2, [6, 4]);
   let err = 0;
   for (let x = -3; x <= 3; x += 0.01) err = Math.max(err, Math.abs(dq(cub, x, h) - dcub(x)));
-  return `${c(COL.f, '$f(x) = \\frac{x^3}{3} - x$')}<br>
-    ${c(COL.df, `점선: $\\dfrac{f(x + ${fmt(h, 2)}) - f(x)}{${fmt(h, 2)}}$`)}<br>
-    ${c(COL.df, "옅은 띠: $f'(x) = x^2 - 1$")}<br>
+  return `${c(COL.f, '$f(x) = \\frac{x^3}{3} - x$')} · ${c(COL.df, `점선: $\\frac{f(x + ${fmt(h, 2)}) - f(x)}{${fmt(h, 2)}}$`)} · ${c(COL.df, "옅은 띠: $f'(x) = x^2 - 1$")}<br>
     <span class="muted">화면 안에서 가장 크게 벌어진 곳의 차이: ${fmt(err, 3)}</span>`;
 }
 
@@ -105,6 +103,13 @@ const ZF = {
   cbrt: { label: '수직 접선 ∛(x − 1)', f: x => Math.cbrt(x - 1) },
   jump: { label: '점프', f: J },
 };
+// 확대 위젯: which로 처음 고른 함수를 정한다
+const zoomGraph = (el, which) => createGraph(el, { x: [-1, 3], y: [-1.5, 2.5], height: 300, state: { which, a: 1, z: 0 },
+  controls: `<label class="row">함수 <select data-s="which">${Object.entries(ZF).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>
+    <label class="row">a <input type="range" min="0" max="2" step="0.05" data-s="a"><b data-out="a"></b></label>
+    <label class="row">확대 <input type="range" min="0" max="3" step="0.05" data-s="z"></label>`,
+  view: s => { const w = 2 / 10 ** s.z, fa = ZF[s.which].f(s.a); return { x: [s.a - w, s.a + w], y: [fa - 0.75 * w, fa + 0.75 * w] }; },
+  draw: zoomDraw });
 function zoomDraw(g, s) {
   const F = ZF[s.which], a = s.a, fa = F.f(a);
   if (s.which === 'cbrt') {
@@ -264,9 +269,9 @@ export default {
         <p>셋째는 "$f(x)$ 에 미분이라는 연산 $\\frac{d}{dx}$ 를 적용한다"는 뜻입니다. 예를 들어 $\\frac{d}{dx}x^2 = 2x$ 처럼 식에 바로 붙여 쓸 수 있습니다. 특정한 점의 값은 $f'(3)$ 또는 $\\left.\\frac{dy}{dx}\\right|_{x=3}$ 으로 씁니다.</p>` },
 
     { tag: '직접 해 보기', title: '차분몫 그래프가 도함수로 접힌다',
-      html: `<p>모든 $x$ 에서 같은 간격 $h$ 로 할선 기울기를 한꺼번에 계산하면, 그것도 $x$ 의 함수가 됩니다. 그 그래프가 ${c(COL.df, '점선')}이고, ${c(COL.df, '옅은 띠')}는 정답 도함수 $f'(x) = x^2 - 1$ 입니다.</p>
-        <p>$h$ 를 0 쪽으로 밀어 보세요. 점선이 곡선 전체에서 한꺼번에 띠에 달라붙습니다. 도함수는 한 점의 극한을 모든 점에서 동시에 취한 결과입니다.</p>`,
-      mount: el => createGraph(el, { x: [-3, 3], y: [-3, 5], state: { h: 1.5 },
+      html: `<p>모든 $x$ 에서 같은 간격 $h$ 로 구한 할선 기울기도 $x$ 의 함수이고, 그 그래프가 ${c(COL.df, '점선')}입니다. ${c(COL.df, '옅은 띠')}는 정답 $f'(x) = x^2 - 1$ 입니다.</p>
+        <p>$h$ 를 0 쪽으로 밀면 점선이 곳곳에서 한꺼번에 띠에 붙습니다. 도함수는 한 점의 극한을 모든 점에서 동시에 취한 결과입니다.</p>`,
+      mount: el => createGraph(el, { x: [-3, 3], y: [-3, 5], height: 330, state: { h: 1.5 },
         controls: '<label class="row">h <input type="range" min="0.01" max="2" step="0.01" data-s="h"><b data-out="h"></b></label>', draw: dqDraw }) },
 
     { tag: '유도', title: '정의로 구하기: 1/x',
@@ -297,18 +302,18 @@ export default {
     { tag: '생각해 보기', title: '극한이 없는 점: |x|의 꼭짓점',
       html: `<p>이제 반대쪽을 봅니다. $f(x) = |x|$ 의 $x = 0$ 에서 차분몫은 $\\dfrac{|h| - 0}{h} = \\dfrac{|h|}{h}$ 입니다. 실제로 계산해 보면</p>
         ${absTable}
-        <p>오른쪽($h > 0$)에서는 언제나 1, 왼쪽($h \\lt 0$)에서는 언제나 $-1$ 입니다. 지난 레슨의 $x^2$ 에서는 양쪽이 같은 수 6으로 모였는데, 여기서는 두 값이 끝까지 다릅니다. 하나의 값으로 모이지 않으므로 극한이 없고, $f'(0)$ 은 정의되지 않습니다.</p>`,
-      mount: el => createGraph(el, { x: [-2, 2], y: [-0.5, 2], height: 240, draw: absDraw }) },
+        <p>오른쪽($h > 0$)에서는 언제나 1, 왼쪽($h \\lt 0$)에서는 언제나 $-1$ 입니다. 지난 레슨의 $x^2$ 에서는 양쪽이 같은 수 6으로 모였지만, 여기서는 두 값이 끝까지 다릅니다. 한 값으로 모이지 않으니 극한이 없고, $f'(0)$ 은 정의되지 않습니다.</p>`,
+      mount: el => createGraph(el, { x: [-2, 2], y: [-0.5, 2], height: 230, draw: absDraw }) },
 
     { tag: '직접 해 보기', title: '확대하면 직선이 되는가',
       html: `<p>미분가능성을 눈으로 확인하는 방법이 있습니다. 그래프의 한 점을 계속 <b>확대</b>하는 것입니다. 함수를 고르고, ${c(COL.tan, '점')}의 위치 $a$ 와 확대 배율을 바꿔 보세요.</p>
-        <p>매끄러운 곡선은 확대할수록 직선처럼 펴집니다. 그 직선이 접선이고, 이 성질을 ${term('국소 선형성', 'local linearity')}이라고 부릅니다. 반면 $|x - 1|$ 의 꺾인 점은 아무리 확대해도 꺾여 있습니다. $\\sqrt[3]{x - 1}$ 은 $a = 1$ 에서 세로선으로 펴지는데, 세로선의 기울기는 숫자가 아닙니다. 점프는 확대해도 끊긴 채로 남습니다. 이 세 경우를 차례로 살펴봅니다.</p>`,
-      mount: el => createGraph(el, { x: [-1, 3], y: [-1.5, 2.5], state: { which: 'smooth', a: 1, z: 0 },
-        controls: `<label class="row">함수 <select data-s="which">${Object.entries(ZF).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>
-          <label class="row">a <input type="range" min="0" max="2" step="0.05" data-s="a"><b data-out="a"></b></label>
-          <label class="row">확대 <input type="range" min="0" max="3" step="0.05" data-s="z"></label>`,
-        view: s => { const w = 2 / 10 ** s.z, fa = ZF[s.which].f(s.a); return { x: [s.a - w, s.a + w], y: [fa - 0.75 * w, fa + 0.75 * w] }; },
-        draw: zoomDraw }) },
+        <p>매끄러운 곡선은 확대할수록 직선처럼 펴집니다. 그 직선이 접선이고, 이 성질을 ${term('국소 선형성', 'local linearity')}이라고 부릅니다.</p>`,
+      mount: el => zoomGraph(el, 'smooth') },
+
+    { tag: '직접 해 보기', title: '확대해도 펴지지 않는 점',
+      html: `<p>이번에는 $a = 1$ 에 둔 채로 다른 함수를 골라 확대해 보세요.</p>
+        <p>$|x - 1|$ 의 꺾인 점은 아무리 확대해도 꺾여 있습니다. $\\sqrt[3]{x - 1}$ 은 $a = 1$ 에서 세로선으로 펴지는데, 세로선의 기울기는 숫자가 아닙니다. 점프는 확대해도 끊긴 채로 남습니다. 이 세 경우를 차례로 살펴봅니다.</p>`,
+      mount: el => zoomGraph(el, 'abs') },
 
     { tag: '일반화', title: '왼쪽 기울기와 오른쪽 기울기',
       html: `<p>$|x|$ 에서 본 것처럼, 차분몫을 한쪽에서만 보면 극한이 있을 수 있습니다. 그래서 두 방향을 따로 이름 붙입니다.</p>
@@ -323,14 +328,14 @@ export default {
     { tag: '숫자로 먼저', title: '접선이 곧추서는 점: ∛x',
       html: `<p>$f(x) = \\sqrt[3]{x}$ 는 $x = 0$ 에서 꺾여 있지 않습니다. 매끄럽게 이어지는 것처럼 보입니다. 그런데 차분몫을 계산하면 이렇습니다.</p>
         ${cbrtTable}
-        <p>$\\frac{\\sqrt[3]{h}}{h} = h^{-2/3}$ 이라서 $h$ 가 작아질수록 끝없이 커집니다(음수 $h$ 에서도 같은 값). 할선이 점점 곧추서서 결국 수직선이 됩니다. 수직선의 기울기는 어떤 숫자로도 나타낼 수 없으므로, 유한한 극한이 없고 미분 불가능합니다. 이런 점을 ${term('수직 접선', 'vertical tangent')}이 있는 점이라고 합니다.</p>`,
+        <p>$\\frac{\\sqrt[3]{h}}{h} = h^{-2/3}$ 이라서 $h$ 가 작아질수록 끝없이 커집니다(음수 $h$ 에서도 같은 값). 할선이 곧추서서 결국 수직선이 되는데, 수직선의 기울기는 숫자가 아니므로 유한한 극한이 없고 미분 불가능합니다. 이런 점을 ${term('수직 접선', 'vertical tangent')}이 있는 점이라고 합니다.</p>`,
       mount: el => createGraph(el, { x: [-1.3, 1.3], y: [-1.2, 1.2], height: 260, draw: cbrtDraw }) },
 
     { tag: '숫자로 먼저', title: '끊긴 점: 점프',
-      html: `<p>$f(x) = \\begin{cases} 0.5x & x \\lt 1 \\\\ 0.5x + 1 & x \\ge 1 \\end{cases}$ 은 $x = 1$ 에서 높이가 0.5에서 1.5로 뜁니다. 오른쪽 조각만 보면 기울기는 0.5입니다. 하지만 왼쪽에서 다가오는 할선은 기준점 $(1, 1.5)$ 와 아래 조각 위의 점을 잇습니다.</p>
+      html: `<p>$f(x) = \\begin{cases} 0.5x & x \\lt 1 \\\\ 0.5x + 1 & x \\ge 1 \\end{cases}$ 은 $x = 1$ 에서 높이가 0.5에서 1.5로 뜁니다. 오른쪽 조각의 기울기는 0.5지만, 왼쪽에서 오는 할선은 기준점 $(1, 1.5)$ 와 아래 조각의 점을 잇습니다.</p>
         ${jumpTable}
-        <p>높이 차이는 약 1로 남아 있는데 가로 간격은 0으로 가니, 비율이 끝없이 커집니다. 좌미분계수가 존재하지 않으므로 미분 불가능합니다.</p>`,
-      mount: el => createGraph(el, { x: [-0.3, 2.5], y: [-0.3, 2.6], height: 260, draw: jumpDraw }) },
+        <p>높이 차이는 약 1로 남는데 가로 간격은 0으로 가니 비율이 끝없이 커집니다. 좌미분계수가 없으므로 미분 불가능합니다.</p>`,
+      mount: el => createGraph(el, { x: [-0.3, 2.5], y: [-0.3, 2.6], height: 215, draw: jumpDraw }) },
 
     { tag: '일반화', title: '미분 불가능한 세 가지 모양',
       html: `<p>지금까지 본 경우를 정리하면, 미분 불가능한 점은 대부분 다음 세 모양 중 하나입니다.</p>

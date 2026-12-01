@@ -46,6 +46,12 @@ function actDraw(g, s) {
     ${s.n}층을 지나면 $\\big(f'\\big)^{${s.n}} =$ <b>${fmt(m ** s.n, 6)}</b>
     <br><span class="muted">음영 구간: 기울기가 0.05보다 작은 포화 구간</span>`;
 }
+// '직접 해 보기' 두 카드가 같은 그림을 쓴다
+const actGraph = el => createGraph(el, { x: [-5, 5], y: [-1.5, 3], state: { which: 'sigmoid', n: 1 },
+  points: [{ id: 'P', x: 1, on: () => 0, color: COL.f, label: 'P', draggable: true }],
+  controls: `<label class="row">활성함수 <select data-s="which">${Object.entries(ACT).map(([k, A]) => `<option value="${k}">${A.label}</option>`).join('')}</select></label>
+    <label class="row">층 수 n <input type="range" min="1" max="20" step="1" data-s="n"><b data-out="n"></b></label>`,
+  draw: actDraw });
 
 // 뉴런 하나: a = σ(w x + b), L = (a − t)²
 const neuron = (x = 1, w = 2) => [
@@ -206,9 +212,13 @@ export default {
         <p>활성함수는 순전파에서 모양을 만들고, 역전파에서는 자기 도함수만큼 기울기를 키우거나 줄입니다. 두 번째 역할이 이번 레슨의 주제입니다.</p>` },
 
     { tag: '왜 필요한가', title: '역전파의 통행료',
-      html: `<p>역전파 레슨의 계산 그래프에 시그모이드 노드 σ 를 넣었습니다. 역전파 때 이 노드는 위에서 받은 기울기에 자기 국소 미분 $\\sigma'(z)$ 를 곱해 아래로 보냅니다. $$\\frac{\\partial L}{\\partial z} = \\frac{\\partial L}{\\partial a}\\cdot\\sigma'(z)$$</p>
-        <p>즉 활성함수의 도함수는 기울기가 그 층을 지날 때 내는 "통행료"입니다. 통행료가 0에 가까우면 기울기가 거의 다 사라집니다. $w$ 를 4, $x$ 를 3으로 해 $z$ 를 크게 만든 뒤 역전파를 끝까지 진행해, σ 노드의 ${c(COL.tan, '간선 위 숫자')}(국소 미분)와 $w$ 의 ${c(COL.df, '기울기')}가 얼마나 작아지는지 보세요.</p>`,
+      html: `<p>역전파 레슨의 계산 그래프에 시그모이드 노드 σ 를 넣었습니다. 역전파 때 이 노드는 위에서 받은 기울기에 자기 국소 미분 $\\sigma'(z)$ 를 곱해 아래로 보냅니다.</p>
+        <p>$w$ 를 4, $x$ 를 3으로 해 $z$ 를 크게 만든 뒤 역전파를 끝까지 진행해, σ 노드의 ${c(COL.tan, '간선 위 숫자')}(국소 미분)와 $w$ 의 ${c(COL.df, '기울기')}가 얼마나 작아지는지 보세요.</p>`,
       mount: el => createComputeGraph(el, { nodes: neuron(), height: 280 }) },
+
+    { tag: '왜 필요한가', title: '도함수는 기울기의 통행료',
+      html: `<p>앞 카드의 σ 노드가 한 일을 식으로 쓰면 이렇습니다. $$\\frac{\\partial L}{\\partial z} = \\frac{\\partial L}{\\partial a}\\cdot\\sigma'(z)$$</p>
+        <p>즉 활성함수의 도함수는 기울기가 그 층을 지날 때 내는 "통행료"입니다. 통행료가 0에 가까우면 기울기가 거의 다 사라집니다. 앞 카드에서 $z$ 를 크게 만들었을 때 $w$ 의 기울기가 작아진 것도 이 때문입니다.</p>` },
 
     { tag: '숫자로 먼저', title: '시그모이드와 그 기울기 표',
       html: `<p>시그모이드의 값과 기울기를 여러 입력에서 계산했습니다(기울기는 아주 작은 간격의 차분몫으로 잰 값과 같습니다).</p>
@@ -231,13 +241,12 @@ export default {
         why: '$0.8 \\times 0.2 = 0.16$. 출력이 1에 가까워질수록(예: 0.99이면 0.0099) 기울기가 0으로 갑니다. 포화가 식에서도 보입니다.' } },
 
     { tag: '직접 해 보기', title: '활성함수와 도함수 나란히 보기',
-      html: `<p>메뉴에서 활성함수를 바꿔 가며 ${c(COL.f, '함수 $f$')} 와 ${c(COL.df, "도함수 $f'$")} 를 비교해 보세요. 점 P를 끌면 ${c(COL.tan, '접선')}과 함께 그 점의 기울기가 도함수 곡선 위에 찍힙니다. 옅은 음영은 기울기가 0.05보다 작은 포화 구간입니다.</p>
-        <p>층 수 $n$ 을 늘리면 같은 기울기를 $n$ 번 곱한 값 $(f')^n$ 이 나옵니다. 시그모이드에서 P를 0에 두고 $n = 10$ 으로 해 보세요. 가장 좋은 위치인데도 백만분의 1 정도가 남습니다. ReLU에서 P를 양수 쪽에 두면 어떤가요?</p>`,
-      mount: el => createGraph(el, { x: [-5, 5], y: [-1.5, 3], state: { which: 'sigmoid', n: 1 },
-        points: [{ id: 'P', x: 1, on: () => 0, color: COL.f, label: 'P', draggable: true }],
-        controls: `<label class="row">활성함수 <select data-s="which">${Object.entries(ACT).map(([k, A]) => `<option value="${k}">${A.label}</option>`).join('')}</select></label>
-          <label class="row">층 수 n <input type="range" min="1" max="20" step="1" data-s="n"><b data-out="n"></b></label>`,
-        draw: actDraw }) },
+      html: `<p>메뉴에서 활성함수를 바꿔 가며 ${c(COL.f, '함수 $f$')} 와 ${c(COL.df, "도함수 $f'$")} 를 비교해 보세요. 점 P를 끌면 ${c(COL.tan, '접선')}과 함께 그 점의 기울기가 도함수 곡선 위에 찍힙니다.</p>`,
+      mount: actGraph },
+
+    { tag: '직접 해 보기', title: '같은 기울기를 n번 곱하면',
+      html: `<p>층 수 $n$ 을 늘리면 같은 기울기를 $n$ 번 곱한 값 $(f')^n$ 이 나옵니다. 시그모이드에서 P를 0에, $n$ 을 10에 두면 가장 좋은 위치인데도 백만분의 1 정도만 남습니다. ReLU에서 P를 양수 쪽에 두면 어떤가요?</p>`,
+      mount: actGraph },
 
     { tag: '일반화', title: 'tanh: 가운데가 0인 시그모이드',
       html: `<p>${term('쌍곡탄젠트', 'hyperbolic tangent')} $\\tanh x = \\dfrac{e^x - e^{-x}}{e^x + e^{-x}}$ 는 출력이 $-1$ 에서 1 사이인 S자 곡선입니다. 사실 시그모이드를 늘리고 옮긴 것이라 $\\tanh x = 2\\sigma(2x) - 1$ 입니다.</p>
@@ -249,11 +258,13 @@ export default {
 
     { tag: '일반화', title: 'ReLU: 0 아니면 1',
       html: `<p>${term('ReLU', 'rectified linear unit')} $\\max(0, x)$ 는 음수를 0으로 자르고 양수는 그대로 통과시킵니다. 도함수는 아주 단순합니다. $x \\gt 0$ 에서 ${c(COL.df, '기울기')} 1, $x \\lt 0$ 에서 0입니다.</p>
-        <p>$x = 0$ 에서는 그래프가 꺾여 있어 왼쪽 기울기(0)와 오른쪽 기울기(1)가 달라 미분가능하지 않습니다. 실제 계산에서 입력이 정확히 0인 경우는 드물기 때문에, 프레임워크는 관례로 그 점의 도함수를 0으로 정해 둡니다.</p>
-        <p>역전파에서 ReLU는 스위치입니다. 켜져 있으면 기울기를 <b>줄이지 않고</b> 그대로 통과시키고, 꺼져 있으면 완전히 막습니다.</p>`,
+        <p>$x = 0$ 에서는 그래프가 꺾여 있어 왼쪽 기울기(0)와 오른쪽 기울기(1)가 달라 미분가능하지 않습니다. 실제 계산에서 입력이 정확히 0인 경우는 드물기 때문에, 프레임워크는 관례로 그 점의 도함수를 0으로 정해 둡니다.</p>`,
       mount: el => createGraph(el, { x: [-3, 3], y: [-0.6, 2.2], width: 440, height: 220,
         draw: g => { g.fn(x => Math.max(0, x), COL.f, 2.5); g.fn(() => 0, COL.df, 2.5, null, g.X[0], 0); g.fn(() => 1, COL.df, 2.5, null, 0, g.X[1]); g.dot(0, 0, COL.df, 5, true); g.dot(0, 1, COL.df, 5, true);
-          return `${c(COL.f, 'ReLU')} &nbsp; ${c(COL.df, '도함수 (0 또는 1)')}`; } }),
+          return `${c(COL.f, 'ReLU')} &nbsp; ${c(COL.df, '도함수 (0 또는 1)')}`; } }) },
+
+    { tag: '일반화', title: '역전파에서 ReLU는 스위치',
+      html: `<p>역전파에서 ReLU는 스위치입니다. 켜져 있으면 기울기를 <b>줄이지 않고</b> 그대로 통과시키고, 꺼져 있으면 완전히 막습니다.</p>`,
       check: { kind: 'choice', answer: 2, expected: '2',
         choices: ['위에서 받은 기울기가 그대로 통과한다', '기울기가 절반으로 줄어든다', '기울기가 0이 되어 아래로 전달되지 않는다', '기울기의 부호가 뒤집힌다'],
         prompt: 'ReLU 뉴런의 입력이 $z = -3$ 입니다. 역전파 때 이 뉴런을 지나는 기울기는?',
@@ -266,10 +277,14 @@ export default {
         <p><b>GELU</b> $x\\,\\Phi(x)$ 는 GPT와 BERT가 쓰는 활성함수로, $\\Phi$ 는 표준정규분포의 누적분포함수입니다. 곱의 법칙으로 $\\mathrm{GELU}'(x) = \\Phi(x) + x\\,\\varphi(x)$ ($\\varphi$ 는 정규분포 밀도)이고, 0 근처에서 꺾이지 않으며 음수 쪽에도 작은 기울기가 남습니다.</p>` },
 
     { tag: '일반화', title: '도함수를 한눈에 비교하기',
-      html: `<p>주요 활성함수의 도함수를 한 그림에 겹쳤습니다. 표의 숫자는 코드로 계산한 값입니다.</p>
-        ${cmpTable}
-        <p>시그모이드만 최대 기울기가 1보다 한참 작습니다. tanh와 ReLU는 최대 1이지만, tanh는 0에서 멀어지면 금방 줄고 ReLU는 양수 쪽 어디서나 1을 유지합니다. GELU는 $x \\approx 1.4$ 근처에서 1을 조금 넘기도 합니다. 음수 쪽($x = -3$)을 보면 ReLU는 0, Leaky ReLU는 0.1, GELU는 작은 음수가 남습니다.</p>`,
+      html: `<p>주요 활성함수의 도함수를 한 그림에 겹쳤습니다.</p>
+        <p>시그모이드만 최대 기울기가 1보다 한참 작습니다. tanh와 ReLU는 최대 1이지만, tanh는 0에서 멀어지면 금방 줄고 ReLU는 양수 쪽 어디서나 1을 유지합니다. GELU는 $x \\approx 1.4$ 근처에서 1을 조금 넘기도 합니다.</p>`,
       mount: el => createGraph(el, { x: [-5, 5], y: [-0.3, 1.3], width: 480, height: 260, draw: cmpDraw }) },
+
+    { tag: '일반화', title: '도함수 비교표',
+      html: `<p>같은 비교를 표로 정리했습니다. 표의 숫자는 코드로 계산한 값입니다.</p>
+        ${cmpTable}
+        <p>음수 쪽($x = -3$)을 보면 ReLU는 0, Leaky ReLU는 0.1, GELU는 작은 음수가 남습니다.</p>` },
 
     { tag: '유도', title: '기울기 소실을 식으로',
       html: '<p>층이 $n$ 개인 단순한 신경망 $z_k = w_k a_{k-1}$, $a_k = \\phi(z_k)$ 에서 출력이 입력에 얼마나 민감한지 연쇄법칙으로 계산해 봅니다.</p>',

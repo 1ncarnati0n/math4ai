@@ -30,7 +30,7 @@ function subMount(el) {
   const L = document.createElement('div'), R = document.createElement('div');
   el.append(L, R);
   let right = null;
-  const left = createGraph(L, { width: 400, height: 300, x: [-0.2, 2.3], y: [-4.2, 4.2], state: { a: 1.2 },
+  const left = createGraph(L, { width: 400, height: 190, x: [-0.2, 2.3], y: [-4.2, 4.2], state: { a: 1.2 },
     points: [{ id: 'x', x: 0.8, on: x => fx(x), color: COL.sec, draggable: true, min: 0, max: 2.2 }],
     controls: '<label class="row">a <input type="range" min="0" max="2.2" step="0.01" data-s="a"> <span data-out="a"></span></label>',
     draw(g, s) {
@@ -45,7 +45,7 @@ function subMount(el) {
     },
     onChange: () => right?.redraw(),
   });
-  right = createGraph(R, { width: 400, height: 300, x: [-0.3, 5], y: [-1.6, 1.6],
+  right = createGraph(R, { width: 400, height: 190, x: [-0.3, 5], y: [-1.6, 1.6],
     draw(g) {
       const a = left.state.a, x = left.state.points.x.x, u = x * x, du = 2 * x * 0.06;
       g.fillUnder(fu, 0, a * a);
@@ -172,11 +172,14 @@ export default {
         draw: g => { g.fn(fx, COL.f, 2.5); g.fn(x => Math.sin(x * x), COL.ddf, 2.5); return ''; } }) },
 
     { tag: '숫자로 먼저', title: '리만 합으로 답을 먼저 확인',
-      html: `<p>짐작이 맞다면 기본정리로 $\\int_0^1 2x\\cos(x^2)\\,dx = \\sin(1) - \\sin(0) = \\sin 1$ 이어야 합니다. 공식을 믿기 전에 리만 합으로 직접 확인해 봅시다.</p>
-        ${numTable}
-        <p>중점 리만 합이 $\\sin 1 \\approx ${dec(Math.sin(1), 4)}$ 에 빠르게 모입니다. 짐작이 맞았습니다. 이제 왜 맞는지, 그리고 짐작 없이 어떻게 찾는지 봅시다.</p>`,
+      html: `<p>짐작이 맞다면 기본정리로 $\\int_0^1 2x\\cos(x^2)\\,dx = \\sin(1) - \\sin(0) = \\sin 1$ 이어야 합니다. 공식을 믿기 전에 리만 합으로 직접 확인해 봅시다.</p>`,
       mount: el => createGraph(el, { x: [-0.1, 1.3], y: [-0.2, 1.4], width: 380, height: 240,
         draw: g => { g.fillUnder(fx, 0, 1); g.fn(fx, COL.f, 2.5, null, 0, 1.25); return `${c(COL.tan, '색칠한 넓이')} $= \\int_0^1 2x\\cos(x^2)\\,dx$`; } }) },
+
+    { tag: '숫자로 먼저', title: '리만 합이 sin 1에 모인다',
+      html: `<p>앞 카드의 색칠한 넓이를 중점 리만 합으로 계산했습니다.</p>
+        ${numTable}
+        <p>중점 리만 합이 $\\sin 1 \\approx ${dec(Math.sin(1), 4)}$ 에 빠르게 모입니다. 짐작이 맞았습니다. 이제 왜 맞는지, 그리고 짐작 없이 어떻게 찾는지 봅시다.</p>` },
 
     { tag: '유도', title: '연쇄법칙을 거꾸로 읽기',
       html: `<p>일반적인 형태로 써 봅시다. 바깥 함수를 $f$, 안쪽 함수를 $g$ 라 하고, $F$ 는 $f$ 의 역도함수($F' = f$)입니다.</p>`,
@@ -216,8 +219,11 @@ export default {
         why: '$\\int x\\cos(x^2)\\,dx = \\int \\cos u\\cdot\\frac12du = \\frac12\\sin(x^2) + C$. 첫째는 $x$ 가 모자라고, 둘째는 $x$ 가 하나 남으며, 넷째는 안쪽 함수가 $x^2$ 이 아닙니다.' } },
 
     { tag: '직접 해 보기', title: '두 세계의 넓이',
-      html: `<p>치환을 그림으로 봅시다. 위는 $x$ 세계의 $2x\\cos(x^2)$, 아래는 $u = x^2$ 로 바꾼 $u$ 세계의 $\\cos u$ 입니다. 슬라이더 $a$ 를 움직이며 두 넓이가 <b>항상 같은지</b> 확인하세요.</p>
-        <p>그림 위쪽 그래프의 점을 끌면 ${c(COL.sec, '얇은 띠')} 하나가 아래쪽 그래프의 어디로, 어떤 폭으로 옮겨 가는지 보입니다. $x$ 가 클수록 띠가 넓어지고 낮아지는 것에 주목하세요.</p>`,
+      html: `<p>치환을 그림으로 봅시다. 위는 $x$ 세계의 $2x\\cos(x^2)$, 아래는 $u = x^2$ 로 바꾼 $u$ 세계의 $\\cos u$ 입니다. 슬라이더 $a$ 를 움직이며 두 넓이가 <b>항상 같은지</b> 확인하세요.</p>`,
+      mount: subMount },
+
+    { tag: '직접 해 보기', title: '띠 하나가 옮겨 가는 곳',
+      html: `<p>위쪽 그래프의 점을 끌면 ${c(COL.sec, '얇은 띠')} 하나가 아래쪽 그래프의 어디로, 어떤 폭으로 옮겨 가는지 보입니다. $x$ 가 클수록 띠가 넓어지고 낮아지는 것에 주목하세요.</p>`,
       mount: subMount },
 
     { tag: '유도', title: '띠 하나는 넓이를 보존한다',
@@ -243,9 +249,12 @@ export default {
 
     { tag: '일반화', title: '가장 자주 쓰는 경우: 일차 치환',
       html: `<p>안쪽 함수가 $ax + b$ 같은 일차식이면 $du = a\\,dx$ 로 늘 상수배만 다르므로, 언제나 치환이 됩니다.</p>
-        <p>$$\\int f(ax + b)\\,dx = \\frac1a F(ax + b) + C$$</p>
-        <p>그림으로는 그래프를 가로로 $a$ 배 압축한 것입니다. 아래에서 ${c(COL.tan, '$\\cos x$ 의 $[0, \\frac\\pi2]$ 넓이')}는 1이고, 가로로 3배 압축한 ${c(COL.df, '$\\cos 3x$ 의 $[0, \\frac\\pi6]$ 넓이')}는 같은 모양이 3배 좁아졌으므로 그 $\\frac13$ 입니다.</p>`,
-      mount: el => createGraph(el, { x: [-0.1, 1.8], y: [-0.2, 1.2], width: 420, height: 240,
+        <p>$$\\int f(ax + b)\\,dx = \\frac1a F(ax + b) + C$$</p>` },
+
+    { tag: '일반화', title: '일차 치환은 가로 압축',
+      html: `<p>그림으로는 그래프를 가로로 $a$ 배 압축한 것입니다.</p>
+        <p>그림에서 ${c(COL.tan, '$\\cos x$ 의 $[0, \\frac\\pi2]$ 넓이')}는 1이고, 가로로 3배 압축한 ${c(COL.df, '$\\cos 3x$ 의 $[0, \\frac\\pi6]$ 넓이')}는 같은 모양이 3배 좁아졌으므로 그 $\\frac13$ 입니다.</p>`,
+      mount: el => createGraph(el, { x: [-0.1, 1.8], y: [-0.2, 1.2], width: 420, height: 200,
         draw: g => {
           g.fillBetween(Math.cos, () => 0, 0, Math.PI / 2, COL.area);
           g.fillBetween(x => Math.cos(3 * x), () => 0, 0, Math.PI / 6, PAL.orangeSoft);

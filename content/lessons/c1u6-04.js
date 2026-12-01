@@ -33,8 +33,8 @@ function famDraw(g, s) {
   }
   g.fn(Fm.f, COL.f, 2, [6, 4]);
   g.vline(x, COL.sec, 1);
-  return `${c(COL.f, `$f(x) = ${Fm.ftex}$ (점선)`)}<br>${c(COL.ddf, `$F(x) = ${Fm.Ftex} ${s.C < 0 ? '-' : '+'} ${Math.abs(s.C)}$`)}<br>
-    $x = ${fmt(x, 2)}$ 에서 모든 곡선의 ${c(COL.tan, '접선 기울기')} $= f(${fmt(x, 2)}) = ${fmt(Fm.f(x), 3)}$<br><span class="muted">위아래로 옮겨도 기울기는 그대로입니다.</span>`;
+  return `${c(COL.f, `$f(x) = ${Fm.ftex}$ (점선)`)} &nbsp;·&nbsp; ${c(COL.ddf, `$F(x) = ${Fm.Ftex} ${s.C < 0 ? '-' : '+'} ${Math.abs(s.C)}$`)}<br>
+    $x = ${fmt(x, 2)}$ 에서 모든 곡선의 ${c(COL.tan, '접선 기울기')} $= f(${fmt(x, 2)}) = ${fmt(Fm.f(x), 3)}$`;
 }
 
 // 숫자로 먼저: x², x² + 5, x² − 100
@@ -183,7 +183,11 @@ export default {
     { tag: '숫자로 먼저', title: '기울기가 똑같은 곡선들',
       html: `<p>세 후보 $x^2$, $x^2 + 5$, $x^2 - 100$ 의 기울기를 여러 점에서 수치로 계산했습니다.</p>
         ${candTable}
-        <p>세 함수의 기울기는 모든 점에서 같습니다. 상수를 더하면 그래프가 위아래로 <b>평행이동</b>할 뿐, 어느 점에서도 가파른 정도는 바뀌지 않기 때문입니다. 상수의 도함수는 0이므로 $(x^2 + C)' = 2x$ 입니다.</p>`,
+        <p>세 함수의 기울기는 모든 점에서 같습니다.</p>` },
+
+    { tag: '숫자로 먼저', title: '상수를 더하면 평행이동',
+      html: `<p>기울기가 같은 까닭은 그림에서 보입니다. 상수를 더하면 그래프가 위아래로 <b>평행이동</b>할 뿐, 어느 점에서도 가파른 정도는 바뀌지 않기 때문입니다.</p>
+        <p>상수의 도함수는 0이므로 $(x^2 + C)' = 2x$ 입니다.</p>`,
       mount: el => createGraph(el, { x: [-2.5, 2.5], y: [-3, 5], width: 400, height: 280, draw: shiftDraw }) },
 
     { tag: '직접 해 보기', title: '역도함수의 가족',
@@ -236,7 +240,10 @@ export default {
       html: `<p>거듭제곱 공식이 실패하는 $\\int \\frac1x\\,dx$ 는 로그 함수가 채웁니다. 미분 단원에서 $(\\ln x)' = \\frac1x$ ($x > 0$) 였습니다.</p>
         <p>그런데 $\\frac1x$ 는 $x < 0$ 에서도 정의됩니다. $x < 0$ 이면 $\\ln(-x)$ 를 미분해 $\\frac{1}{-x}\\cdot(-1) = \\frac1x$ 이므로 이것이 역도함수입니다. 두 경우를 합쳐</p>
         <p>$$\\int \\frac1x\\,dx = \\ln|x| + C$$</p>
-        <p>로 씁니다. 아래 점을 왼쪽 가지로 옮겨 ${c(COL.ddf, '$\\ln|x|$')}의 ${c(COL.tan, '접선 기울기')}가 ${c(COL.df, '$\\frac1x$')}와 같은지 확인해 보세요.</p>`,
+        <p>로 씁니다.</p>` },
+
+    { tag: '일반화', title: '왼쪽 가지에서도 기울기는 1/x',
+      html: `<p>점을 왼쪽 가지로 옮겨 ${c(COL.ddf, '$\\ln|x|$')}의 ${c(COL.tan, '접선 기울기')}가 ${c(COL.df, '$\\frac1x$')}와 같은지 확인해 보세요.</p>`,
       mount: el => createGraph(el, { x: [-4, 4], y: [-3, 3], width: 440, height: 280,
         points: [{ id: 'p', x: 1.5, on: () => -2.7, color: COL.tan, draggable: true, label: 'x' }],
         draw: lnDraw }) },
@@ -265,9 +272,12 @@ export default {
     { tag: '숫자로 먼저', title: '가족에서 하나 고르기: 초기조건',
       html: `<p>부정적분은 가족 전체를 주므로, 구체적인 함수 하나를 정하려면 정보가 하나 더 필요합니다. 그래프가 지나는 점 하나, 이것을 ${term('초기조건', 'initial condition')}이라 합니다.</p>
         <p>예: $F'(x) = 2x$ 이고 $F(1) = 3$. 가족은 $F(x) = x^2 + C$ 이고, $x = 1$ 을 넣으면 $1 + C = 3$ 에서 $C = 2$ 입니다. 따라서 $F(x) = x^2 + 2$ 입니다.</p>`,
-      mount: el => createGraph(el, { x: [-2.5, 2.5], y: [-3.5, 7], width: 400, height: 280, draw: icDraw }),
+      mount: el => createGraph(el, { x: [-2.5, 2.5], y: [-3.5, 7], width: 400, height: 280, draw: icDraw }) },
+
+    { tag: '숫자로 먼저', title: '고른 함수의 값 구하기',
+      html: `<p>초기조건 $F(1) = 3$ 으로 가족 $x^2 + C$ 에서 $F(x) = x^2 + 2$ 하나를 골랐습니다. 이제 이 함수는 어느 점에서나 값이 정해집니다.</p>`,
       check: { kind: 'numeric', answer: 6, expected: '6',
-        prompt: '위에서 정한 $F(x) = x^2 + 2$ 에 대해 $F(2)$ 는?',
+        prompt: '앞에서 정한 $F(x) = x^2 + 2$ 에 대해 $F(2)$ 는?',
         hint: '$2^2 + 2$ 를 계산하세요.',
         why: '$F(2) = 4 + 2 = 6$. 기본정리로도 확인할 수 있습니다: $F(2) = F(1) + \\int_1^2 2x\\,dx = 3 + (4 - 1) = 6$.' } },
 

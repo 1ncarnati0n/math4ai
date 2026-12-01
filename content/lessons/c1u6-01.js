@@ -45,6 +45,15 @@ function riemannDraw(g, s) {
     오차 = ${fmt(S - F.exact, 4)}`;
 }
 
+/** 직접 해 보기 그림: 함수·규칙·n 을 바꾸는 리만 합 */
+const riemannGraph = (el, which) => createGraph(el, { x: [-0.3, 4.6], y: [-0.5, 5], width: 520, height: 280, state: { which, n: 4, rule: 'left' },
+  controls: `<label class="row">함수 <select data-s="which"><option value="quad">x²/4 + 1/2</option><option value="sqrt">√x</option><option value="wave">1.5 + sin 1.5x</option></select></label>
+    <label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>
+    <label class="row">n <input type="range" min="1" max="60" step="1" data-s="n"> <span data-out="n"></span></label>
+    <button data-act="anim">n = 1 → 60 애니메이션</button>`,
+  draw: riemannDraw,
+  actions: { anim: api => api.animate(t => { api.state.n = Math.max(1, Math.round(1 + 59 * t * t)); }, 2500) } });
+
 // ---------- 숫자로 먼저: f(x) = x², [0, 2], n = 4 ----------
 const sq = x => x * x;
 const EX = 8 / 3; // 실제 넓이
@@ -255,12 +264,15 @@ export default {
 
     { tag: '숫자로 먼저', title: '직사각형 4개로 어림하기',
       html: `<p>계산하기 쉬운 예로 시작합니다. $f(x) = x^2$ 아래, $x = 0$ 부터 $2$ 까지의 넓이입니다. 구간 길이 2를 4칸으로 나누면 칸마다 폭이 $2 \\div 4 = 0.5$ 입니다.</p>
-        <p>각 칸의 높이로 <b>왼쪽 끝</b>의 함숫값을 쓰기로 합시다. 아래 표는 칸마다 높이와 직사각형 넓이를 계산한 것입니다.</p>
-        ${leftTable}
-        <p>네 직사각형 넓이의 합은 ${dec(L4)}입니다. 위 그림에서 규칙을 "오른쪽 끝점"으로 바꿔 보면, 같은 칸인데 높이가 달라집니다.</p>`,
+        <p>각 칸의 높이로 <b>왼쪽 끝</b>의 함숫값을 쓰기로 합시다. 위 그림에서 규칙을 "오른쪽 끝점"으로 바꿔 보면, 같은 칸인데 높이가 달라집니다.</p>`,
       mount: el => createGraph(el, { x: [-0.2, 2.3], y: [-0.3, 4.4], width: 420, height: 300, state: { rule: 'left' },
         controls: `<label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>`,
-        draw: smallDraw }),
+        draw: smallDraw }) },
+
+    { tag: '숫자로 먼저', title: '왼쪽 끝점 합을 표로',
+      html: `<p>앞 카드의 4칸(폭 0.5)에서 <b>왼쪽 끝</b>의 함숫값을 높이로 써서, 칸마다 높이와 직사각형 넓이를 계산했습니다.</p>
+        ${leftTable}
+        <p>네 직사각형 넓이의 합은 ${dec(L4)}입니다.</p>`,
       check: { kind: 'numeric', answer: R4, expected: dec(R4),
         prompt: '같은 4칸에서 <b>오른쪽 끝</b>의 높이를 쓰면 리만 합은 얼마일까요?',
         hint: '오른쪽 끝은 $x = 0.5,\\ 1,\\ 1.5,\\ 2$ 입니다. 높이 $x^2$ 을 모두 더한 뒤 폭 0.5를 곱하세요.',
@@ -273,15 +285,12 @@ export default {
         <p>두 합이 양쪽에서 같은 수 $2.6667 \\cdots$ 로 다가갑니다. 이 값은 $\\frac83$ 이고, 실제 넓이입니다(왜 정확히 $\\frac83$ 인지는 다음 두 레슨에서 밝혀집니다). 마지막 줄의 차이도 눈여겨보세요. $n$ 이 10배가 될 때마다 차이가 정확히 10분의 1이 됩니다.</p>` },
 
     { tag: '직접 해 보기', title: '직사각형 늘려 보기',
-      html: `<p>슬라이더로 직사각형 개수 $n$ 을 바꾸고, 높이를 정하는 규칙(왼쪽·중점·오른쪽 끝점)도 바꿔 보세요. ${c(COL.sec, '보라색으로 칠한 칸')}은 곡선 위로 <b>넘치는</b> 칸이고, ${c(COL.tan, '파란 칸')}은 모자라는 칸입니다.</p>
-        <p>함수를 $1.5 + \\sin 1.5x$ 로 바꾸면 오르내리는 곡선이 됩니다. 이때는 한 규칙 안에서도 넘치는 칸과 모자라는 칸이 섞입니다. 어떤 경우든 $n$ 이 커지면 오차는 0으로 갑니다.</p>`,
-      mount: el => createGraph(el, { x: [-0.3, 4.6], y: [-0.5, 5], state: { which: 'quad', n: 4, rule: 'left' },
-        controls: `<label class="row">함수 <select data-s="which"><option value="quad">x²/4 + 1/2</option><option value="sqrt">√x</option><option value="wave">1.5 + sin 1.5x</option></select></label>
-          <label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>
-          <label class="row">n <input type="range" min="1" max="60" step="1" data-s="n"> <span data-out="n"></span></label>
-          <button data-act="anim">n = 1 → 60 애니메이션</button>`,
-        draw: riemannDraw,
-        actions: { anim: api => api.animate(t => { api.state.n = Math.max(1, Math.round(1 + 59 * t * t)); }, 2500) } }) },
+      html: `<p>슬라이더로 직사각형 개수 $n$ 을, 메뉴로 높이 규칙(왼쪽·중점·오른쪽 끝점)을 바꿔 보세요. ${c(COL.sec, '보라색 칸')}은 곡선 위로 <b>넘치는</b> 칸, ${c(COL.tan, '파란 칸')}은 모자라는 칸입니다.</p>`,
+      mount: el => riemannGraph(el, 'quad') },
+
+    { tag: '직접 해 보기', title: '오르내리는 곡선에서는',
+      html: `<p>이번에는 오르내리는 곡선 $1.5 + \\sin 1.5x$ 입니다. 한 규칙 안에서도 넘치는 칸과 모자라는 칸이 섞이지만, $n$ 을 키우면 역시 오차는 0으로 갑니다.</p>`,
+      mount: el => riemannGraph(el, 'wave') },
 
     { tag: '일반화', title: '폭과 표본점을 기호로',
       html: `<p>이제 아무 함수 $f$, 아무 구간 $[a, b]$, 아무 칸 수 $n$ 에서 같은 절차를 쓸 수 있게 기호로 적습니다. 먼저 칸의 폭입니다. 길이 $b - a$ 를 $n$ 등분하므로</p>
@@ -295,9 +304,9 @@ export default {
       ] },
 
     { tag: '일반화', title: '한 칸만 확대해 보면',
-      html: `<p>앞 예의 세 번째 칸 $[1, 1.5]$ 만 크게 그렸습니다. 규칙을 바꾸면 같은 칸 위에 높이가 다른 직사각형이 섭니다. ${c(COL.gray, '연한 회색')}으로 칠한 부분이 이 칸의 실제 넓이입니다.</p>
-        <p>왼쪽 끝점은 모자라고, 오른쪽 끝점은 넘치며, 중점은 넘치는 조각과 모자라는 조각이 거의 상쇄됩니다. 칸 하나에서 생긴 이 오차가 모든 칸에서 쌓인 것이 리만 합의 오차입니다.</p>`,
-      mount: el => createGraph(el, { x: [0.8, 1.7], y: [-0.2, 3], width: 420, height: 300, state: { rule: 'left' },
+      html: `<p>앞 예의 세 번째 칸 $[1, 1.5]$ 만 크게 그렸습니다. 규칙을 바꾸면 직사각형의 높이가 바뀝니다. ${c(COL.gray, '연한 회색')} 부분이 이 칸의 실제 넓이입니다.</p>
+        <p>왼쪽 끝점은 모자라고 오른쪽 끝점은 넘치며, 중점은 넘치는 조각과 모자라는 조각이 거의 상쇄됩니다. 칸마다 생긴 이 오차가 쌓인 것이 리만 합의 오차입니다.</p>`,
+      mount: el => createGraph(el, { x: [0.8, 1.7], y: [-0.2, 3], width: 420, height: 250, state: { rule: 'left' },
         controls: `<label class="row">규칙 <select data-s="rule"><option value="left">왼쪽 끝점</option><option value="mid">중점</option><option value="right">오른쪽 끝점</option></select></label>`,
         draw: cellDraw }) },
 

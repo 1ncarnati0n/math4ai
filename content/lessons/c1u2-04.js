@@ -37,9 +37,7 @@ function squareDraw(g, s) {
   g.text(x / 2 - 0.2, x / 2, 'x²', COL.f, 15);
   g.text(-0.35, x / 2, 'x', COL.ink); g.text(x / 2, -0.05, 'x', COL.ink);
   const dA = (x + d) ** 2 - x * x;
-  return `$x = ${fmt(x, 2)},\\ dx = ${fmt(d, 2)}$<br>
-    ${c(COL.sec, `띠 두 개 $2x\\,dx = ${fmt(2 * x * d, 3)}$`)}<br>
-    ${c(COL.df, `귀퉁이 $dx^2 = ${fmt(d * d, 3)}$`)}<br>
+  return `$x = ${fmt(x, 2)},\\ dx = ${fmt(d, 2)}$ · ${c(COL.sec, `띠 두 개 $2x\\,dx = ${fmt(2 * x * d, 3)}$`)} · ${c(COL.df, `귀퉁이 $dx^2 = ${fmt(d * d, 3)}$`)}<br>
     $\\dfrac{\\Delta A}{dx} = 2x + dx = ${d ? fmt(dA / d, 3) : fmt(2 * x, 3)}$<br><span class="muted">dx → 0 이면 귀퉁이가 사라져 $2x$</span>`;
 }
 
@@ -205,9 +203,16 @@ export default {
       mount: el => createGraph(el, { x: [0, 1.8], y: [-0.5, 6], height: 260, draw: x4Draw }) },
 
     { tag: '직접 해 보기', title: '정사각형이 자라는 모습',
-      html: `<p>$x$ 와 $dx$ 를 바꿔 보세요. 늘어난 넓이는 ${c(COL.sec, '띠 두 개')}와 ${c(COL.df, '귀퉁이')} 하나입니다. 띠 하나의 넓이는 $x\\cdot dx$, 귀퉁이는 $dx\\cdot dx = dx^2$ 입니다.</p>
-        <p>$dx$ 를 줄여 보세요. 띠는 $dx$ 에 비례해 얇아지지만, 귀퉁이는 $dx^2$ 이라서 <b>훨씬 더 빨리</b> 사라집니다. $dx = 0.1$ 이면 띠 하나는 $0.1x$ 인데 귀퉁이는 0.01입니다.</p>`,
+      html: `<p>$x$ 와 $dx$ 를 바꿔 보세요. 늘어난 넓이는 ${c(COL.sec, '띠 두 개')}와 ${c(COL.df, '귀퉁이')} 하나입니다.</p>
+        <p>띠 하나의 넓이는 $x\\cdot dx$, 귀퉁이는 $dx\\cdot dx = dx^2$ 입니다.</p>`,
       mount: el => createGraph(el, { width: 380, height: 380, x: [-0.6, 4.4], y: [-0.6, 4.4], state: { x: 2, dx: 0.6 },
+        controls: '<label class="row">x <input type="range" min="0.5" max="3.2" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="1" step="0.01" data-s="dx"></label>',
+        draw: squareDraw }) },
+
+    { tag: '직접 해 보기', title: '귀퉁이가 먼저 사라진다',
+      html: `<p>이번에는 $dx$ 를 0 쪽으로 줄여 보세요.</p>
+        <p>${c(COL.sec, '띠')}는 $dx$ 에 비례해 얇아지지만, ${c(COL.df, '귀퉁이')}는 $dx^2$ 이라서 <b>훨씬 더 빨리</b> 사라집니다. $dx = 0.1$ 이면 띠 하나는 $0.1x$ 인데 귀퉁이는 0.01입니다.</p>`,
+      mount: el => createGraph(el, { width: 380, height: 380, x: [-0.6, 4.4], y: [-0.6, 4.4], state: { x: 2, dx: 0.3 },
         controls: '<label class="row">x <input type="range" min="0.5" max="3.2" step="0.1" data-s="x"></label><label class="row">dx <input type="range" min="0" max="1" step="0.01" data-s="dx"></label>',
         draw: squareDraw }) },
 
@@ -245,8 +250,12 @@ export default {
 
     { tag: '일반화', title: '음수·분수 지수에서도',
       html: `<p>앞의 유도는 $n$ 이 자연수일 때만 통합니다(괄호를 $n$ 개 셀 수 있어야 하니까요). 그런데 표의 마지막 두 열을 보면 음수와 분수 지수에서도 같은 규칙이 맞았습니다. $(x^{-1})' = -1\\cdot x^{-2}$, $(x^{1/2})' = \\frac12 x^{-1/2}$.</p>
-        <p>실제로 거듭제곱 법칙은 모든 실수 지수 $p$ 에서 성립합니다($x > 0$ 에서). 일반적인 증명은 연쇄법칙이 필요해서 다음 단원으로 미룹니다. 쓰는 요령은 하나입니다. <b>먼저 $x^p$ 꼴로 바꿔 쓴다.</b> $\\frac{1}{x^2} = x^{-2}$, $\\frac{1}{\\sqrt x} = x^{-1/2}$, $x\\sqrt{x} = x^{3/2}$, $\\sqrt[3]{x} = x^{1/3}$ 처럼요. 위 그림은 $x^{-1}$ 과 그 도함수입니다.</p>`,
-      mount: el => createGraph(el, { x: [-3, 3], y: [-4, 4], height: 260, draw: invDraw }),
+        <p>위 그림은 $x^{-1}$ 과 그 도함수입니다. 실제로 거듭제곱 법칙은 모든 실수 지수 $p$ 에서 성립합니다($x > 0$ 에서). 일반적인 증명은 연쇄법칙이 필요해서 다음 단원으로 미룹니다.</p>`,
+      mount: el => createGraph(el, { x: [-3, 3], y: [-4, 4], height: 260, draw: invDraw }) },
+
+    { tag: '일반화', title: '먼저 xᵖ 꼴로 바꿔 쓰기',
+      html: `<p>음수·분수 지수에 거듭제곱 법칙을 쓰는 요령은 하나입니다. <b>먼저 $x^p$ 꼴로 바꿔 쓴다.</b></p>
+        <p>$\\frac{1}{x^2} = x^{-2}$, $\\frac{1}{\\sqrt x} = x^{-1/2}$, $x\\sqrt{x} = x^{3/2}$, $\\sqrt[3]{x} = x^{1/3}$ 처럼요. 그다음 지수를 앞으로 내리고 1을 뺍니다.</p>`,
       check: { kind: 'numeric', answer: -2, expected: '-2',
         prompt: '$f(x) = \\dfrac{1}{x^2}$ 일 때 $f\'(1)$ 은?',
         hint: '$\\frac{1}{x^2} = x^{-2}$ 로 바꾸세요. 지수 $-2$ 를 내리고 1을 빼면 지수는 $-3$.',

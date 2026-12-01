@@ -228,10 +228,13 @@ export default {
         <p>식이 있을 때도 그래프 읽기는 쓸모가 있습니다. 미분 계산을 마친 뒤 $f$ 와 $f'$ 의 그래프를 나란히 놓고 부호와 0인 곳이 맞는지 보면, 계산 실수를 빠르게 잡을 수 있습니다.</p>` },
 
     { tag: '숫자로 먼저', title: '높이와 기울기를 한 표에',
-      html: `<p>$f(x) = \\frac{x^3}{3} - x$ 에 대해 여러 점의 높이 $f(x)$ 와 기울기 $f'(x)$ 를 계산했습니다($f'(x) = x^2 - 1$ 이라는 식은 다음 레슨의 규칙으로 바로 얻습니다. 지금은 계산 결과만 봅니다).</p>
+      html: `<p>$f(x) = \\frac{x^3}{3} - x$ 의 여러 점에서 높이 $f(x)$ 와 기울기 $f'(x)$ 를 계산했습니다. 식 $f'(x) = x^2 - 1$ 은 다음 레슨의 규칙으로 얻으니, 지금은 결과만 봅니다.</p>
         ${table}
         <p>$f$ 의 줄을 왼쪽부터 읽으면 $-2$ 에서 $-1$ 까지는 커지고, $-1$ 에서 $1$ 까지는 작아지고, 그 뒤로는 다시 커집니다. 같은 구간에서 $f'$ 의 줄은 양수, 음수, 양수입니다. 그리고 방향이 바뀌는 $x = \\pm1$ 에서 $f'$ 은 정확히 0입니다.</p>`,
-      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-1.6, 3.4], height: 280, draw: tableDraw }),
+      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-1.6, 3.4], height: 240, draw: tableDraw }) },
+
+    { tag: '숫자로 먼저', title: '표 밖의 점에서 기울기 구하기',
+      html: `<p>표의 오른쪽 끝 너머, $x = 2.5$ 에서도 같은 식으로 기울기를 구해 봅시다.</p>`,
       check: { kind: 'numeric', answer: 5.25, expected: '5.25',
         prompt: '$x = 2.5$ 에서 $f\'(2.5)$ 는? (표와 같은 $f\'(x) = x^2 - 1$ 을 쓰세요.)',
         hint: '$2.5^2 = 6.25$ 입니다.',
@@ -240,7 +243,7 @@ export default {
     { tag: '직접 해 보기', title: '기울기를 높이로 옮겨 찍기',
       html: `<p>${c(COL.f, '곡선')} 위의 점 P를 천천히 좌우로 끌어 보세요. P에서의 ${c(COL.tan, '접선')} 기울기를 같은 $x$ 위의 ${c(COL.df, '점')}의 <b>높이</b>로 찍습니다. 끌고 다니면 자취가 남는데, 그 자취가 $f'$ 의 그래프입니다.</p>
         <p>함수를 바꿔 가며 먼저 자취를 예상해 보고, 다 그린 뒤 "정답 보기"를 켜서 비교하세요. 종 모양 함수에서 $f'$ 이 어떤 모양이 되는지 특히 눈여겨보세요.</p>`,
-      mount: el => createGraph(el, { x: [-3.5, 3.5], y: [-3.5, 3.5], state: { which: 'cubic', reveal: false, trail: [] },
+      mount: el => createGraph(el, { x: [-3.5, 3.5], y: [-3.5, 3.5], height: 300, state: { which: 'cubic', reveal: false, trail: [] },
         points: [{ id: 'P', x: -2, on: () => 0, color: COL.f, label: 'P', draggable: true, min: -3.4, max: 3.4 }],
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(FN).map(([k, F]) => `<option value="${k}">${F.label}</option>`).join('')}</select></label>
           <label class="row"><input type="checkbox" data-s="reveal"> f′ 정답 보기</label>
@@ -260,7 +263,10 @@ export default {
     { tag: '일반화', title: '꼭대기와 바닥에서 일어나는 일',
       html: `<p>언덕 꼭대기에서는 무슨 일이 일어날까요? 꼭대기 직전까지는 오르막($f' > 0$), 직후부터는 내리막($f' \\lt 0$)입니다. 그래서 $f'$ 은 양수에서 음수로 <b>가로축을 뚫고 내려갑니다</b>. 이런 점을 ${term('극대', 'local maximum')}라고 합니다.</p>
         <p>골짜기 바닥은 반대입니다. $f'$ 이 음수에서 양수로 가로축을 뚫고 올라가고, 이런 점을 ${term('극소', 'local minimum')}라고 합니다. 위 그림에서 $x = -1$ 은 극대, $x = 1$ 은 극소입니다. ("극"은 그 근처에서만 가장 높거나 낮다는 뜻입니다. 오른쪽 끝으로 가면 $f$ 는 극대보다 더 높아집니다.)</p>`,
-      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-1.6, 3], height: 280, draw: peakDraw }),
+      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-1.6, 3], height: 280, draw: peakDraw }) },
+
+    { tag: '일반화', title: '부호만 보고 극대·극소 가리기',
+      html: `<p>이번에는 그래프 없이 $f'$ 의 부호만 보고 판단해 봅시다.</p>`,
       check: { kind: 'choice', answer: 0, expected: '0',
         choices: ['극대', '극소', '극대도 극소도 아니다', '알 수 없다'],
         prompt: '어떤 함수의 $f\'$ 이 $x = 4$ 에서 0이고, $x = 4$ 의 왼쪽에서는 양수, 오른쪽에서는 음수입니다. $x = 4$ 에서 $f$ 는?',
@@ -270,7 +276,10 @@ export default {
     { tag: '생각해 보기', title: 'f′ = 0이면 언제나 꼭대기나 바닥일까',
       html: `<p>$f(x) = x^3$ 을 봅시다. 도함수는 $f'(x) = 3x^2$ 이고 $x = 0$ 에서 0입니다. 접선도 수평입니다. 그런데 그래프를 보면 $x = 0$ 은 꼭대기도 바닥도 아닙니다. 왼쪽에서도 올라오고 오른쪽으로도 계속 올라갑니다.</p>
         <p>차이는 부호에 있습니다. $3x^2$ 은 $x = 0$ 의 양쪽에서 모두 양수라서, $f'$ 그래프가 가로축에 <b>닿기만 하고</b> 뚫고 지나가지 않습니다. 오르막이 잠깐 평평해졌다가 다시 오르막이 될 뿐입니다.</p>`,
-      mount: el => createGraph(el, { x: [-1.7, 1.7], y: [-2.5, 4], height: 260, draw: cubeDraw }),
+      mount: el => createGraph(el, { x: [-1.7, 1.7], y: [-2.5, 4], height: 260, draw: cubeDraw }) },
+
+    { tag: '생각해 보기', title: '극값이 되는 조건',
+      html: `<p>$x^3$ 에서 본 것을 극대·극소의 조건으로 정리해 봅시다.</p>`,
       check: { kind: 'choice', answer: 2, expected: '2',
         choices: ['$f\'(c) = 0$ 이면 반드시 극대다', '$f\'(c) = 0$ 이면 반드시 극대 또는 극소다', '$f\'(c) = 0$ 이고, $c$ 의 양쪽에서 $f\'$ 의 부호가 바뀌어야 극대나 극소다', '$f\'(c) \\ne 0$ 이어야 극값이다'],
         prompt: '지금까지 본 내용을 바르게 정리한 것은?',
@@ -285,7 +294,7 @@ export default {
     { tag: '직접 해 보기', title: '높이는 f′에 나타나지 않는다',
       html: `<p>$f$ 의 그래프 전체를 위아래로 옮겨 보세요($C$). 모든 점이 똑같이 움직이므로 각 점의 ${c(COL.tan, '접선')}은 평행하게 옮겨질 뿐 기울기는 그대로입니다. 그래서 ${c(COL.df, '$f\'$')} 은 꿈쩍도 하지 않습니다.</p>
         <p>정의로 보면 더 분명합니다. $\\dfrac{(f(x+h) + C) - (f(x) + C)}{h}$ 에서 $C$ 가 서로 지워집니다. 거꾸로 말하면, $f'$ 그래프만 보고는 $f$ 의 <b>모양</b>은 알 수 있어도 <b>높이</b>는 알 수 없습니다.</p>`,
-      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-3, 4], height: 300, state: { C: 1, x0: -1.5 },
+      mount: el => createGraph(el, { x: [-2.6, 2.6], y: [-3, 4], height: 270, state: { C: 1, x0: -1.5 },
         controls: `<label class="row">C <input type="range" min="-2" max="2" step="0.1" data-s="C"><b data-out="C"></b></label>
           <label class="row">접선 위치 <input type="range" min="-2.3" max="2.3" step="0.1" data-s="x0"></label>`,
         draw: shiftDraw }) },
@@ -333,8 +342,11 @@ export default {
         why: '$x \\lt 1$ 에서 $g\' > 0$, $1 \\lt x \\lt 5$ 에서 $g\' \\lt 0$, $x > 5$ 에서 $g\' > 0$. $x = 1$ 에서 $+ \\to -$ 이므로 극대, $x = 5$ 는 극소입니다.' } },
 
     { tag: 'AI 연결', title: '기울기의 부호가 학습 방향을 정한다',
-      html: `<p>신경망 학습은 손실 $L(w)$ 의 골짜기 바닥을 찾는 일입니다. 이번 레슨의 규칙을 그대로 쓰면, $L'(w) > 0$ 인 곳(오르막)에서는 $w$ 를 <b>줄이고</b>, $L'(w) \\lt 0$ 인 곳(내리막)에서는 <b>늘리면</b> 바닥 쪽으로 갑니다. 한 줄로 쓰면 ${term('경사하강법', 'gradient descent')} $$w \\leftarrow w - \\eta\\, L'(w)$$ 입니다. $\\eta$ 는 걸음 크기를 정하는 학습률입니다.</p>
-        <p>"한 걸음"을 여러 번 눌러 보세요. 바닥에 가까워질수록 $|L'(w)|$ 이 작아져서 걸음이 저절로 줄어듭니다. $\\eta$ 를 크게 하면 바닥을 건너뛰어 반대편으로 넘어가기도 합니다. $L'(w) = 0$ 인 곳에서 학습이 멈추는데, 앞에서 본 대로 그런 곳이 항상 바닥인 것은 아닙니다. 자세한 내용은 함수 분석 단원의 경사하강법 레슨에서 다룹니다.</p>`,
+      html: `<p>신경망 학습은 손실 $L(w)$ 의 골짜기 바닥을 찾는 일입니다. 이번 레슨의 규칙을 그대로 쓰면, $L'(w) > 0$ 인 곳(오르막)에서는 $w$ 를 <b>줄이고</b>, $L'(w) \\lt 0$ 인 곳(내리막)에서는 <b>늘리면</b> 바닥 쪽으로 갑니다. 한 줄로 쓰면 ${term('경사하강법', 'gradient descent')} $$w \\leftarrow w - \\eta\\, L'(w)$$ 입니다. $\\eta$ 는 걸음 크기를 정하는 학습률입니다.</p>` },
+
+    { tag: 'AI 연결', title: '경사하강법을 한 걸음씩',
+      html: `<p>"한 걸음"을 여러 번 눌러 보세요.</p>
+        <p>바닥에 가까워질수록 $|L'(w)|$ 이 작아져서 걸음이 저절로 줄어듭니다. $\\eta$ 를 크게 하면 바닥을 건너뛰어 반대편으로 넘어가기도 합니다. $L'(w) = 0$ 인 곳에서 학습이 멈추는데, 앞에서 본 대로 그런 곳이 항상 바닥인 것은 아닙니다. 자세한 내용은 함수 분석 단원의 경사하강법 레슨에서 다룹니다.</p>`,
       mount: el => createGraph(el, { x: [-2.5, 4], y: [-0.3, 6.5], height: 280, state: { eta: 0.5, path: [-2] },
         controls: `<label class="row">η <input type="range" min="0.1" max="1.9" step="0.1" data-s="eta"><b data-out="eta"></b></label>
           <div class="row"><button data-act="step">한 걸음</button><button data-act="reset">처음으로</button></div>`,

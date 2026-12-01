@@ -27,6 +27,13 @@ const ratioTable = `<table class="numtab">
   <tr><th>$y = e^{0.3t}$</th>${TE.map(t => `<td>${num(e3(t))}</td>`).join('')}</tr>
   <tr><th>$y(t+1) \\div y(t)$</th>${TE.map(t => `<td>${num(e3(t + 1) / e3(t))}</td>`).join('')}</tr></table>`;
 
+// k·y0 슬라이더가 달린 지수 곡선 (직접 해 보기 두 카드가 함께 쓴다)
+const expMount = el => createGraph(el, { x: [-0.5, 10], y: [-0.5, 8], state: { k: 0.3, y0: 1 },
+  points: [{ id: 't', x: 2, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 10 }],
+  controls: `<label class="row">k <input type="range" min="-1" max="1" step="0.01" data-s="k"> <span data-out="k"></span></label>
+    <label class="row">y₀ <input type="range" min="0.5" max="6" step="0.1" data-s="y0"> <span data-out="y0"></span></label>`,
+  draw: (g, s) => { s.points.t.y = s.y0 * Math.exp(s.k * s.points.t.x); return expDraw(g, s); } });
+
 // ---------- 연속 복리: (1 + 1/n)^n ----------
 const NS = [1, 2, 12, 365, 1000000];
 const NS_LABEL = ['1년에 1번', '반년마다', '매달', '매일', '백만 번'];
@@ -194,11 +201,14 @@ export default {
         why: '$100 \\times 2^{10} = 100 \\times 1024 = 102400$ 마리. 겨우 10시간 만에 천 배가 넘게 늘었습니다. 이렇게 "곱하기로" 불어나는 변화를 지수적 변화라고 합니다.' } },
 
     { tag: '왜 필요한가', title: '많을수록 빨리 는다',
-      html: `<p>세균은 각자 분열합니다. 그래서 세균이 많을수록 한 시간 동안 새로 생기는 세균도 많습니다. 100마리면 100마리가 늘고, 800마리면 800마리가 늡니다. <b>늘어나는 빠르기가 지금 양에 비례</b>하는 셈입니다.</p>
-        <p>이 관계를 미분방정식으로 쓰면 아주 짧습니다. 지금 양을 $y$, 그 빠르기를 $y'$ 라 하면 $y' = ky$ 입니다. $k$ 는 비례 상수입니다. 위 그래프는 $y' = 0.5y$ 를 따르는 곡선입니다. 점을 끌어 보면 ${c(COL.df, '높이')}가 클수록 ${c(COL.tan, '접선')}이 가팔라지고, 기울기 ÷ 높이는 늘 0.5입니다.</p>`,
+      html: `<p>세균은 각자 분열하므로, 많을수록 한 시간 동안 새로 생기는 세균도 많습니다. 100마리면 100마리가, 800마리면 800마리가 늡니다.</p>
+        <p><b>늘어나는 빠르기가 지금 양에 비례</b>하는 셈입니다. 그림의 점을 끌어 보면 ${c(COL.df, '높이')}가 클수록 ${c(COL.tan, '접선')}이 가팔라지고, 기울기 ÷ 높이는 늘 0.5입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 5], y: [-0.5, 10], width: 480, height: 320,
         points: [{ id: 'P', x: 2, on: t => Math.exp(0.5 * t), color: COL.tan, draggable: true, min: 0, max: 4.5 }],
         draw: propDraw }) },
+
+    { tag: '왜 필요한가', title: '비례 관계를 식 한 줄로',
+      html: `<p>이 관계를 미분방정식으로 쓰면 아주 짧습니다. 지금 양을 $y$, 그 빠르기를 $y'$ 라 하면 $$y' = ky$$ 입니다. $k$ 는 비례 상수입니다. 앞 카드의 그래프는 $k = 0.5$ 인 경우, 즉 $y' = 0.5y$ 를 따르는 곡선입니다.</p>` },
 
     { tag: '숫자로 먼저', title: '늘어난 수와 지금 수의 비',
       html: `<p>세균 표를 한 줄 더 늘려 봅니다. 매시간 <b>늘어난 수</b>와, 그것을 <b>지금 수로 나눈 값</b>을 적었습니다. 모두 코드로 계산한 값입니다.</p>
@@ -206,12 +216,16 @@ export default {
         <p>늘어난 수는 100, 200, 400, …으로 계속 커지지만, 지금 수로 나눈 값은 언제나 1입니다. "늘어난 양이 지금 양에 비례한다"가 표에서 그대로 보입니다. 이 비율이 일정하다는 것이 지수적 변화의 지문입니다.</p>` },
 
     { tag: '숫자로 먼저', title: '같은 시간, 같은 비율',
-      html: `<p>세균은 1시간마다 정확히 2배라서 깔끔했습니다. 이번에는 $y' = 0.3y$, $y(0) = 1$ 의 해인 $y = e^{0.3t}$ 를 봅니다(왜 이 식이 해인지는 뒤의 "유도"에서 보입니다). 시간이 1씩 지날 때 값이 몇 배가 되는지 계산했습니다.</p>
-        ${ratioTable}
-        <p>비율이 언제나 $e^{0.3} \\approx ${num(Math.exp(0.3))}$ 입니다. 처음이든 나중이든 <b>같은 시간이 지나면 같은 배수</b>가 곱해집니다. 그래프의 점들은 위로 갈수록 간격이 벌어지지만, 그 벌어지는 방식이 "곱하기로" 일정합니다.</p>`,
+      html: `<p>세균은 1시간마다 정확히 2배라서 깔끔했습니다. 이번에는 $y' = 0.3y$, $y(0) = 1$ 의 해인 $y = e^{0.3t}$ 를 봅니다(왜 이 식이 해인지는 뒤의 "유도"에서 보입니다). 시간이 1씩 지날 때마다 점을 찍었습니다.</p>
+        <p>그래프의 점들은 위로 갈수록 간격이 벌어집니다. 그 벌어지는 방식이 "곱하기로" 일정한지 다음 카드에서 숫자로 확인합니다.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 6], y: [-0.5, 6.5], width: 480, height: 300,
         draw: g => { g.fn(e3, COL.f, 2.5); for (const t of TE) { g.dot(t, e3(t), COL.tan, 4.5); if (t < 5) g.segment(t + 1, e3(t), t + 1, e3(t + 1), COL.df, 2.5); }
-          return `${c(COL.df, '세로 막대')}: 1만큼 지날 때 늘어난 양. 길이는 커지지만 지금 높이와의 비는 늘 ${num(Math.exp(0.3) - 1)}입니다.`; } }),
+          return `${c(COL.df, '세로 막대')}: 1만큼 지날 때 늘어난 양. 길이는 커지지만 지금 높이와의 비는 늘 ${num(Math.exp(0.3) - 1)}입니다.`; } }) },
+
+    { tag: '숫자로 먼저', title: '1씩 지날 때마다 같은 배수',
+      html: `<p>앞 카드의 점들에서 시간이 1씩 지날 때 값이 몇 배가 되는지 계산했습니다(코드로 계산한 값).</p>
+        ${ratioTable}
+        <p>비율이 언제나 $e^{0.3} \\approx ${num(Math.exp(0.3))}$ 입니다. 처음이든 나중이든 <b>같은 시간이 지나면 같은 배수</b>가 곱해집니다.</p>`,
       check: { kind: 'choice', answer: 1, expected: '1',
         choices: ['$t = 0 \\to 1$ 보다 2배쯤 더 크다', '정확히 같은 비율 $e^{0.3}$ 배', '점점 작아진다', '알 수 없다'],
         prompt: '$y = e^{0.3t}$ 에서 $t = 10$ 부터 $t = 11$ 까지 값은 몇 배가 될까요?',
@@ -220,12 +234,13 @@ export default {
 
     { tag: '직접 해 보기', title: 'k와 처음 양을 바꿔 보기',
       html: `<p>$k$ 와 처음 양 $y_0$ 를 바꾸고 곡선 위의 점을 끌어 보세요. ${c(COL.tan, '접선')}의 기울기는 언제나 $k \\times$(그 점의 높이)입니다.</p>
-        <p>$k > 0$ 이면 ${c(COL.ddf, '점선')}이 2배가 되는 시각마다, $k < 0$ 이면 ${c(COL.df, '점선')}이 절반이 되는 시각마다 찍힙니다. 점선 사이의 간격이 일정한지, 그리고 $y_0$ 를 바꿔도 그 간격이 그대로인지 확인해 보세요.</p>`,
-      mount: el => createGraph(el, { x: [-0.5, 10], y: [-0.5, 8], state: { k: 0.3, y0: 1 },
-        points: [{ id: 't', x: 2, on: () => 0, color: COL.sec, draggable: true, min: 0, max: 10 }],
-        controls: `<label class="row">k <input type="range" min="-1" max="1" step="0.01" data-s="k"> <span data-out="k"></span></label>
-          <label class="row">y₀ <input type="range" min="0.5" max="6" step="0.1" data-s="y0"> <span data-out="y0"></span></label>`,
-        draw: (g, s) => { s.points.t.y = s.y0 * Math.exp(s.k * s.points.t.x); return expDraw(g, s); } }) },
+`,
+      mount: expMount },
+
+    { tag: '직접 해 보기', title: '점선 사이의 간격',
+      html: `<p>$k > 0$ 이면 ${c(COL.ddf, '점선')}이 2배가 되는 시각마다, $k < 0$ 이면 ${c(COL.df, '점선')}이 절반이 되는 시각마다 찍힙니다.</p>
+        <p>간격이 일정한지, $y_0$ 를 바꿔도 그대로인지 확인해 보세요.</p>`,
+      mount: expMount },
 
     { tag: '일반화', title: 'y′ = ky 읽기',
       html: `<p>지금까지 본 현상을 한 줄로 적습니다. 변화의 빠르기가 지금 양에 비례한다는 문장이 그대로 식이 됩니다.</p>
@@ -268,24 +283,27 @@ export default {
         <p>아닙니다. 값은 $e \\approx 2.71828$ 에 모입니다. 이자를 "매 순간" 붙이는 것, 즉 잔고가 $y' = 1\\cdot y$ 를 따르는 것이 ${term('연속 복리', 'continuous compounding')}이고 1년 뒤 잔고가 $e^1$ 입니다. 이것이 $y' = ky$ 의 해에 하필 $e$ 가 등장하는 이유이기도 합니다.</p>
         <p>현실적인 예: 1000원을 연 5% 연속 복리로 10년 두면 $1000e^{0.05\\cdot10} \\approx ${num(CONT, 2)}$원, 1년에 한 번 5%씩이면 $1000\\cdot1.05^{10} \\approx ${num(ANNUAL, 2)}$원입니다.</p>` },
 
-    { tag: '일반화', title: '식어 가는 커피: 차이가 감쇠한다',
+    { tag: '일반화', title: '식어 가는 커피',
       html: `<p>실온 ${ROOM}°C 에 90°C 커피를 두면 처음엔 빨리, 나중엔 천천히 식습니다. 식는 빠르기는 실온과의 <b>온도 차이</b>에 비례합니다. 이것이 ${term('뉴턴의 냉각 법칙', "Newton's law of cooling")}입니다.</p>
-        <p>$$T' = -k\\,(T - T_{\\text{실온}})$$</p>
-        <p>차이 $D = T - T_{\\text{실온}}$ 로 바꿔 쓰면 실온은 상수라 $D' = T'$ 이므로 $D' = -kD$, 이번 레슨의 식 그대로입니다. 그래서 차이가 지수 감쇠하고, 온도는 ${c(COL.gray, '실온 점선')}을 향해 다가갑니다. 그림은 차이가 10분마다 절반이 되는 경우입니다. ${c(COL.df, '세로 막대')}가 차이입니다.</p>`,
+        <p>그림은 차이가 10분마다 절반이 되는 경우입니다. ${c(COL.df, '세로 막대')}가 실온과의 차이이고, 온도는 ${c(COL.gray, '실온 점선')}을 향해 다가갑니다.</p>`,
       mount: el => createGraph(el, { x: [-2, 42], y: [-5, 100], width: 480, height: 300,
         points: [{ id: 'P', x: 10, on: coffee, color: COL.df, draggable: true, min: 0, max: 40, snap: 5 }],
         draw: (g, s) => { g.hline(ROOM, COL.gray, 1.5); g.fn(coffee, COL.f, 2.5, null, 0, 42); const t = s.points.P.x;
           g.segment(t, ROOM, t, coffee(t), COL.df, 3);
-          return `$t = ${fmt(t, 1)}$분: 온도 $${fmt(coffee(t), 2)}$°C<br>${c(COL.df, `실온과의 차이 $${fmt(coffee(t) - ROOM, 2)}$°C`)}<br><span class="muted">점을 5분 단위로 끌어 보세요.</span>`; } }),
+          return `$t = ${fmt(t, 1)}$분: 온도 $${fmt(coffee(t), 2)}$°C<br>${c(COL.df, `실온과의 차이 $${fmt(coffee(t) - ROOM, 2)}$°C`)}<br><span class="muted">점을 5분 단위로 끌어 보세요.</span>`; } }) },
+
+    { tag: '일반화', title: '차이가 지수 감쇠한다',
+      html: `<p>뉴턴의 냉각 법칙을 식으로 쓰면 다음과 같습니다.</p>
+        <p>$$T' = -k\\,(T - T_{\\text{실온}})$$</p>
+        <p>차이 $D = T - T_{\\text{실온}}$ 로 바꿔 쓰면 실온은 상수라 $D' = T'$ 이므로 $D' = -kD$, 이번 레슨의 식 그대로입니다. 그래서 차이가 지수 감쇠하고, 온도는 실온을 향해 다가갑니다.</p>`,
       check: { kind: 'numeric', answer: coffee(20), expected: String(coffee(20)),
         prompt: '이 커피는 처음 90°C, 10분 뒤 55°C 였습니다. 20분 뒤의 온도는 몇 °C 일까요?',
         hint: '온도가 아니라 실온 20°C 와의 <b>차이</b>가 10분마다 절반이 됩니다. 70 → 35 → ?',
         why: `차이가 $70 \\to 35 \\to 17.5$ 로 줄어들므로 20분 뒤 온도는 $20 + 17.5 = ${coffee(20)}$°C 입니다. 온도 자체가 절반(27.5°C)이 되는 것이 아닙니다.` } },
 
     { tag: '직접 해 보기', title: '로그를 취하면 직선',
-      html: `<p>실제 데이터에서 $k$ 를 어떻게 알아낼까요? $y = y_0e^{kt}$ 의 양변에 $\\ln$ 을 취하면</p>
-        <p>$$\\ln y = \\ln y_0 + k\\,t$$</p>
-        <p>$t$ 에 대한 <b>일차식</b>입니다. 그래서 세로축을 $\\ln y$ 로 바꿔 그리면 지수 곡선이 ${c(COL.tan, '직선')}이 되고, 그 기울기가 바로 $k$ 입니다. 과학자들이 성장 데이터를 "로그 눈금"으로 그리는 이유입니다. 직선이면 지수 모델이 맞고, 기울기를 재면 $k$ 가 나옵니다.</p>`,
+      html: `<p>실제 데이터에서 $k$ 를 어떻게 알아낼까요? $y = y_0e^{kt}$ 의 양변에 $\\ln$ 을 취하면 $\\ln y = \\ln y_0 + k\\,t$, 즉 $t$ 에 대한 <b>일차식</b>이 됩니다.</p>
+        <p>세로축을 $\\ln y$ 로 바꾼 "로그 눈금"에서는 지수 곡선이 ${c(COL.tan, '직선')}이 됩니다. 그래서 데이터가 로그 눈금에서 직선이면 지수 모델이 맞고, 그 기울기가 바로 $k$ 입니다.</p>`,
       mount: el => createGraph(el, { x: [-0.5, 6.5], y: [-1, 12], width: 480, height: 300, state: { k: 0.35, log: false },
         view: s => (s.log ? { x: [-0.5, 6.5], y: [-1.5, 3.5] } : { x: [-0.5, 6.5], y: [-1, 12] }),
         controls: `<label class="row">k <input type="range" min="-0.5" max="0.5" step="0.05" data-s="k"> <span data-out="k"></span></label>

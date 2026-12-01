@@ -291,7 +291,10 @@ export default {
       mount: el => createGraph(el, { width: 460, height: 280, state: { which: 'abs' },
         controls: `<label class="row">함수 <select data-s="which">${Object.entries(BAD).map(([k, B]) => `<option value="${k}">${B.name}</option>`).join('')}</select></label>`,
         view: s => ({ x: BAD[s.which].x, y: BAD[s.which].y }),
-        draw: badDraw }),
+        draw: badDraw }) },
+
+    { tag: '일반화', title: '조건을 만족하는 함수 고르기',
+      html: `<p>앞 카드의 반례들을 떠올리며 네 함수의 조건을 하나씩 따져 보세요.</p>`,
       check: { kind: 'choice', answer: 3, expected: '3',
         choices: ['$f(x) = |x - 1|$, 구간 $[0, 3]$', '$f(x) = \\dfrac1x$, 구간 $[-1, 2]$', '$f(x) = x^{2/3}$, 구간 $[-8, 1]$', '$f(x) = \\sqrt{x}$, 구간 $[0, 9]$'],
         prompt: '평균값 정리의 조건을 <b>만족하는</b> 것은?',
@@ -318,12 +321,14 @@ export default {
 
     { tag: '일반화', title: 'c는 존재만 보장된다',
       html: `<p>평균값 정리는 "있다"는 정리입니다. $c$ 를 찾는 방법을 주지 않고, 하나뿐이라고 말하지도 않습니다.</p>
-        <p><b>여러 개일 수 있다.</b> $f(x) = x^3 - x$ 의 $[-2, 2]$ 에서 할선 기울기는 $\\frac{6 - (-6)}{4} = 3$ 이고, $3c^2 - 1 = 3$ 의 해 $c = \\pm\\frac{2}{\\sqrt3} \\approx \\pm 1.155$ 가 둘 다 구간 안에 있습니다. 그림의 ${c(COL.ddf, '두 접선')}이 모두 ${c(COL.sec, '할선')}과 평행합니다.</p>
-        <p><b>깔끔한 값이 아닐 수 있다.</b> $e^x$ 의 $[0, 1]$ 에서는 $e^c = e - 1$, 곧 $c = \\ln(e - 1) \\approx ${fmt(EC, 4)}$ 입니다. 중점 0.5도 아니고 외우기 좋은 수도 아닙니다. 그래도 정리는 이런 $c$ 가 있다는 사실만으로 많은 것을 증명해 냅니다. 다음 카드에서 봅니다.</p>`,
+        <p><b>여러 개일 수 있다.</b> $f(x) = x^3 - x$ 의 $[-2, 2]$ 에서 할선 기울기는 $\\frac{6 - (-6)}{4} = 3$ 이고, $3c^2 - 1 = 3$ 의 해 $c = \\pm\\frac{2}{\\sqrt3} \\approx \\pm 1.155$ 가 둘 다 구간 안에 있습니다. 그림의 ${c(COL.ddf, '두 접선')}이 모두 ${c(COL.sec, '할선')}과 평행합니다.</p>`,
       mount: el => createGraph(el, { x: [-2.5, 2.5], y: [-7, 7], width: 440, height: 280,
         draw: g => { const f = x => x ** 3 - x, r = 2 / Math.sqrt(3); g.fn(f, COL.f, 2.5); g.segment(-2, -6, 2, 6, COL.sec, 3); g.dot(-2, -6, COL.sec, 5); g.dot(2, 6, COL.sec, 5);
           for (const x of [r, -r]) { g.line(x, f(x), 3, COL.ddf, 2); g.dot(x, f(x), COL.ddf, 6); }
           return `${c(COL.f, '$f(x) = x^3 - x$')} · ${c(COL.sec, '할선 기울기 3')} · ${c(COL.ddf, '$c = \\pm 1.155$')}`; } }) },
+
+    { tag: '일반화', title: 'c는 깔끔한 값이 아닐 수도 있다',
+      html: `<p><b>깔끔한 값이 아닐 수 있다.</b> $e^x$ 의 $[0, 1]$ 에서는 $e^c = e - 1$, 곧 $c = \\ln(e - 1) \\approx ${fmt(EC, 4)}$ 입니다. 중점 0.5도 아니고 외우기 좋은 수도 아닙니다. 그래도 정리는 이런 $c$ 가 있다는 사실만으로 많은 것을 증명해 냅니다. 다음 카드에서 봅니다.</p>` },
 
     { tag: '일반화', title: '정리가 주는 것: 기울기로 값을 묶기',
       html: `<p>평균값 정리를 $f(b) = f(a) + f'(c)(b - a)$ 로 고쳐 쓰면 쓸모가 보입니다. $c$ 가 어디인지 몰라도, $f'$ 이 구간 전체에서 어떤 범위에 있는지만 알면 $f(b)$ 의 범위를 알 수 있습니다.</p>
@@ -344,7 +349,7 @@ export default {
       html: `<div class="note warn"><b>오해 3. "끝점에서도 미분 가능해야 한다"</b>
           열린 구간 $(a, b)$ 에서만 미분 가능하면 됩니다. $\\sqrt x$ 는 $x = 0$ 에서 접선이 수직이라 미분 불가능하지만, $[0, 9]$ 에 평균값 정리를 쓸 수 있습니다. 반면 연속성은 끝점까지 필요합니다.</div>
         <div class="note warn"><b>오해 4. "$c$ 를 구하지 못하면 정리는 쓸모없다"</b>
-          정리의 힘은 $c$ 를 몰라도 된다는 데 있습니다. 앞 카드처럼 $f'$ 의 범위만 알면 값의 범위가 나오고, $\\sqrt{101}$ 같은 값의 오차도 묶을 수 있습니다(마지막 풀이 예제).</div>` },
+          정리의 힘은 $c$ 를 몰라도 된다는 데 있습니다. 「기울기로 값을 묶기」 카드처럼 $f'$ 의 범위만 알면 값의 범위가 나오고, $\\sqrt{101}$ 같은 값의 오차도 묶을 수 있습니다(마지막 풀이 예제).</div>` },
 
     { tag: '풀이 예제', title: 'c를 직접 구하기',
       html: '<p>문제: $f(x) = x^3 - x$, 구간 $[0, 2]$ 에서 평균값 정리를 만족하는 $c$ 를 모두 구하라.</p>',

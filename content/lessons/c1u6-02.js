@@ -270,10 +270,13 @@ export default {
 
     { tag: '직접 해 보기', title: '위아래 넓이 상쇄시켜 보기',
       html: `<p>${c(COL.sec, '보라색 점')} $a$ 와 ${c(COL.tan, '파란 점')} $b$ 를 끌어 보세요. ${c(COL.tan, '파랗게 칠한 영역')}은 $+$, ${c(COL.df, '주황으로 칠한 영역')}은 $-$ 로 셉니다.</p>
-        <p>$b$ 를 $a$ 보다 왼쪽으로 넘기면 어떻게 되는지, 적분값이 0이 되는 구간이 있는지 찾아보세요. 이 곡선은 $f(x) = 0.3x^3 - 1.2x$ 로, 원점에 대해 대칭입니다.</p>`,
-      mount: el => createGraph(el, { x: [-3.2, 3.2], y: [-3, 3],
+        <p>$b$ 를 $a$ 보다 왼쪽으로 넘기면 어떻게 되는지, 적분값이 0이 되는 구간이 있는지 찾아보세요.</p>`,
+      mount: el => createGraph(el, { x: [-3.2, 3.2], y: [-3, 3], width: 520, height: 300,
         points: [{ id: 'a', x: -1.5, on: () => 0, color: COL.sec, draggable: true, label: 'a' }, { id: 'b', x: 2.5, on: () => 0, color: COL.tan, draggable: true, label: 'b' }],
-        draw: signedDraw }),
+        draw: signedDraw }) },
+
+    { tag: '직접 해 보기', title: '대칭인 구간에서는 상쇄된다',
+      html: `<p>앞 카드의 곡선은 $f(x) = 0.3x^3 - 1.2x$ 로, 원점에 대해 대칭입니다. $a$ 와 $b$ 를 원점에서 같은 거리에 두면 위아래 넓이가 어떻게 되는지 생각해 보세요.</p>`,
       check: { kind: 'numeric', answer: 0, expected: '0',
         prompt: '$a = -2$, $b = 2$ 로 두면 $\\displaystyle\\int_{-2}^{2} (0.3x^3 - 1.2x)\\,dx$ 는 얼마일까요?',
         hint: '$x$ 와 $-x$ 에서의 높이를 비교해 보세요. 왼쪽 영역과 오른쪽 영역은 어떤 관계인가요?',
@@ -285,13 +288,15 @@ export default {
         <p>이유: 리만 합에서 $\\sum \\big(c f(x_i^*) + g(x_i^*)\\big)\\Delta x = c\\sum f(x_i^*)\\Delta x + \\sum g(x_i^*)\\Delta x$ 는 덧셈과 곱셈의 분배법칙일 뿐이고, 극한도 상수배와 합을 그대로 보존합니다.</p>
         <p>예: $\\int_0^2 (3x^2 + 1)\\,dx = 3\\cdot\\frac83 + 2 = 10$. 상수 1의 적분은 높이 1, 폭 2인 직사각형이라 2입니다.</p>` },
 
-    { tag: '일반화', title: '성질 2: 구간 잇기와 방향',
+    { tag: '일반화', title: '성질 2: 구간 잇기',
       html: `<p>둘째, 구간을 이어 붙이면 적분도 더해집니다. ${c(COL.gray, '회색 세로선')} $b$ 를 끌어 보세요. 두 조각의 값은 바뀌지만 합은 그대로입니다.</p>
-        <p class="big-idea">$$\\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx = \\int_a^c f(x)\\,dx$$</p>
-        <p>셋째, 방향을 뒤집으면 부호가 바뀝니다. $b$ 에서 $a$ 로 거꾸로 가면 폭 $\\Delta x = \\frac{a - b}{n}$ 이 음수가 되므로 $\\int_b^a f\\,dx = -\\int_a^b f\\,dx$ 입니다. 특히 위끝과 아래끝이 같으면 $\\int_a^a f\\,dx = 0$ 입니다.</p>`,
+        <p class="big-idea">$$\\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx = \\int_a^c f(x)\\,dx$$</p>`,
       mount: el => createGraph(el, { x: [-0.2, 5.4], y: [-0.4, 2.6], width: 460, height: 260,
         points: [{ id: 'b', x: 2.5, on: () => 0, color: COL.gray, draggable: true, min: 0.6, max: 4.9, label: 'b' }],
-        draw: addDraw }),
+        draw: addDraw }) },
+
+    { tag: '일반화', title: '성질 2: 방향을 뒤집으면',
+      html: `<p>셋째, 방향을 뒤집으면 부호가 바뀝니다. $b$ 에서 $a$ 로 거꾸로 가면 폭 $\\Delta x = \\frac{a - b}{n}$ 이 음수가 되므로 $\\int_b^a f\\,dx = -\\int_a^b f\\,dx$ 입니다. 특히 위끝과 아래끝이 같으면 $\\int_a^a f\\,dx = 0$ 입니다.</p>`,
       check: { kind: 'numeric', answer: -3, expected: '-3',
         prompt: '$\\int_0^3 f(x)\\,dx = 4$, $\\int_3^5 f(x)\\,dx = -1$ 일 때 $\\displaystyle\\int_5^0 f(x)\\,dx$ 는?',
         hint: '먼저 $\\int_0^5 f$ 를 구간 잇기로 구한 뒤, 방향을 뒤집으세요.',
