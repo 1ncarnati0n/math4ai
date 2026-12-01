@@ -35,3 +35,7 @@
     - `index.html`에는 이어서 학습 카드와 과목 카드만 둔다.
     - 과목을 고르면 `course.html?c=<id>`에서 단원 경로가 보인다. `c=order`는 추천 학습 순서다.
     - 공용 코드는 `js/dashboard.js`에 둔다.
+11. **글꼴**(2026-12-01 요청):
+    - 본문, 즉 읽는 글은 마루부리(NAVER, OFL)로 쓴다. 파일은 `vendor/fonts/MaruBuri-*.woff2`에 둔다.
+    - 제목, 버튼, 라벨, 숫자 표는 Pretendard와 Geist로 쓴다.
+    - 수식은 KaTeX 글꼴을 그대로 쓴다. 다만 수식 안 `\text{}`의 한글은 마루부리로 맞춘다.

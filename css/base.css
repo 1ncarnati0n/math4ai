@@ -2,6 +2,9 @@
    미색 바탕 · 잉크색 글자 · 얇은 선 · 강조색은 파랑 하나 · 그림자 없음 · 라이트 기본 + 다크 토글 */
 @font-face { font-family: "Geist"; src: url("../vendor/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("../vendor/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "MaruBuri"; src: url("../vendor/fonts/MaruBuri-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "MaruBuri"; src: url("../vendor/fonts/MaruBuri-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "MaruBuri"; src: url("../vendor/fonts/MaruBuri-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
 @font-face { font-family: "Pretendard"; src: url("../vendor/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
 
 :root {
@@ -10,6 +13,7 @@
   --ok: #4f8a5b; --bad: #b4513a; --warn: #a8822b;
   --sans: "Geist", "Pretendard", system-ui, -apple-system, sans-serif;
   --mono: "Geist Mono", "Pretendard", ui-monospace, monospace;
+  --serif: "MaruBuri", "Pretendard", serif; /* 본문(읽는 글): 마루부리 */
   --read: 720px; --wide: 960px;
   color-scheme: light;
 }
@@ -21,7 +25,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 var(--sans); letter-spacing: -.005em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.8 var(--serif); letter-spacing: -.005em; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; transition: text-decoration-color .15s; }
 a:hover { text-decoration-color: var(--fg); }
 code, kbd { font-family: var(--mono); font-size: .88em; background: var(--surface); padding: .08em .35em; border-radius: 6px; }
@@ -166,7 +170,7 @@ details.section[open] > summary h2 { margin-bottom: .9rem; }
 }
 
 /* KaTeX \text{} 안의 한글: KaTeX 글꼴에 한글이 없으므로 Pretendard로 대체 */
-.katex .text, .katex .text * { font-family: KaTeX_Main, "Pretendard", sans-serif; }
+.katex .text, .katex .text * { font-family: KaTeX_Main, "MaruBuri", serif; }
 
 /* ---------- 카드 모드 레슨 (ADR 0003·0004): 640px 가운데 칸, 큰 그림, 하단 막대 피드백 ---------- */
 a.button { display: inline-flex; align-items: center; gap: .4rem; font: 500 14px/1 var(--sans); padding: .7rem 1.15rem; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--fg); background: var(--bg); }
@@ -352,3 +356,9 @@ main > .meter { margin-left: auto; margin-right: auto; }
 main > p.muted { text-align: center; }
 .section > h2, .section > .tag, details.section > summary { text-align: center; justify-content: center; }
 .card table.numtab, .card table.result, .q-prompt table { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+
+/* 글꼴 역할: 본문은 마루부리(--serif), 제목·UI·숫자 표는 Pretendard/Geist(--sans), 수식은 KaTeX 자체 글꼴 */
+h1, h2, h3, .hero h1, .card > h2, .course-card .t, header.top, button, input, select, textarea, label.button, a.button,
+.badge, .lvl, .tabs, .progress, .card-bar, .viz-controls, .readout, .node-label, .crumbs, .continue .title, .sec-title,
+.filters, .dash-foot, .unit-head h3, .q-num, .tiles .choice { font-family: var(--sans); }
+.card-bar .why, .card-bar .why-open { font-family: var(--serif); }
