@@ -118,7 +118,7 @@ export function createGridTransform(root, opts = {}) {
 
   // 드래그: i-hat/j-hat 끝점(t=1일 때만)
   let drag = null;
-  const evPos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 2, (e.clientY - r.top) * 2]; };
+  const evPos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; }; // 축소 표시돼도 맞게
   cv.addEventListener('pointerdown', e => {
     const [px, py] = evPos(e);
     const m = M();

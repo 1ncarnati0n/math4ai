@@ -27,7 +27,7 @@ if (!meta || !meta.lesson.ready) {
   const lvl = getState().skills[lesson.skill] ?? 'notStarted';
   const sibs = meta.unit.lessons.filter(l => l.ready);
   const k = sibs.findIndex(l => l.id === id);
-  main.innerHTML = `<p class="crumbs"><a href="index.html">학습 경로</a> / ${meta.course.title} / <a href="unit.html?u=${meta.unit.id}">${meta.unit.title}</a></p>
+  main.innerHTML = `<p class="crumbs"><a href="index.html">과목</a> / <a href="course.html?c=${meta.course.id}">${meta.course.title}</a> / <a href="unit.html?u=${meta.unit.id}">${meta.unit.title}</a></p>
     <h1>${lesson.title} <span class="lvl ${lvl}">${LABELS[lvl]}</span></h1>`;
 
   for (const s of lesson.sections) {

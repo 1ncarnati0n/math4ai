@@ -52,8 +52,8 @@ function renderProblem(root, p, { head, render, onNext }) {
     <div class="prob-prompt">${p.prompt}</div>
     <div class="prob-viz"></div>
     <div class="prob-answer">${
-      p.kind === 'numeric' ? '<input class="ans" inputmode="decimal" placeholder="답 입력" autocomplete="off">' :
-      p.kind === 'choice' ? p.choices.map((c, k) => `<label class="choice"><input type="radio" name="ch" value="${k}"> ${c}</label>`).join('') : ''}
+      p.kind === 'numeric' ? '<div class="q-num"><input class="ans big" inputmode="decimal" placeholder="답" autocomplete="off"></div>' :
+      p.kind === 'choice' ? choicesHtml(p.choices, 'ch') : ''}
     </div>
     <div class="prob-actions"><button data-a="check" class="primary">확인</button>${p.hints?.length ? '<button data-a="hint">힌트</button>' : ''}</div>
     <div class="prob-hints"></div>
@@ -85,6 +85,25 @@ function renderProblem(root, p, { head, render, onNext }) {
   });
 }
 
+/** 연습 결과(첫 시도 정답 비율)를 스킬 레벨과 복습 일정에 반영한다 */
+export function recordPractice(skill, score) {
+  let before, after;
+  update(s => {
+    before = s.skills[skill] ?? 'notStarted';
+    after = afterExercise(before, score);
+    s.skills[skill] = after;
+    if (after === 'proficient' || after === 'mastered' || s.reviews[skill]) s.reviews[skill] = schedule(s.reviews[skill], score >= 0.7);
+  });
+  return { before, after };
+}
+
+/** 객관식 보기를 큰 타일로. 보기가 모두 짧으면 2열 */
+const plainLen = t => String(t).replace(/<[^>]+>/g, '').replace(/\$\$?[^$]*\$\$?/g, m => 'x'.repeat(Math.min(12, Math.ceil(m.length / 3)))).length;
+export function choicesHtml(choices, name) {
+  const two = choices.length % 2 === 0 && choices.every(t => plainLen(t) <= 18);
+  return `<div class="tiles${two ? ' two' : ''}">${choices.map((t, k) => `<label class="choice"><input type="radio" name="${name}" value="${k}"><span>${t}</span></label>`).join('')}</div>`;
+}
+
 export function runPractice(root, { skill, generators, count = 5, render, onFinish }) {
   const rng = mulberry32(Date.now() & 0xffffffff);
   const problems = shuffle(rng, Array.from({ length: count }, (_, i) => generators[i % generators.length])).map(g => g(rng));
@@ -95,13 +114,7 @@ export function runPractice(root, { skill, generators, count = 5, render, onFini
   });
   function finish() {
     const score = correct / count;
-    let before, after;
-    update(s => {
-      before = s.skills[skill] ?? 'notStarted';
-      after = afterExercise(before, score);
-      s.skills[skill] = after;
-      if (after === 'proficient' || after === 'mastered' || s.reviews[skill]) s.reviews[skill] = schedule(s.reviews[skill], score >= 0.7);
-    });
+    const { before, after } = recordPractice(skill, score);
     root.innerHTML = `<div class="prob-done">
       <h3>연습 완료: 첫 시도 정답 ${correct}/${count}</h3>
       <p>스킬 레벨: <b>${LABELS[before]}</b> → <b>${LABELS[after]}</b></p>

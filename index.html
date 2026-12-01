@@ -13,14 +13,13 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-  <header class="top"><a class="logo" href="index.html">math4ai</a><nav><a href="index.html">학습 경로</a></nav><span class="spacer"></span></header>
+  <header class="top"><a class="logo" href="index.html">math4ai</a><nav><a href="index.html">과목</a><a href="course.html?c=order">추천 순서</a></nav><span class="spacer"></span></header>
   <main>
     <section class="hero"><h1>보고, 만지고, 이해하는 수학.</h1><p>칸아카데미 미적분·선형대수 과정을 그림으로 풀고, AI에 쓰이는 부분을 깊게 다룹니다.</p></section>
     <div id="continue"></div>
     <div id="review"></div>
-    <div class="tabs" id="tabs"></div>
-    <label class="small muted" style="display:inline-flex;gap:.4rem;align-items:center;margin-bottom:.5rem"><input type="checkbox" id="aiOnly"> AI 관련 단원만</label>
-    <div id="paths"></div>
+    <h2 class="sec-title">과목</h2>
+    <div class="course-grid" id="courses"></div>
     <div class="dash-foot">
       <span class="muted">진도는 이 브라우저에만 저장됩니다.</span><span class="spacer"></span>
       <button id="export">진도 내보내기</button>
@@ -28,68 +27,29 @@
     </div>
   </main>
   <script type="module">
-    import { COURSES, ORDER, findUnit } from './content/curriculum.js';
+    import { COURSES } from './content/curriculum.js';
     import { getState, update } from './js/core/store.js';
     import { dueSkills } from './js/core/srs.js';
-    import { LABELS, unitMastery } from './js/core/mastery.js';
+    import { loadProgress, nextIn, orderUnits, continueCard, courseStats, COURSE_DESC } from './js/dashboard.js';
     import './js/core/pwa.js';
 
-    const st = getState();
-    const done = st.lessons ?? {};
-    // 레슨 모듈에서 스킬 이름을 읽는다(레슨별 레벨 표시용)
-    const ready = COURSES.flatMap(c => c.units.flatMap(u => u.lessons.filter(l => l.ready)));
-    const skillOf = Object.fromEntries(await Promise.all(ready.map(async l => [l.id, (await import(`./content/lessons/${l.id}.js`)).default.skill])));
-    const level = id => st.skills[skillOf[id]] ?? 'notStarted';
-    const isDone = id => done[id]?.done || ['proficient', 'mastered'].includes(level(id));
-
-    // 이어서 학습: 권장 순서에서 아직 끝내지 않은 첫 레슨
-    const orderLessons = ORDER.map(findUnit).filter(Boolean).flatMap(x => x.unit.lessons.filter(l => l.ready).map(l => ({ ...l, unit: x.unit, course: x.course })));
-    const next = orderLessons.find(l => !isDone(l.id));
-    document.querySelector('#continue').innerHTML = next ? `<div class="continue">
-      <div><div class="label">${Object.keys(done).length || Object.keys(st.skills).length ? '이어서 학습' : '여기서 시작'}</div>
-        <div class="title">${next.title}</div><div class="where">${next.course.title} · ${next.unit.title}</div></div>
-      <a class="button primary" href="lesson.html?id=${next.id}">${localStorage.getItem('mathapp:pos:' + next.id) > 0 ? '이어서 하기' : '시작하기'}</a></div>` : '';
-
-    const due = dueSkills(st.reviews);
+    const prog = await loadProgress();
+    document.querySelector('#continue').innerHTML = continueCard(nextIn(orderUnits(), prog.isDone), prog);
+    const due = dueSkills(prog.st.reviews);
     document.querySelector('#review').innerHTML = due.length
       ? `<div class="review-box"><i class="ic repeat"></i>오늘 복습할 스킬 ${due.length}개: ${due.map(s => `<code>${s}</code>`).join(', ')}. 해당 단원 테스트나 레슨 연습으로 복습하세요.</div>` : '';
 
-    const badge = u => (u.ai === 'star' ? '<span class="badge ai-star">AI 핵심</span>' : u.ai === 'link' ? '<span class="badge ai-link">AI</span>' : '')
-      + (u.verified ? '' : ' <span class="badge unverified" title="칸아카데미 원문과 대조 필요">단원명 확인 전</span>');
-    const ROW = 76, NODE = 56, off = i => Math.round(56 + 56 * Math.sin(i * Math.PI / 3)); // 지그재그 경로
-
-    function unitBlock(u, course, kicker) {
-      const ls = u.lessons;
-      const lv = ls.filter(l => l.ready).map(l => level(l.id));
-      const rows = ls.map((l, i) => {
-        const cls = !l.ready ? 'locked' : next?.id === l.id ? 'next' : isDone(l.id) && level(l.id) === 'notStarted' ? 'familiar' : level(l.id);
-        const node = l.ready ? `<a class="node ${cls}" href="lesson.html?id=${l.id}" title="${l.title}">${i + 1}</a>` : `<span class="node locked">${i + 1}</span>`;
-        const sub = !l.ready ? '준비 중' : next?.id === l.id ? '<span class="go">다음 레슨</span>' : LABELS[level(l.id)] + (done[l.id]?.done ? ' · 레슨 완료' : '');
-        return `<div class="node-row" style="padding-left:${off(i)}px">${node}<div class="node-label">${l.ready ? `<a href="lesson.html?id=${l.id}">${l.title}</a>` : `<span class="t muted">${l.title}</span>`}<div class="sub">${sub}</div></div></div>`;
-      });
-      if (lv.length) rows.push(`<div class="node-row" style="padding-left:${off(ls.length)}px"><a class="node test" href="unit.html?u=${u.id}">테스트</a><div class="node-label"><a href="unit.html?u=${u.id}">단원 테스트</a><div class="sub">단원 마스터리 ${Math.round(unitMastery(lv) * 100)}%</div></div></div>`);
-      const n = rows.length;
-      const pts = Array.from({ length: n }, (_, i) => `${off(i) + NODE / 2},${i * ROW + ROW / 2}`).join(' ');
-      return `<div class="unit-block"><div class="unit-head"><span class="kicker">${kicker}</span><h3><a href="unit.html?u=${u.id}">${u.title}</a></h3>${badge(u)}
-          ${lv.length ? `<div class="meter" title="단원 마스터리"><div style="width:${Math.round(unitMastery(lv) * 100)}%"></div></div>` : ''}</div>
-        ${n ? `<div class="path"><svg class="link" width="200" height="${n * ROW}"><polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/></svg>${rows.join('')}</div>` : '<p class="muted small">준비 중</p>'}</div>`;
-    }
-
-    const TABS = [{ id: 'order', title: '추천 순서' }, ...COURSES.map(c => ({ id: c.id, title: c.title }))];
-    let tab = localStorage.getItem('mathapp:tab') ?? 'order';
-    if (!TABS.some(t => t.id === tab)) tab = 'order';
-    function render() {
-      const aiOnly = document.querySelector('#aiOnly').checked;
-      const keep = u => !aiOnly || u.ai;
-      document.querySelector('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${t.title}</button>`).join('');
-      document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('mathapp:tab', tab); render(); });
-      const el = document.querySelector('#paths');
-      el.innerHTML = tab === 'order'
-        ? ORDER.map(findUnit).filter(x => x && keep(x.unit)).map((x, k) => unitBlock(x.unit, x.course, `${String(k + 1).padStart(2, '0')} · ${x.course.title}`)).join('')
-        : COURSES.find(c => c.id === tab).units.filter(keep).map((u, k) => unitBlock(u, null, `단원 ${k + 1}`)).join('');
-    }
-    document.querySelector('#aiOnly').onchange = render;
-    render();
+    // 과목 카드: 제목, 한 줄 설명, 공개 레슨 수, 진척도
+    document.querySelector('#courses').innerHTML = COURSES.map((c, k) => {
+      const s = courseStats(c, prog), ai = c.units.filter(u => u.ai === 'star').length;
+      return `<a class="course-card${s.ready ? '' : ' soon'}" href="course.html?c=${c.id}">
+        <span class="kicker">${String(k + 1).padStart(2, '0')}</span>
+        <span class="t">${c.title}</span>
+        <span class="d">${COURSE_DESC[c.id] ?? ''}</span>
+        <span class="m">${s.ready ? `레슨 ${s.ready}개 · 완료 ${s.done}` : '준비 중'}${ai ? ` · <span class="badge ai-star">AI 핵심 ${ai}단원</span>` : ''}</span>
+        ${s.ready ? `<span class="meter"><span style="width:${Math.round(s.mastery * 100)}%"></span></span>` : ''}</a>`;
+    }).join('') + `<a class="course-card order" href="course.html?c=order"><span class="kicker">추천</span><span class="t">추천 학습 순서</span>
+        <span class="d">선형대수 → 미적분 → 다변수 순으로 과목을 넘나드는 AI 수학 경로.</span><span class="m">전 과목</span></a>`;
 
     // 진도 내보내기/가져오기 (ADR-0001 #8)
     document.querySelector('#export').onclick = () => {

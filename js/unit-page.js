@@ -21,7 +21,7 @@ if (!found) {
   function render() {
     const st = getState();
     const lv = lessons.map(l => st.skills[l.skill] ?? 'notStarted');
-    main.innerHTML = `<p class="crumbs"><a href="index.html">학습 경로</a> / ${course.title}</p>
+    main.innerHTML = `<p class="crumbs"><a href="index.html">과목</a> / <a href="course.html?c=${course.id}">${course.title}</a></p>
       <h1>${unit.title} ${unit.ai === 'star' ? '<span class="badge ai-star">AI 핵심</span>' : unit.ai === 'link' ? '<span class="badge ai-link">AI</span>' : ''}</h1>
       <div class="meter"><div style="width:${Math.round(unitMastery(lv) * 100)}%"></div></div>
       <p class="muted">단원 마스터리 ${Math.round(unitMastery(lv) * 100)}%</p>

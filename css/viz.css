@@ -10,3 +10,6 @@
 .matrix-input .cols { display: flex; gap: .3rem; }
 .matrix-input .col { display: flex; flex-direction: column; gap: .3rem; }
 .matrix-input input { width: 3.8rem; padding: .25rem; text-align: center; border: 1.5px solid var(--c); border-radius: 6px; font: inherit; background: var(--overlay); color: var(--fg); }
+/* 좁은 화면에서 3D 장면을 정사각형 비율로 줄인다 */
+.space3d { aspect-ratio: 1; height: auto !important; }
+.space3d canvas { width: 100% !important; height: 100% !important; }
