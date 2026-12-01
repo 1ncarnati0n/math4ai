@@ -13,50 +13,82 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
-  <header class="top"><a class="logo" href="index.html">math4ai</a><nav><a href="index.html">코스</a><a href="index.html?order=1">학습 순서</a></nav><span class="spacer"></span></header>
+  <header class="top"><a class="logo" href="index.html">math4ai</a><nav><a href="index.html">학습 경로</a></nav><span class="spacer"></span></header>
   <main>
     <section class="hero"><h1>보고, 만지고, 이해하는 수학.</h1><p>칸아카데미 미적분·선형대수 과정을 그림으로 풀고, AI에 쓰이는 부분을 깊게 다룹니다.</p></section>
+    <div id="continue"></div>
     <div id="review"></div>
-    <div class="filters">
-      <label><input type="checkbox" id="aiOnly"> AI 관련 단원만</label>
-      <label><input type="checkbox" id="byOrder"> 권장 학습 순서로 보기</label>
-      <span class="spacer"></span>
+    <div class="tabs" id="tabs"></div>
+    <label class="small muted" style="display:inline-flex;gap:.4rem;align-items:center;margin-bottom:.5rem"><input type="checkbox" id="aiOnly"> AI 관련 단원만</label>
+    <div id="paths"></div>
+    <div class="dash-foot">
+      <span class="muted">진도는 이 브라우저에만 저장됩니다.</span><span class="spacer"></span>
       <button id="export">진도 내보내기</button>
       <label class="button">진도 가져오기<input type="file" id="import" accept="application/json" hidden></label>
     </div>
-    <div id="courses"></div>
   </main>
   <script type="module">
     import { COURSES, ORDER, findUnit } from './content/curriculum.js';
     import { getState, update } from './js/core/store.js';
     import { dueSkills } from './js/core/srs.js';
+    import { LABELS, unitMastery } from './js/core/mastery.js';
     import './js/core/pwa.js';
 
     const st = getState();
+    const done = st.lessons ?? {};
+    // 레슨 모듈에서 스킬 이름을 읽는다(레슨별 레벨 표시용)
+    const ready = COURSES.flatMap(c => c.units.flatMap(u => u.lessons.filter(l => l.ready)));
+    const skillOf = Object.fromEntries(await Promise.all(ready.map(async l => [l.id, (await import(`./content/lessons/${l.id}.js`)).default.skill])));
+    const level = id => st.skills[skillOf[id]] ?? 'notStarted';
+    const isDone = id => done[id]?.done || ['proficient', 'mastered'].includes(level(id));
+
+    // 이어서 학습: 권장 순서에서 아직 끝내지 않은 첫 레슨
+    const orderLessons = ORDER.map(findUnit).filter(Boolean).flatMap(x => x.unit.lessons.filter(l => l.ready).map(l => ({ ...l, unit: x.unit, course: x.course })));
+    const next = orderLessons.find(l => !isDone(l.id));
+    document.querySelector('#continue').innerHTML = next ? `<div class="continue">
+      <div><div class="label">${Object.keys(done).length || Object.keys(st.skills).length ? '이어서 학습' : '여기서 시작'}</div>
+        <div class="title">${next.title}</div><div class="where">${next.course.title} · ${next.unit.title}</div></div>
+      <a class="button primary" href="lesson.html?id=${next.id}">${localStorage.getItem('mathapp:pos:' + next.id) > 0 ? '이어서 하기' : '시작하기'}</a></div>` : '';
+
     const due = dueSkills(st.reviews);
     document.querySelector('#review').innerHTML = due.length
       ? `<div class="review-box"><i class="ic repeat"></i>오늘 복습할 스킬 ${due.length}개: ${due.map(s => `<code>${s}</code>`).join(', ')}. 해당 단원 테스트나 레슨 연습으로 복습하세요.</div>` : '';
 
     const badge = u => (u.ai === 'star' ? '<span class="badge ai-star">AI 핵심</span>' : u.ai === 'link' ? '<span class="badge ai-link">AI</span>' : '')
       + (u.verified ? '' : ' <span class="badge unverified" title="칸아카데미 원문과 대조 필요">단원명 확인 전</span>');
-    const unitHtml = (u, prefix = '') => {
-      const ready = u.lessons.filter(l => l.ready).length;
-      return `<div class="unit"><a href="unit.html?u=${u.id}"><b>${prefix}${u.title}</b></a> ${badge(u)}
-        <span class="muted small">${u.lessons.length ? `레슨 ${ready}/${u.lessons.length}` : '준비 중'}</span>
-        ${ready ? `<div class="lessons">${u.lessons.map(l => l.ready ? `<a href="lesson.html?id=${l.id}">${l.title}</a>` : `<span class="muted">${l.title}</span>`).join(' · ')}</div>` : ''}</div>`;
-    };
+    const ROW = 76, NODE = 56, off = i => Math.round(56 + 56 * Math.sin(i * Math.PI / 3)); // 지그재그 경로
 
+    function unitBlock(u, course, kicker) {
+      const ls = u.lessons;
+      const lv = ls.filter(l => l.ready).map(l => level(l.id));
+      const rows = ls.map((l, i) => {
+        const cls = !l.ready ? 'locked' : next?.id === l.id ? 'next' : isDone(l.id) && level(l.id) === 'notStarted' ? 'familiar' : level(l.id);
+        const node = l.ready ? `<a class="node ${cls}" href="lesson.html?id=${l.id}" title="${l.title}">${i + 1}</a>` : `<span class="node locked">${i + 1}</span>`;
+        const sub = !l.ready ? '준비 중' : next?.id === l.id ? '<span class="go">다음 레슨</span>' : LABELS[level(l.id)] + (done[l.id]?.done ? ' · 레슨 완료' : '');
+        return `<div class="node-row" style="padding-left:${off(i)}px">${node}<div class="node-label">${l.ready ? `<a href="lesson.html?id=${l.id}">${l.title}</a>` : `<span class="t muted">${l.title}</span>`}<div class="sub">${sub}</div></div></div>`;
+      });
+      if (lv.length) rows.push(`<div class="node-row" style="padding-left:${off(ls.length)}px"><a class="node test" href="unit.html?u=${u.id}">테스트</a><div class="node-label"><a href="unit.html?u=${u.id}">단원 테스트</a><div class="sub">단원 마스터리 ${Math.round(unitMastery(lv) * 100)}%</div></div></div>`);
+      const n = rows.length;
+      const pts = Array.from({ length: n }, (_, i) => `${off(i) + NODE / 2},${i * ROW + ROW / 2}`).join(' ');
+      return `<div class="unit-block"><div class="unit-head"><span class="kicker">${kicker}</span><h3><a href="unit.html?u=${u.id}">${u.title}</a></h3>${badge(u)}
+          ${lv.length ? `<div class="meter" title="단원 마스터리"><div style="width:${Math.round(unitMastery(lv) * 100)}%"></div></div>` : ''}</div>
+        ${n ? `<div class="path"><svg class="link" width="200" height="${n * ROW}"><polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/></svg>${rows.join('')}</div>` : '<p class="muted small">준비 중</p>'}</div>`;
+    }
+
+    const TABS = [{ id: 'order', title: '추천 순서' }, ...COURSES.map(c => ({ id: c.id, title: c.title }))];
+    let tab = localStorage.getItem('mathapp:tab') ?? 'order';
+    if (!TABS.some(t => t.id === tab)) tab = 'order';
     function render() {
       const aiOnly = document.querySelector('#aiOnly').checked;
-      const byOrder = document.querySelector('#byOrder').checked;
       const keep = u => !aiOnly || u.ai;
-      const el = document.querySelector('#courses');
-      el.innerHTML = byOrder
-        ? `<div class="course"><h2>권장 학습 순서</h2>${ORDER.map(findUnit).filter(x => keep(x.unit)).map((x, k) => unitHtml(x.unit, `${k + 1}. [${x.course.title}] `)).join('')}</div>`
-        : COURSES.map(c => `<div class="course"><h2>${c.title}</h2>${c.units.filter(keep).map(u => unitHtml(u)).join('')}</div>`).join('');
+      document.querySelector('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t.id}" class="${t.id === tab ? 'on' : ''}">${t.title}</button>`).join('');
+      document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('mathapp:tab', tab); render(); });
+      const el = document.querySelector('#paths');
+      el.innerHTML = tab === 'order'
+        ? ORDER.map(findUnit).filter(x => x && keep(x.unit)).map((x, k) => unitBlock(x.unit, x.course, `${String(k + 1).padStart(2, '0')} · ${x.course.title}`)).join('')
+        : COURSES.find(c => c.id === tab).units.filter(keep).map((u, k) => unitBlock(u, null, `단원 ${k + 1}`)).join('');
     }
-    document.querySelectorAll('.filters input[type=checkbox]').forEach(i => i.onchange = render);
-    if (new URLSearchParams(location.search).has('order')) document.querySelector('#byOrder').checked = true;
+    document.querySelector('#aiOnly').onchange = render;
     render();
 
     // 진도 내보내기/가져오기 (ADR-0001 #8)
@@ -71,7 +103,7 @@
         const data = JSON.parse(await f.text());
         if (typeof data.skills !== 'object' || typeof data.reviews !== 'object') throw new Error('형식이 맞지 않습니다');
         if (!confirm('현재 진도를 파일 내용으로 덮어쓸까요?')) return;
-        update(s => { s.skills = data.skills; s.reviews = data.reviews; });
+        update(s => { s.skills = data.skills; s.reviews = data.reviews; if (data.lessons) s.lessons = data.lessons; });
         location.reload();
       } catch (err) { alert('가져오기 실패: ' + err.message); }
     };

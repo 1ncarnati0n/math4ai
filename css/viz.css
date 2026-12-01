@@ -1,6 +1,6 @@
 .viz { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start; margin: 1.2rem 0; }
 .viz canvas { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; touch-action: none; max-width: 100%; height: auto !important; }
-.viz-controls { display: flex; flex-direction: column; gap: .7rem; min-width: 200px; font-size: 14px; }
+.viz-controls { display: flex; flex-direction: column; gap: .7rem; flex: 1 1 220px; min-width: 200px; font-size: 14px; }
 .viz-controls .row { display: flex; gap: .6rem; align-items: center; }
 .viz-controls input[type=range] { width: 160px; }
 .readout { font-size: 14px; line-height: 1.7; color: var(--fg); font-variant-numeric: tabular-nums; }

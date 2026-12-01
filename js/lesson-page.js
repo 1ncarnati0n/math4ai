@@ -9,6 +9,7 @@ import { getState } from './core/store.js';
 import { LABELS } from './core/mastery.js';
 import { mountCodeCell } from './practice/pycell.js';
 import { mountCheck } from './practice/check.js';
+import { runCards } from './lesson-cards.js';
 import './core/pwa.js';
 
 const TAGS = { why: '왜 필요한가', numbers: '숫자로 먼저', general: '일반화', derive: '유도', pitfall: '흔한 오해', hook: '예측', explore: '탐험', explain: '설명', example: '풀이 예제', ai: 'AI 연결', code: '코드 실습 (Python)', rigor: '더 엄밀하게' };
@@ -21,10 +22,12 @@ if (!meta || !meta.lesson.ready) {
 } else {
   const lesson = (await import(`../content/lessons/${id}.js`)).default;
   document.title = `${lesson.title} · math4ai`;
+  if (lesson.cards) runCards(main, lesson, meta); // 카드 모드(Brilliant식). 아래는 기존 스크롤형 레슨
+  else {
   const lvl = getState().skills[lesson.skill] ?? 'notStarted';
   const sibs = meta.unit.lessons.filter(l => l.ready);
   const k = sibs.findIndex(l => l.id === id);
-  main.innerHTML = `<p class="crumbs"><a href="index.html">코스</a> / ${meta.course.title} / <a href="unit.html?u=${meta.unit.id}">${meta.unit.title}</a></p>
+  main.innerHTML = `<p class="crumbs"><a href="index.html">학습 경로</a> / ${meta.course.title} / <a href="unit.html?u=${meta.unit.id}">${meta.unit.title}</a></p>
     <h1>${lesson.title} <span class="lvl ${lvl}">${LABELS[lvl]}</span></h1>`;
 
   for (const s of lesson.sections) {
@@ -51,6 +54,7 @@ if (!meta || !meta.lesson.ready) {
 
   renderMath(main);
   runPractice(prac.querySelector('.practice-root'), { skill: lesson.skill, ...lesson.practice, render: renderMath });
+  }
 }
 
 function addItem(sec, it) {

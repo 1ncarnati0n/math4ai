@@ -85,7 +85,7 @@ function renderProblem(root, p, { head, render, onNext }) {
   });
 }
 
-export function runPractice(root, { skill, generators, count = 5, render }) {
+export function runPractice(root, { skill, generators, count = 5, render, onFinish }) {
   const rng = mulberry32(Date.now() & 0xffffffff);
   const problems = shuffle(rng, Array.from({ length: count }, (_, i) => generators[i % generators.length])).map(g => g(rng));
   let i = 0, correct = 0;
@@ -108,7 +108,8 @@ export function runPractice(root, { skill, generators, count = 5, render }) {
       <p class="muted">${after === 'proficient' ? '능숙함에 도달했습니다. 단원 테스트에서 만점이면 숙달이 됩니다. 복습 일정에 등록했습니다.' :
         after === 'mastered' ? '숙달 상태입니다.' : '만점을 받으면 다음 레벨로 올라갑니다.'}</p>
       <button data-a="again" class="primary">다시 연습</button></div>`;
-    root.querySelector('[data-a=again]').onclick = () => runPractice(root, { skill, generators, count, render });
+    root.querySelector('[data-a=again]').onclick = () => runPractice(root, { skill, generators, count, render, onFinish });
+    onFinish?.({ score, before, after });
   }
   next();
 }
