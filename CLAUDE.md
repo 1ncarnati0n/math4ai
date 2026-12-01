@@ -2,7 +2,7 @@
 
 칸아카데미 미적분·선형대수를 뼈대로 한 시각화 중심 AI 수학 학습 정적 사이트(개인 학습용).
 실행: `bun dev` (http://localhost:8000) · 테스트: `bun run test`
-레슨 템플릿: `content/lessons/la2-01.js` · 커리큘럼: `content/curriculum.js`
+레슨 기준(풀어 쓰기 파일럿): `content/lessons/c1u2-01.js` · 결정 기록: `docs/adr/` · 커리큘럼: `content/curriculum.js`
 응답과 문서는 한국어로 쓴다.
 
 ## Agent skills
